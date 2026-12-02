@@ -1,8 +1,8 @@
 [package]
-name = "polestar-client"
+name = "polestarplus-client"
 version = "0.1.10"
-description = "Polestar Client: sends the Polestar Recorder's data to the Polestar project"
-authors = ["Polestar contributors"]
+description = "PolestarPlus Client: sends the PolestarPlus Recorder's data to the PolestarPlus project"
+authors = ["PolestarPlus contributors"]
 license = "GPL-3.0-only"
 repository = "https://github.com/fitzforge/polestar"
 edition = "2021"
@@ -12,14 +12,14 @@ publish = false
 [workspace]
 
 [lib]
-name = "polestar_client_lib"
+name = "polestarplus_client_lib"
 crate-type = ["rlib"]
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-polestar-recording = { path = "../../../rust/crates/polestar-recording" }
+polestarplus-recording = { path = "../../../rust/crates/polestarplus-recording" }
 tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-dialog = "2"
 tauri-plugin-autostart = "2"

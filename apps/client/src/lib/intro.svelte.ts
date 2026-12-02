@@ -1,4 +1,4 @@
-// The launch intro (docs/DESIGN.md, "Polestar Client" > The intro). Its first
+// The launch intro (docs/DESIGN.md, "PolestarPlus Client" > The intro). Its first
 // frame is static markup in index.html, so the window opens on it; this plays
 // the rest: the night sky resolving from black, stars fading in, the guiding
 // star igniting in a gold bloom, the Little Dipper drawing toward it, the
@@ -19,8 +19,8 @@ import { api } from './backend';
 
 declare const __APP_VERSION__: string;
 
-const FULL_KEY = 'polestar.introFull';
-const SEEN_KEY = 'polestar.introSeen';
+const FULL_KEY = 'polestarplus.introFull';
+const SEEN_KEY = 'polestarplus.introSeen';
 const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
 const EASE_MOVE = 'cubic-bezier(0.77, 0, 0.175, 1)';
 const EASE_DAWN = 'cubic-bezier(0.4, 0, 0.2, 1)';

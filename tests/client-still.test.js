@@ -1,5 +1,5 @@
 'use strict';
-// Polestar Client draws nothing while nobody can see it (#1801: 0.1.6 kept 5-15% of a GPU busy
+// PolestarPlus Client draws nothing while nobody can see it (#1801: 0.1.6 kept 5-15% of a GPU busy
 // while minimized beside the game). apps/client/src/lib/still.ts decides when the window is out of
 // sight; app.css pauses every animation then; the only loops left anywhere are work indicators.
 // Node strips the module's types.

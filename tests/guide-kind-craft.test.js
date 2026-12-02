@@ -34,16 +34,16 @@ w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(24)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide(${guide})
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.RegisterGuide(${guide})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local C = Polestar.Compat
+PolestarPlus.Set("ui.shown", true)
+local C = PolestarPlus.Compat
 C.GetSkillRank = function(line) if line == 197 or line == "Tailoring" then return 87, 150 end return nil end
 C.GetSkillLineName = function(line) return line == 197 and "Tailoring" or nil end
 w.items[2592] = 58; w.bank[2592] = 10; w.items[2997] = 10; w.items[2320] = 12
-local E = Polestar.Engine
+local E = PolestarPlus.Engine
 -- The farm spot's numbers (Own.farmView over the guide's spawns): 200 minutes for what the step still needs, at
 -- Blackrock Grunts in Elwynn Forest.
 E.KindAccess.farm = function(goal) if goal.item == 2592 then return { minutes = 200, kills = 1652 } end end
@@ -51,12 +51,12 @@ E.KindAccess.chosen = function(goal) if goal.item == 2592 and goal.t == "collect
 ${setup}
 E.SetGuide(${JSON.stringify(id)})
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
+local GF = PolestarPlus.UI.GuideFrame
 local function at(n) E.Goto(n); stub.advance(0.5) end
 local function plain(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\\194\\160", " ")) or s end
 ${body}`;
 
-const run = (setup, body, guide, id) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(setup, body, guide, id) }).emitted[0];
+const run = (setup, body, guide, id) => runAddon({ stubs: ['stub_world.lua'], addons: ['PolestarPlus'], script: script(setup, body, guide, id) }).emitted[0];
 
 // The get region's rows as the window shows them: the item's, then its ways.
 const GET_ROWS = `
@@ -125,13 +125,13 @@ GF.Layout(); stub.advance(1)
 local farm = GF.RegionFrame("get").List[3] -- after the item's row and "Pick one way"
 farm:Click()
 stub.advance(0.5); GF.Layout(); stub.advance(0.5)
-local pick = Polestar.Materials.Pick("test/craft", 2592)
+local pick = PolestarPlus.Materials.Pick("test/craft", 2592)
 local view = E.GetStepView(E.GetStepIndex())
-local saved = PolestarCharDB.materials.guides["test/craft"]
+local saved = PolestarPlusCharDB.materials.guides["test/craft"]
 local picked = { pick = pick or false, rows = getRows(), applies = view.goals[1].status ~= "na", auction = view.goals[2].status, pad = farm.psPadLabel,
 	saved = saved and saved.ways and { [2592] = saved.ways[2592] } or false, mode = saved and saved.mode or false }
 -- Another guide, then this one again: the pick still holds.
-Polestar.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 60, category = "Professions",
+PolestarPlus.RegisterGuide({ id = "test/other", pack = "test", title = "Other", minLevel = 1, maxLevel = 60, category = "Professions",
 	steps = { { title = "Bolts", goals = { { t = "craft", spell = 2964, spellName = "Bolt of Woolen Cloth", item = 2997, itemName = "Bolt of Woolen Cloth", skillLine = 197, count = 1 } } } } })
 E.SetGuide("test/other"); stub.advance(1)
 E.SetGuide("test/craft"); stub.advance(1); GF.Layout(); stub.advance(0.5)
@@ -139,7 +139,7 @@ local back = getRows()
 -- The Auction House row picked: the pick changes and is kept the same way.
 GF.RegionFrame("get").List[4]:Click()
 stub.advance(0.5); GF.Layout(); stub.advance(0.5)
-emit({ picked = picked, back = { back[2].on, back[3].on }, again = Polestar.Materials.Pick("test/craft", 2592) or false,
+emit({ picked = picked, back = { back[2].on, back[3].on }, again = PolestarPlus.Materials.Pick("test/craft", 2592) or false,
 	auction = E.GetStepView(E.GetStepIndex()).goals[2].status })`);
 	assert.equal(out.picked.pick, 'gather');
 	assert.equal(out.picked.applies, true, 'the farm goal applies now');
@@ -157,25 +157,25 @@ emit({ picked = picked, back = { back[2].on, back[3].on }, again = Polestar.Mate
 // heads-up card, a Materials window or the guide window's menu.
 test('a profession guide with a material to gather or buy shows no materials card, no Materials window, and no materials rows in its menu', () => {
 	const out = run('', `
-local CT, shown = Polestar.UI.ClassToast, {}
+local CT, shown = PolestarPlus.UI.ClassToast, {}
 local showCard = CT.ShowCard
 CT.ShowCard = function(m, ...) shown[#shown + 1] = { kind = m.kind or false, title = m.title or false } return showCard(m, ...) end
 -- Past the old card's delay after the guide opened, and again after a guide switch.
 stub.advance(10)
 E.SetGuide(nil); stub.advance(1); E.SetGuide("test/craft"); stub.advance(10)
-local W, got = Polestar.Widgets, nil
+local W, got = PolestarPlus.Widgets, nil
 local showMenu = W.ShowMenu
 W.ShowMenu = function(_, items) got = items end
 GF.OpenMenu(CreateFrame("Button", nil, UIParent))
 W.ShowMenu = showMenu
 local menu = {}
 for _, it in ipairs(got or {}) do if it.text then menu[#menu + 1] = it.text end end
-emit({ shown = shown, current = CT.current and CT.current.kind or false, window = PolestarMaterials ~= nil, ui = Polestar.UI.Materials ~= nil,
-	menu = menu, setting = Polestar.Get("professions.materials") or false })`);
+emit({ shown = shown, current = CT.current and CT.current.kind or false, window = PolestarPlusMaterials ~= nil, ui = PolestarPlus.UI.Materials ~= nil,
+	menu = menu, setting = PolestarPlus.Get("professions.materials") or false })`);
 	const cards = Object.values(out.shown);
 	assert.ok(!cards.some((c) => c.kind === 'materials' || c.title === 'How do you want to get them?'), JSON.stringify(cards));
 	assert.notEqual(out.current, 'materials');
-	assert.equal(out.window, false, 'no PolestarMaterials frame');
+	assert.equal(out.window, false, 'no PolestarPlusMaterials frame');
 	assert.equal(out.ui, false);
 	const menu = Object.values(out.menu);
 	assert.ok(menu.includes('Nearest Tailoring trainer'), menu.join(' | '));
@@ -185,14 +185,14 @@ emit({ shown = shown, current = CT.current and CT.current.kind or false, window 
 
 test('saved before 0.4.4: the per-material picks stay, the guide-wide way, the card\'s Later and the Options default go', () => {
 	const out = runAddon({
-		stubs: ['stub_world.lua'], addons: ['Polestar'],
-		saved: { Polestar: `PolestarDB = { schema = 1, settings = { professions = { materials = "buy", altMaterials = true } } }
-PolestarCharDB = { schema = 1, materials = { guides = { ["test/craft"] = { mode = "buy", asked = true, ways = { [2592] = "gather" } }, ["test/later"] = { mode = "mix", asked = true } } } }` },
+		stubs: ['stub_world.lua'], addons: ['PolestarPlus'],
+		saved: { PolestarPlus: `PolestarPlusDB = { schema = 1, settings = { professions = { materials = "buy", altMaterials = true } } }
+PolestarPlusCharDB = { schema = 1, materials = { guides = { ["test/craft"] = { mode = "buy", asked = true, ways = { [2592] = "gather" } }, ["test/later"] = { mode = "mix", asked = true } } } }` },
 		script: script('', `${GET_ROWS}
 GF.Layout(); stub.advance(1)
-local g = PolestarCharDB.materials.guides
-emit({ craft = g["test/craft"], later = g["test/later"] or false, pick = Polestar.Materials.Pick("test/craft", 2592) or false, rows = getRows(),
-	setting = PolestarDB.settings.professions.materials or false, alts = Polestar.Get("professions.altMaterials") })`),
+local g = PolestarPlusCharDB.materials.guides
+emit({ craft = g["test/craft"], later = g["test/later"] or false, pick = PolestarPlus.Materials.Pick("test/craft", 2592) or false, rows = getRows(),
+	setting = PolestarPlusDB.settings.professions.materials or false, alts = PolestarPlus.Get("professions.altMaterials") })`),
 	}).emitted[0];
 	assert.deepEqual(out.craft, { ways: { 2592: 'gather' } });
 	assert.equal(out.later, false, 'a guide with no pick left is dropped');
@@ -205,7 +205,7 @@ emit({ craft = g["test/craft"], later = g["test/later"] or false, pick = Polesta
 test('the Auction House way\'s button away from an Auction House leads the arrow to the nearest auctioneer; at one it reads Buy list and searches', () => {
 	const out = run('', `${GET_ROWS}
 GF.Layout(); stub.advance(1)
-local Mt, aimed, searched = Polestar.Materials, {}, {}
+local Mt, aimed, searched = PolestarPlus.Materials, {}, {}
 E.AimGoal = function(s, gi) aimed[#aimed + 1] = { s, gi } end
 Mt.Search = function(item, count) searched[#searched + 1] = { item, count } return true end
 local away = getRows()[3].button
@@ -272,7 +272,7 @@ for _, w in ipairs(get.items[1].ways) do ways[#ways + 1] = { way = w.way, curren
 local texts = {}
 for _, r in ipairs(getRows()) do texts[#texts + 1] = r.text end
 emit({ ways = ways, texts = texts })`;
-	const none = run('Polestar.Materials.SetWay("test/craft", 10940, "gather")', `${GET_ROWS}${model}`);
+	const none = run('PolestarPlus.Materials.SetWay("test/craft", 10940, "gather")', `${GET_ROWS}${model}`);
 	assert.deepEqual(none.ways, [{ way: 'buy', current: true }], 'only the Auction House, taken despite the old gather pick');
 	assert.ok(!none.texts.some((t) => /Disenchant/.test(t || '')), `no disenchant row: ${none.texts.join(' / ')}`);
 	const enchanter = run('local rank0 = C.GetSkillRank; C.GetSkillRank = function(line) if line == 333 or line == "Enchanting" then return 50, 75 end return rank0(line) end', `${GET_ROWS}${model}`);
@@ -316,12 +316,12 @@ local function state()
 	local r = vendorRow()
 	return { label = r.psButton.Label:IsShown(), subLines = r.Sub:GetNumLines(), textLines = r.Text:GetNumLines() }
 end
-Polestar.Set("ui.width", 480); stub.advance(0.5)
+PolestarPlus.Set("ui.width", 480); stub.advance(0.5)
 at(2); GF.Layout(); stub.advance(1)
 local wide = state()
-Polestar.Set("ui.width", 340); stub.advance(0.5); GF.Layout(); stub.advance(1)
+PolestarPlus.Set("ui.width", 340); stub.advance(0.5); GF.Layout(); stub.advance(1)
 local narrow = state()
-Polestar.Set("ui.width", 480); stub.advance(0.5); GF.Layout(); stub.advance(1)
+PolestarPlus.Set("ui.width", 480); stub.advance(0.5); GF.Layout(); stub.advance(1)
 emit({ wide = wide, narrow = narrow, back = state() })`);
 	assert.deepEqual(out.wide, { label: true, subLines: 1, textLines: 1 }, '"Guide me" with room for "Buy it from Rachel" on one line');
 	assert.equal(out.narrow.label, false, 'the glyph alone where the label would wrap the sub-line');
@@ -411,7 +411,7 @@ test('Open Tailoring: the click is a secure spell button outside the guide windo
 at(4); GF.Layout(); stub.advance(1)
 local slot = GF.RegionFrame("stretch").Row.psOpen
 slot:GetScript("OnUpdate")(slot, 1)
-local b = _G.PolestarOpenProfession
+local b = _G.PolestarPlusOpenProfession
 local under = false
 local p = b and b:GetParent()
 while p do if p == GF.frame then under = true end p = p:GetParent() end
@@ -419,20 +419,20 @@ emit({ shown = slot:IsShown(), text = slot.Label:GetText(), secure = b ~= nil, u
 	assert.deepEqual(out, { shown: true, text: 'Open Tailoring', secure: true, under: false, spell: 'Tailoring' });
 });
 
-test('Open Tailoring\'s secure button goes when Polestar hides, and after a fight that kept it from moving', () => {
+test('Open Tailoring\'s secure button goes when PolestarPlus hides, and after a fight that kept it from moving', () => {
 	const out = run('', `
 at(4); GF.Layout(); stub.advance(1)
 local slot = GF.RegionFrame("stretch").Row.psOpen
 slot:GetScript("OnUpdate")(slot, 1)
-local b = _G.PolestarOpenProfession
+local b = _G.PolestarPlusOpenProfession
 local before = b:IsShown()
-Polestar.SetHidden(true); stub.advance(0.5)
+PolestarPlus.SetHidden(true); stub.advance(0.5)
 local hidden = b:IsShown()
-Polestar.SetHidden(false); stub.advance(0.5); GF.Layout(); slot:GetScript("OnUpdate")(slot, 1)
+PolestarPlus.SetHidden(false); stub.advance(0.5); GF.Layout(); slot:GetScript("OnUpdate")(slot, 1)
 local back = b:IsShown()
 -- In a fight the button cannot move: the window closes, the button stays until the fight ends.
 InCombatLockdown = function() return true end
-Polestar.Set("ui.shown", false); stub.advance(0.5)
+PolestarPlus.Set("ui.shown", false); stub.advance(0.5)
 local inFight = b:IsShown()
 InCombatLockdown = function() return false end
 stub.fire("PLAYER_REGEN_ENABLED"); stub.advance(0.5)
@@ -517,7 +517,7 @@ GF.Layout(); stub.advance(1)
 local f = GF.RegionFrame("shopping")
 f.Head:Click()
 stub.advance(0.5); GF.Render(); GF.Layout(); stub.advance(0.5)
-local Mt, searched = Polestar.Materials, {}
+local Mt, searched = PolestarPlus.Materials, {}
 Mt.CanSearch = function() return true end
 Mt.Search = function(item, count) searched[#searched + 1] = { item, count } end
 f.Buy:Click()
@@ -542,14 +542,14 @@ const SHOPPING_SHOWN = `GF.Layout(); stub.advance(1); GF.Layout()
 emit({ shopping = GF.RegionShown("shopping"), get = GF.RegionShown("get") or GF.RegionShown("meter") })`;
 
 test('a guide that levels one gathering profession (Mining) has no shopping list; a crafting guide and a pair keep it', () => {
-	const shown = (setup, guide, id, addons = ['Polestar']) =>
+	const shown = (setup, guide, id, addons = ['PolestarPlus']) =>
 		runAddon({ stubs: ['stub_world.lua'], addons, script: script(setup, SHOPPING_SHOWN, guide, id) }).emitted[0];
-	const atlas = ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
+	const atlas = ['PolestarPlus', { name: 'PolestarPlus_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
 	assert.deepEqual(shown('', MINING, 'test/mining'), { shopping: false, get: true }, 'Mining, standard');
-	assert.deepEqual(shown('Polestar.Set("ui.compact", true)', MINING, 'test/mining'), { shopping: false, get: true }, 'Mining, compact');
-	assert.deepEqual(shown('Polestar.Set("ui.layout", "atlas")', MINING, 'test/mining', atlas), { shopping: false, get: true }, 'Mining, Atlas');
+	assert.deepEqual(shown('PolestarPlus.Set("ui.compact", true)', MINING, 'test/mining'), { shopping: false, get: true }, 'Mining, compact');
+	assert.deepEqual(shown('PolestarPlus.Set("ui.layout", "atlas")', MINING, 'test/mining', atlas), { shopping: false, get: true }, 'Mining, Atlas');
 	assert.equal(shown('', SMITHING, 'test/smithing').shopping, true, 'Blacksmithing keeps it');
-	assert.equal(shown('Polestar.Set("ui.layout", "atlas")', SMITHING, 'test/smithing', atlas).shopping, true, 'Blacksmithing in Atlas');
+	assert.equal(shown('PolestarPlus.Set("ui.layout", "atlas")', SMITHING, 'test/smithing', atlas).shopping, true, 'Blacksmithing in Atlas');
 	assert.equal(shown('', MINING_SMITHING, 'test/minesmith').shopping, true, 'Mining + Blacksmithing keeps it');
 });
 
@@ -579,14 +579,14 @@ end
 emit(out)`;
 
 test('a profession step\'s title keeps whole: where its spell is goes into the tooltip, never on a line under it, in every mode and in Atlas', () => {
-	const atlas = ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
+	const atlas = ['PolestarPlus', { name: 'PolestarPlus_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
 	for (const [name, setup, addons] of [
 		['standard', '', undefined],
-		['compact', 'Polestar.Set("ui.compact", true)', undefined],
-		['Atlas', 'Polestar.Set("ui.layout", "atlas")', atlas],
-		['Atlas compact', 'Polestar.Set("ui.layout", "atlas"); Polestar.Set("ui.compact", true)', atlas],
+		['compact', 'PolestarPlus.Set("ui.compact", true)', undefined],
+		['Atlas', 'PolestarPlus.Set("ui.layout", "atlas")', atlas],
+		['Atlas compact', 'PolestarPlus.Set("ui.layout", "atlas"); PolestarPlus.Set("ui.compact", true)', atlas],
 	]) {
-		const out = runAddon({ stubs: ['stub_world.lua'], addons: addons || ['Polestar'], script: script(setup, SPELL_HEADER, SPELL_STEPS, 'test/spells') }).emitted[0];
+		const out = runAddon({ stubs: ['stub_world.lua'], addons: addons || ['PolestarPlus'], script: script(setup, SPELL_HEADER, SPELL_STEPS, 'test/spells') }).emitted[0];
 		assert.deepEqual([out[0].shown, out[0].name, out[0].where, out[0].nameCut, out[0].headerTip], [true, 'Disenchant your green items until 20', false, false, 'Disenchant: Professions tab (K by default)'], name);
 		assert.equal(out[1].shown, false, `${name}: one action, one row: no header over it`);
 		assert.deepEqual(out[1].row, { text: 'Turn on Find Minerals', sub: false, cut: false, tip: 'Professions tab (K by default)' }, name);
@@ -594,7 +594,7 @@ test('a profession step\'s title keeps whole: where its spell is goes into the t
 });
 
 test('compact: the skill line and the item\'s row, no ways and no shopping list', () => {
-	const out = run('Polestar.Set("ui.compact", true)', `${GET_ROWS}
+	const out = run('PolestarPlus.Set("ui.compact", true)', `${GET_ROWS}
 GF.Layout(); stub.advance(1)
 emit({ meter = GF.RegionFrame("meter"):IsShown(), rows = getRows(), shopping = GF.RegionFrame("shopping") and GF.RegionFrame("shopping"):IsShown() or false })`);
 	assert.equal(out.meter, true);
@@ -605,8 +605,8 @@ emit({ meter = GF.RegionFrame("meter"):IsShown(), rows = getRows(), shopping = G
 test('Atlas keeps a profession step\'s rows in the window', () => {
 	const out = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }],
-		script: script('Polestar.Set("ui.layout", "atlas")', `
+		addons: ['PolestarPlus', { name: 'PolestarPlus_Skins', files: ['Layouts/Atlas/Atlas.lua'] }],
+		script: script('PolestarPlus.Set("ui.layout", "atlas")', `
 GF.Layout(); stub.advance(1); GF.Layout()
 emit({ get = GF.RegionFrame("get"):GetParent() == GF.parts.card, meter = GF.RegionFrame("meter"):GetParent() == GF.parts.card,
 	shopping = GF.RegionFrame("shopping"):GetParent() == GF.parts.card })`),
@@ -636,38 +636,38 @@ w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(24)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide(${PAIR})
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.RegisterGuide(${PAIR})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local C = Polestar.Compat
+PolestarPlus.Set("ui.shown", true)
+local C = PolestarPlus.Compat
 C.GetSkillRank = function(line) if line == 393 or line == "Skinning" then return 55, 75 end if line == 165 or line == "Leatherworking" then return 32, 75 end return nil end
 C.GetSkillLineName = function(line) return line == 393 and "Skinning" or line == 165 and "Leatherworking" or nil end
 w.items[2318] = 20
-local E = Polestar.Engine
+local E = PolestarPlus.Engine
 ${setup}
 E.SetGuide("test/pair")
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
+local GF = PolestarPlus.UI.GuideFrame
 local function at(n) E.Goto(n); stub.advance(0.5) end
 local function plain(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\\194\\160", " "):gsub("  +", " ")) or s end
 ${body}`;
-const runPair = (setup, body, addons = ['Polestar']) => runAddon({ stubs: ['stub_world.lua'], addons, script: pairScript(setup, body) }).emitted[0];
+const runPair = (setup, body, addons = ['PolestarPlus']) => runAddon({ stubs: ['stub_world.lua'], addons, script: pairScript(setup, body) }).emitted[0];
 const RANKS = (a, b) => `C.GetSkillRank = function(line) if line == 393 or line == "Skinning" then return ${a} end if line == 165 or line == "Leatherworking" then return ${b} end return nil end`;
 
 test('a paired guide: GuideKinds.SkillLine and Engine.SkillBar give both skills, gathering first; a single guide one', () => {
 	const out = run('', `
-local K = Polestar.GuideKinds
-local single = { K.SkillLine(Polestar.Guides.Get("test/craft")) }
+local K = PolestarPlus.GuideKinds
+local single = { K.SkillLine(PolestarPlus.Guides.Get("test/craft")) }
 local a, b = E.SkillBar()
 emit({ single = single, singleBar2 = select(2, E.SkillBar()) or false, singleLine = a.line })`);
 	assert.deepEqual(out.single, [197]);
 	assert.equal(out.singleBar2, false);
 	assert.equal(out.singleLine, 197);
 	const pair = runPair('', `
-local K = Polestar.GuideKinds
-local lines = { K.SkillLine(Polestar.Guides.Get("test/pair")) }
+local K = PolestarPlus.GuideKinds
+local lines = { K.SkillLine(PolestarPlus.Guides.Get("test/pair")) }
 local a, b = E.SkillBar()
 emit({ lines = lines, bars = { a.line, b.line }, ranks = { a.rank, b.rank }, next = { a.next or false, b.next or false }, kind = E.GuideKind() })`);
 	assert.deepEqual(pair.lines, [393, 165]);
@@ -718,7 +718,7 @@ test('a paired guide, in the window: two slim lines stacked, the bars in one col
 });
 
 test('a paired guide\'s two skill lines each wear their profession\'s own icon', () => {
-	const out = runPair('Polestar.Compat.SpellIcon = function(id) return "spell" .. tostring(id) end', `
+	const out = runPair('PolestarPlus.Compat.SpellIcon = function(id) return "spell" .. tostring(id) end', `
 GF.Render(); GF.Layout(); stub.advance(1)
 local icons = {}
 for i, r in ipairs(GF.RegionFrame("meter").PairRows) do icons[i] = tostring(r.Glyph:GetTexture()) end
@@ -727,7 +727,7 @@ emit(icons)`);
 });
 
 test('a paired guide, compact: the same two slim lines stacked, as a single guide keeps its one line', () => {
-	const out = runPair('Polestar.Set("ui.compact", true)', PAIR_WINDOW);
+	const out = runPair('PolestarPlus.Set("ui.compact", true)', PAIR_WINDOW);
 	assert.deepEqual(out.rows.map((r) => [r.shown, r.name, r.value, r.max, r.bar]), [
 		[true, 'Skinning', '55', '/75', true],
 		[true, 'Leatherworking', '32', '/75', true],
@@ -763,7 +763,7 @@ emit({ rows = rows, h = m:GetHeight() })`;
 
 test('a paired guide in a narrow window: each skill\'s name keeps whole, the bars giving way before a name is cut', () => {
 	for (const width of [240, 260, 280, 320]) {
-		const out = runPair(`Polestar.Set("ui.width", ${width})`, PAIR_FIT);
+		const out = runPair(`PolestarPlus.Set("ui.width", ${width})`, PAIR_FIT);
 		for (const r of out.rows) {
 			assert.equal(r.cut, false, `width ${width}: ${JSON.stringify(out.rows)}`);
 			assert.ok(r.w >= r.need, `width ${width}: the name's box holds its text: ${JSON.stringify(out.rows)}`);
@@ -773,7 +773,7 @@ test('a paired guide in a narrow window: each skill\'s name keeps whole, the bar
 
 test('a paired guide, compact, neither skill learned: two lines, each whole, in a narrow window and a wide one', () => {
 	for (const width of [260, 700]) {
-		const out = runPair(`${RANKS('nil', 'nil')}\nPolestar.Set("ui.compact", true)\nPolestar.Set("ui.width", ${width})`, PAIR_FIT);
+		const out = runPair(`${RANKS('nil', 'nil')}\nPolestarPlus.Set("ui.compact", true)\nPolestarPlus.Set("ui.width", ${width})`, PAIR_FIT);
 		assert.deepEqual(out.rows.map((r) => [r.shown, r.cut, r.maxCut, r.bar]), [[true, false, false, false], [true, false, false, false]], `width ${width}`);
 		assert.equal(out.h, 26 * 2);
 	}
@@ -792,12 +792,12 @@ end
 emit(out)`;
 
 test('a paired guide in every mode and in Atlas: the two lines in the window, the get step\'s ways and the craft row, no XP or pace line', () => {
-	const atlas = ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
+	const atlas = ['PolestarPlus', { name: 'PolestarPlus_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
 	for (const [name, setup, addons] of [
 		['standard', '', undefined],
-		['compact', 'Polestar.Set("ui.compact", true)', undefined],
-		['Atlas', 'Polestar.Set("ui.layout", "atlas")', atlas],
-		['Atlas compact', 'Polestar.Set("ui.layout", "atlas"); Polestar.Set("ui.compact", true)', atlas],
+		['compact', 'PolestarPlus.Set("ui.compact", true)', undefined],
+		['Atlas', 'PolestarPlus.Set("ui.layout", "atlas")', atlas],
+		['Atlas compact', 'PolestarPlus.Set("ui.layout", "atlas"); PolestarPlus.Set("ui.compact", true)', atlas],
 	]) {
 		const out = runPair(setup, PAIR_STEPS, addons);
 		assert.deepEqual(out[0], { meter: true, rows: true, get: true, stretch: false, xp: false }, `${name}, the get step`);
@@ -816,7 +816,7 @@ emit({ pair = m.pair or false, shown = f:IsShown(), single = f.Name:IsShown(), r
 });
 
 // A lone way is the item's own row with its count and its Guide me: the count stands left of the button in every
-// look and width, never under it (GF.MeasureRow: the region's psButtonRight before the count column, Polestar's
+// look and width, never under it (GF.MeasureRow: the region's psButtonRight before the count column, PolestarPlus's
 // or Atlas's own).
 const COUNT_CLEAR = `
 at(2); GF.Layout(); stub.advance(1); GF.Layout()
@@ -838,9 +838,9 @@ const LEVELING_ONE = `{ id = "test/level1", pack = "test", title = "Elwynn Fores
 // An optional goal's Skip (and Share) stands left of Atlas's count column, never on it (GF.MeasureRow reserves a
 // skin's count, r.psSkinCount, before it places them).
 test('under Atlas an optional goal\'s Skip stands left of its count column', () => {
-	const atlas = ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
-	const out = runAddon({ stubs: ['stub_world.lua'], addons: atlas, script: script('Polestar.Set("ui.layout", "atlas")', `
-local T = Polestar.Theme
+	const atlas = ['PolestarPlus', { name: 'PolestarPlus_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: atlas, script: script('PolestarPlus.Set("ui.layout", "atlas")', `
+local T = PolestarPlus.Theme
 local hookValue = T.SkinHookValue
 T.SkinHookValue = function(name, ...) if name == "guideTakes" then return false end return hookValue(name, ...) end
 local view = E.GetStepView
@@ -869,13 +869,13 @@ emit(out)`, LEVELING_ONE, 'test/level1') }).emitted[0];
 	assert.ok(out.skipRight >= out.countLeft, `Skip ends at ${out.skipRight} from the edge, left of the count at ${out.countLeft}`);
 });
 
-test('a lone way\'s row keeps its count clear of its Guide me: Polestar and Atlas, 340 and 260 px', () => {
-	const atlas = ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
+test('a lone way\'s row keeps its count clear of its Guide me: PolestarPlus and Atlas, 340 and 260 px', () => {
+	const atlas = ['PolestarPlus', { name: 'PolestarPlus_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
 	for (const [name, setup, addons] of [
-		['Polestar 340', '', ['Polestar']],
-		['Polestar 260', 'Polestar.Set("ui.width", 260)', ['Polestar']],
-		['Atlas 340', 'Polestar.Set("ui.layout", "atlas")', atlas],
-		['Atlas 260', 'Polestar.Set("ui.layout", "atlas"); Polestar.Set("ui.width", 260)', atlas],
+		['PolestarPlus 340', '', ['PolestarPlus']],
+		['PolestarPlus 260', 'PolestarPlus.Set("ui.width", 260)', ['PolestarPlus']],
+		['Atlas 340', 'PolestarPlus.Set("ui.layout", "atlas")', atlas],
+		['Atlas 260', 'PolestarPlus.Set("ui.layout", "atlas"); PolestarPlus.Set("ui.width", 260)', atlas],
 	]) {
 		const out = runAddon({ stubs: ['stub_world.lua'], addons, script: script(setup, COUNT_CLEAR) }).emitted[0];
 		assert.equal(out.length, 1, `${name}: the vendor's row, its count and its button: ${JSON.stringify(out)}`);
@@ -896,19 +896,19 @@ const REP = `{ id = "test/rep", pack = "test", title = "Darnassus Reputation", m
 	} }`;
 
 test('reputation: the standing meter, the turn-in card with what the bags hand in, More reputation', () => {
-	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['PolestarPlus'], script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(24)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide(${REP})
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.RegisterGuide(${REP})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
+PolestarPlus.Set("ui.shown", true)
 w.setRep(69, "Darnassus", 5, 5150, 3000, 9000)
 w.items[2592] = 130
-local E = Polestar.Engine
+local E = PolestarPlus.Engine
 E.SetGuide("test/rep")
 stub.advance(1)
 local view = E.GetStepView(E.GetStepIndex())
@@ -932,23 +932,23 @@ const REP_SIDE = REP.replace(
 			{ t = "turnin", quest = 7800, title = "Friend of the Crown", npc = 14725, npcName = "Raedon Duskstriker",
 				rewards = { rep = { { faction = 69, value = 500 } } } } } },`,
 );
-const repRun = (setup, body, guide = REP_SIDE) => runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: `
+const repRun = (setup, body, guide = REP_SIDE) => runAddon({ stubs: ['stub_world.lua'], addons: ['PolestarPlus'], script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
 w.setLevel(24)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.RegisterGuide(${guide})
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.RegisterGuide(${guide})
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
+PolestarPlus.Set("ui.shown", true)
 w.setRep(69, "Darnassus", 5, 5150, 3000, 9000)
 w.items[2592] = 130
 ${setup}
-local E = Polestar.Engine
+local E = PolestarPlus.Engine
 E.SetGuide("test/rep")
 stub.advance(1)
-local GF = Polestar.UI.GuideFrame
+local GF = PolestarPlus.UI.GuideFrame
 local view = E.GetStepView(E.GetStepIndex())
 local function plain(s) return s and (s:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("\\194\\160", " ")) or s end
 ${body}` }).emitted[0];
@@ -992,7 +992,7 @@ emit({ person = GF.parts.person:IsShown(), turninOnCard = turninRel == GF.parts.
 });
 
 test('reputation, compact: the standing word, how many are ready or short, and no leftover goal rows', () => {
-	const out = repRun('Polestar.Set("ui.compact", true)', `
+	const out = repRun('PolestarPlus.Set("ui.compact", true)', `
 GF.Layout(); stub.advance(1)
 local meter, turnin = GF.RegionFrame("meter"), GF.RegionFrame("turnin")
 emit({ name = meter.Name:GetText(), right = turnin.LineRight:GetText(), person = GF.parts.person:IsShown(),
@@ -1001,7 +1001,7 @@ emit({ name = meter.Name:GetText(), right = turnin.LineRight:GetText(), person =
 	assert.equal(out.right, '2 ready');
 	assert.equal(out.person, false);
 	assert.equal(out.more, false, 'the list itself waits for the standard window');
-	const short = repRun('Polestar.Set("ui.compact", true); w.items[2592] = 20', `
+	const short = repRun('PolestarPlus.Set("ui.compact", true); w.items[2592] = 20', `
 GF.Layout(); stub.advance(1)
 emit({ right = GF.RegionFrame("turnin").LineRight:GetText() })`);
 	assert.equal(short.right, '40 more');
@@ -1011,7 +1011,7 @@ emit({ right = GF.RegionFrame("turnin").LineRight:GetText() })`);
 // a pixel); where the line is short, the cap goes, then the rank, never the name.
 test('reputation in a narrow window: the faction\'s name keeps whole, the cap and then the rank giving way', () => {
 	for (const width of [220, 240, 260, 280, 320, 400]) {
-		const out = repRun(`Polestar.Set("ui.width", ${width})\nw.setRep(69, "Stormwind", 5, 5150, 3000, 9000)`, `
+		const out = repRun(`PolestarPlus.Set("ui.width", ${width})\nw.setRep(69, "Stormwind", 5, 5150, 3000, 9000)`, `
 GF.Render(); GF.Layout(); stub.advance(1)
 local f = GF.RegionFrame("meter")
 emit({ name = f.Name:GetText(), cut = f.Name:IsTruncated(), w = f.Name:GetWidth(), need = f.Name:GetUnboundedStringWidth(),
@@ -1113,7 +1113,7 @@ emit({ text = plain(r.Text:GetText()), icon = r.Icon:GetTexture(), tip = hover(r
 // the item's icon and tooltip, never the recipe spell's own (the generic crest of a bolt, a smelt) or a teaching spell's.
 // The goals are the shipped guides' own (`makes` is what the compiler writes from the recipe): the first learn of each
 // profession, Bolt of Silk Cloth first.
-const SHIPPED = fs.readFileSync(path.join(__dirname, '..', 'addon', 'Polestar_Guides', 'Guides.lua'), 'utf8');
+const SHIPPED = fs.readFileSync(path.join(__dirname, '..', 'addon', 'PolestarPlus_Guides', 'Guides.lua'), 'utf8');
 function learnSamples() {
 	const seen = new Map();
 	for (const m of SHIPPED.matchAll(/t = \\?"learn\\?", spell = (\d+), spellName = \\?"([^"\\]*)\\?",(?: npc = \d+, npcName = \\?"[^"\\]*\\?",)?(?: item = \d+, itemName = \\?"[^"\\]*\\?",)? makes = (\d+), skillLine = (\d+)/g)) {
@@ -1161,7 +1161,7 @@ test('where the client gives no icon at all, the verb\'s glyph stays (the last r
 SPELL_ICON[7418] = nil
 at(4); GF.Layout(); stub.advance(1)
 local r = GF.RegionFrame("stretch").Row
-emit({ live = r.Icon:GetTexture(), glyph = Polestar.Theme.VerbIcon("craft"), coord = r.Icon.texCoord })`);
+emit({ live = r.Icon:GetTexture(), glyph = PolestarPlus.Theme.VerbIcon("craft"), coord = r.Icon.texCoord })`);
 	assert.equal(out.live, out.glyph);
 	assert.deepEqual(out.coord, [0, 1, 0, 1]);
 });
@@ -1179,25 +1179,25 @@ test('Open <Profession> without its words (compact) wears the profession\'s own 
 at(4); GF.Layout(); stub.advance(1)
 local slot = GF.RegionFrame("stretch").Row.psOpen
 slot:GetScript("OnUpdate")(slot, 1)
-local b = _G.PolestarOpenProfession
+local b = _G.PolestarPlusOpenProfession
 b:GetScript("OnEnter")(b)
 emit({ words = slot.Label:IsShown(), icon = slot.Icon:GetTexture(), tip = GameTooltip:IsShown() and GameTooltip:GetOwner() == b and GameTooltip.lines[1] or false,
-	glyph = Polestar.Theme.VerbIcon("craft") })`;
-	const out = run(`${ICONS}\nPolestar.Set("ui.compact", true)`, body);
+	glyph = PolestarPlus.Theme.VerbIcon("craft") })`;
+	const out = run(`${ICONS}\nPolestarPlus.Set("ui.compact", true)`, body);
 	assert.equal(out.words, false);
 	assert.equal(out.icon, 136249);
 	assert.equal(out.tip, 'Open Tailoring');
-	const none = run(`${ICONS}\nSPELL_ICON.Tailoring = nil; Polestar.Set("ui.compact", true)`, body);
+	const none = run(`${ICONS}\nSPELL_ICON.Tailoring = nil; PolestarPlus.Set("ui.compact", true)`, body);
 	assert.equal(none.icon, none.glyph, 'the anvil is the last resort');
 });
 
 test('Atlas: the rail\'s node goes on the step\'s title row where the header steps aside, the row in the title\'s size; the skill line heads the window out of the card\'s inset, over the title\'s size, room over it; in compact mode too', () => {
-	const atlas = ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
-	for (const [name, setup] of [['Atlas', 'Polestar.Set("ui.layout", "atlas")'], ['Atlas compact', 'Polestar.Set("ui.layout", "atlas"); Polestar.Set("ui.compact", true)']]) {
+	const atlas = ['PolestarPlus', { name: 'PolestarPlus_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
+	for (const [name, setup] of [['Atlas', 'PolestarPlus.Set("ui.layout", "atlas")'], ['Atlas compact', 'PolestarPlus.Set("ui.layout", "atlas"); PolestarPlus.Set("ui.compact", true)']]) {
 		const out = runAddon({ stubs: ['stub_world.lua'], addons: atlas, script: script(setup, `
 GF.Layout(); stub.advance(1); GF.Layout()
 local head = GF.TitleRow()
-local window = Polestar.Theme.GuideParts().window
+local window = PolestarPlus.Theme.GuideParts().window
 local node = false
 for _, child in ipairs({ window:GetChildren() }) do
 	for _, t in ipairs({ child:GetRegions() }) do
@@ -1217,14 +1217,14 @@ emit({ head = head == GF.RegionFrame("get").List[1], person = GF.parts.person:Is
 });
 
 test('Atlas: a craft step\'s one row is its title too (the header folded into it): the rail\'s node on it, the title\'s size, the skill line out on the rail; in compact mode too', () => {
-	const atlas = ['Polestar', { name: 'Polestar_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
-	for (const [name, setup] of [['Atlas', 'Polestar.Set("ui.layout", "atlas")'], ['Atlas compact', 'Polestar.Set("ui.layout", "atlas"); Polestar.Set("ui.compact", true)']]) {
+	const atlas = ['PolestarPlus', { name: 'PolestarPlus_Skins', files: ['Layouts/Atlas/Atlas.lua'] }];
+	for (const [name, setup] of [['Atlas', 'PolestarPlus.Set("ui.layout", "atlas")'], ['Atlas compact', 'PolestarPlus.Set("ui.layout", "atlas"); PolestarPlus.Set("ui.compact", true)']]) {
 		const out = runAddon({ stubs: ['stub_world.lua'], addons: atlas, script: script(setup, `
 GF.Layout(); stub.advance(1); GF.Layout()
 local _, getSize = GF.TitleRow().Text:GetFont()
 at(3); GF.Layout(); stub.advance(1); GF.Layout()
 local row, head = GF.rows[1], GF.TitleRow()
-local window = Polestar.Theme.GuideParts().window
+local window = PolestarPlus.Theme.GuideParts().window
 local node = false
 for _, child in ipairs({ window:GetChildren() }) do
 	for _, t in ipairs({ child:GetRegions() }) do

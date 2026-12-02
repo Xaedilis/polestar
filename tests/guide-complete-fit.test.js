@@ -17,22 +17,22 @@ const { resolve } = require('../tools/preview/render');
 
 const fonts = fontsFor(1.15);
 const prelude = P.metricsLua(fonts);
-const ROOTS = ['PolestarGuideFrame'];
+const ROOTS = ['PolestarPlusGuideFrame'];
 
 // Elwynn Forest finished, Westfall next under another name; a level 41
 // player with one quest carried on and one off the route.
 function complete(width, title) {
 	return `uistub.openTabs({ { uistub.elwynn, 3 } }, 1)
 UnitLevel = function() return 41 end
-Polestar.Set("guideWindow.questLogNotices", true)
-Polestar.Engine.CarriedQuests = function() return { { quest = 1 } } end
-Polestar.RoutePlan.OffRoute = function() return { { quest = 2 } } end
-Polestar.Engine.StepTotalOf = function() return 104 end
-local g = Polestar.Guides.Get("forever/alliance/02-westfall")
+PolestarPlus.Set("guideWindow.questLogNotices", true)
+PolestarPlus.Engine.CarriedQuests = function() return { { quest = 1 } } end
+PolestarPlus.RoutePlan.OffRoute = function() return { { quest = 2 } } end
+PolestarPlus.Engine.StepTotalOf = function() return 104 end
+local g = PolestarPlus.Guides.Get("forever/alliance/02-westfall")
 g.title, g.minLevel, g.maxLevel = ${JSON.stringify(title)}, 41, 44
 uistub.complete()
-Polestar.UI.GuideFrame.frame:SetWidth(${width})
-Polestar.UI.GuideFrame.Render()`;
+PolestarPlus.UI.GuideFrame.frame:SetWidth(${width})
+PolestarPlus.UI.GuideFrame.Render()`;
 }
 
 function layout(script) {
@@ -66,7 +66,7 @@ function shown(dump, re) {
 }
 
 test('Guide complete at the narrowest window: every line wraps inside it and Play next stacks', () => {
-	const { found, dump } = layout(complete('Polestar.UI.MIN_WIDTH', 'Riverglades'));
+	const { found, dump } = layout(complete('PolestarPlus.UI.MIN_WIDTH', 'Riverglades'));
 	assert.ok(shown(dump, /^1 quest in your log carries on to a later guide$/), 'the carried line is shown');
 	assert.ok(shown(dump, /^1 quest isn't part of your route$/), 'the off-route line is shown');
 	assert.ok(shown(dump, /^Next in your route · your level 41$/), 'the why line is shown');

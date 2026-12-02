@@ -1,4 +1,4 @@
-//! The guide window (addon/Polestar/UI/GuideFrame.lua) against the real Core + Theme + UI manifests and a
+//! The guide window (addon/PolestarPlus/UI/GuideFrame.lua) against the real Core + Theme + UI manifests and a
 //! contract-faithful fake Engine (with tabs), Guides and Nav (tests/lua/stub_ui.lua).
 
 use std::collections::HashSet;
@@ -44,12 +44,12 @@ local function shownTabs()
 end
 local function menuPick(text)
 	GF.menuButton:Click()
-	for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == text then r:Click() return r end end
+	for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() and r.Text:GetText() == text then r:Click() return r end end
 end
 -- A toggle on the menu's top bar (Compact mode, Transparent, Lock window, Pause).
 local function barPick(text)
 	GF.menuButton:Click()
-	for _, b in ipairs(PolestarMenu.Bar.buttons) do if b:IsShown() and b.psEntry.text == text then b:Click() return b end end
+	for _, b in ipairs(PolestarPlusMenu.Bar.buttons) do if b:IsShown() and b.psEntry.text == text then b:Click() return b end end
 end
 local TABS = { { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }
 "#;
@@ -59,8 +59,8 @@ fn run_with(script: &str, before: &str, install: &str) -> Vec<Value> {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: before.into(),
-		addons: vec![Addon::files("Polestar", &FILES)],
-		script: format!("uistub.install({install})\nstub.login()\nlocal GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets\nlocal F = PolestarGuideFrame\n{HELPERS}\n{script}"),
+		addons: vec![Addon::files("PolestarPlus", &FILES)],
+		script: format!("uistub.install({install})\nstub.login()\nlocal GF, UI, W = PolestarPlus.UI.GuideFrame, PolestarPlus.UI, PolestarPlus.Widgets\nlocal F = PolestarPlusGuideFrame\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
 }
@@ -120,9 +120,9 @@ fn a_field_step_reads_as_one_focus_the_step_title_its_few_objectives_with_counte
 			}
 		end
 		local P = GF.parts
-		emit({ rows = rows, lines = shownLines(), accent = { Polestar.Theme.Accent() }, success = { Polestar.Theme.Color("success") },
-			text = { Polestar.Theme.Color("text") }, muted = { Polestar.Theme.Color("textMuted") }, dim = { Polestar.Theme.Color("textDim") },
-			textHex = Polestar.Theme.Hex("text"), accentHex = Polestar.Theme.Hex("accent"),
+		emit({ rows = rows, lines = shownLines(), accent = { PolestarPlus.Theme.Accent() }, success = { PolestarPlus.Theme.Color("success") },
+			text = { PolestarPlus.Theme.Color("text") }, muted = { PolestarPlus.Theme.Color("textMuted") }, dim = { PolestarPlus.Theme.Color("textDim") },
+			textHex = PolestarPlus.Theme.Hex("text"), accentHex = PolestarPlus.Theme.Hex("accent"),
 			person = P.person.Name:GetText(), where = P.person.Where:GetText(),
 			personIcon = P.person.Icon:GetTexture():match("([%w-]+)$"),
 			tip = P.tip:IsShown() and P.tip.Text:GetText(), count = P.nav.Steps.Count:GetText(),
@@ -168,7 +168,7 @@ fn a_hub_reads_one_person_at_a_time_name_in_npc_colour_the_others_on_a_line_each
 		local function snap()
 			local P = GF.parts
 			local names, subs, dimmed = {}, {}, {}
-			local dr, dg, db = Polestar.Theme.Color("textDim")
+			local dr, dg, db = PolestarPlus.Theme.Color("textDim")
 			for _, r in ipairs(visibleRows()) do
 				names[#names + 1] = r.psGoal.subject
 				subs[#subs + 1] = r.Sub:IsShown() and r.Sub:GetText() or false
@@ -176,11 +176,11 @@ fn a_hub_reads_one_person_at_a_time_name_in_npc_colour_the_others_on_a_line_each
 				dimmed[#dimmed + 1] = tr == dr and tg == dg and tb == db
 			end
 			local nr, ng, nb = P.person.Name:GetTextColor()
-			return { person = P.person.Name:GetText(), color = { nr, ng, nb }, npc = { Polestar.Theme.Color("npc") },
+			return { person = P.person.Name:GetText(), color = { nr, ng, nb }, npc = { PolestarPlus.Theme.Color("npc") },
 				icon = P.person.Icon:GetTexture():match("([%w-]+)$"), goals = names, subs = subs, dimmed = dimmed, lines = shownLines(),
 				after = P.after:IsShown() and P.after.Text:GetText() or false, persons = P.after.Count:GetText(), mark = P.person.Mark:IsShown(),
-				markW = P.person.Mark:GetWidth(), iconColor = { P.person.Icon:GetVertexColor() }, dim = { Polestar.Theme.Color("textDim") },
-				sliding = Polestar.Anim.IsRunning(P.card, "offset") }
+				markW = P.person.Mark:GetWidth(), iconColor = { P.person.Icon:GetVertexColor() }, dim = { PolestarPlus.Theme.Color("textDim") },
+				sliding = PolestarPlus.Anim.IsRunning(P.card, "offset") }
 		end
 		uistub.setGuide(uistub.elwynn, 4)
 		stub.advance(1)
@@ -209,7 +209,7 @@ fn a_hub_reads_one_person_at_a_time_name_in_npc_colour_the_others_on_a_line_each
 	assert!(is_match(text(&first["lines"][0]["text"]), r"^Then: \|c[0-9a-f]{8}Eagan Peltskinner\|r"), "the person in the NPC colour");
 	assert_eq!(first["after"], false, "the lines name the persons to come: no second \"Then:\", no \"Person 1 of 3\"");
 	assert_eq!(first["mark"], true, "the arrow points at this person");
-	assert_eq!(first["markW"], 2, "the 2px selection bar used across Polestar");
+	assert_eq!(first["markW"], 2, "the 2px selection bar used across PolestarPlus");
 	assert_eq!(rgb(&first["iconColor"]), rgb(&first["dim"]), "the person glyph steps back; the name carries the colour");
 	assert_eq!(second["person"], "Eagan Peltskinner");
 	assert_eq!(second["goals"], json!(["Wolves Across the Border"]));
@@ -255,21 +255,21 @@ fn a_done_step_viewed_with_prev_lists_all_its_goals_under_the_step_title_checked
 fn an_accept_the_game_does_not_confirm_says_so_on_its_line_first() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 4)
-		uistub.goal(4, 2).noticeText = "Not offered by Marshal McBride? Report it with /polestar"
+		uistub.goal(4, 2).noticeText = "Not offered by Marshal McBride? Report it with /polestarplus"
 		uistub.update()
 		local r = rowFor("Investigate Echo Ridge")
 		local cr, cg, cb = r.Sub:GetTextColor()
-		emit({ sub = r.Sub:IsShown() and r.Sub:GetText() or false, color = { cr, cg, cb }, dim = { Polestar.Theme.Color("textDim") } })"#)
+		emit({ sub = r.Sub:IsShown() and r.Sub:GetText() or false, color = { cr, cg, cb }, dim = { PolestarPlus.Theme.Color("textDim") } })"#)
 	.remove(0);
-	assert!(text(&out["sub"]).starts_with("Not offered by Marshal McBride? Report it with /polestar"), "{}", text(&out["sub"]));
+	assert!(text(&out["sub"]).starts_with("Not offered by Marshal McBride? Report it with /polestarplus"), "{}", text(&out["sub"]));
 	assert_eq!(rgb(&out["color"]), rgb(&out["dim"]), "kept readable, like an unavailable quest's reason");
 }
 
 #[test]
 fn with_expand_step_tips_off_the_tip_is_one_line_until_clicked() {
 	let out = run(r#"
-		Polestar.Set("ui.width", 300)
-		Polestar.Set("ui.notesOpen", false)
+		PolestarPlus.Set("ui.width", 300)
+		PolestarPlus.Set("ui.notesOpen", false)
 		uistub.setGuide(uistub.elwynn, 3)
 		local tip = GF.parts.tip
 		local closed = { open = tip.psOpen, h = tip:GetHeight() }
@@ -291,8 +291,8 @@ fn with_expand_step_tips_off_the_tip_is_one_line_until_clicked() {
 #[test]
 fn a_tip_of_several_lines_folds_to_its_first_and_caution_lines_and_never_runs_past_its_room_folded_or_opened() {
 	let out = run(r#"
-		Polestar.Set("ui.width", 300)
-		Polestar.Set("ui.notesOpen", false)
+		PolestarPlus.Set("ui.width", 300)
+		PolestarPlus.Set("ui.notesOpen", false)
 		uistub.guides[uistub.elwynn].steps[3].note = "Kobolds by the mine.\nThe foreman waits inside.\nCareful: they come in pairs."
 		uistub.setGuide(uistub.elwynn, 3)
 		local tip = GF.parts.tip
@@ -322,16 +322,16 @@ fn a_tip_of_several_lines_folds_to_its_first_and_caution_lines_and_never_runs_pa
 #[test]
 fn step_tips_start_on_one_line_by_default_with_expand_step_tips_on_in_full() {
 	let out = run(r#"
-		Polestar.Set("ui.width", 300)
+		PolestarPlus.Set("ui.width", 300)
 		uistub.setGuide(uistub.elwynn, 3)
 		local tip = GF.parts.tip
 		local byDefault = tip.psOpen
 		local closedH = tip:GetHeight()
-		Polestar.Set("ui.notesOpen", true)
+		PolestarPlus.Set("ui.notesOpen", true)
 		local now = tip.psOpen
-		Polestar.Set("ui.notesOpen", false)
+		PolestarPlus.Set("ui.notesOpen", false)
 		local off = tip.psOpen
-		Polestar.Set("ui.notesOpen", true)
+		PolestarPlus.Set("ui.notesOpen", true)
 		tip:Click()
 		local clicked = tip.psOpen
 		uistub.setStep(4)
@@ -349,14 +349,14 @@ fn step_tips_start_on_one_line_by_default_with_expand_step_tips_on_in_full() {
 // A pack's picture on a sample step, as Guides.lua registers it.
 fn picture(step: i32, size: Option<(i32, i32)>) -> String {
 	let size = size.map(|(w, h)| format!(", w = {w}, h = {h}")).unwrap_or_default();
-	format!(r#"uistub.guides[uistub.elwynn].steps[{step}].image = {{ file = "media\\cave"{size}, texture = "Interface\\AddOns\\PolestarPack_Joe\\media\\cave" }}"#)
+	format!(r#"uistub.guides[uistub.elwynn].steps[{step}].image = {{ file = "media\\cave"{size}, texture = "Interface\\AddOns\\PolestarPlusPack_Joe\\media\\cave" }}"#)
 }
 
 #[test]
 fn a_step_picture_shows_under_the_opened_tip_as_wide_as_the_text_column_with_its_aspect_kept_and_folds_away_with_the_tip() {
 	let script = r#"
-		Polestar.Set("ui.width", 300)
-		Polestar.Set("ui.notesOpen", true)
+		PolestarPlus.Set("ui.width", 300)
+		PolestarPlus.Set("ui.notesOpen", true)
 		uistub.setGuide(uistub.elwynn, 3)
 		local tip, img = GF.parts.tip, GF.parts.tip.Image
 		local plain = { shown = img:IsShown(), h = tip:GetHeight() }
@@ -378,7 +378,7 @@ fn a_step_picture_shows_under_the_opened_tip_as_wide_as_the_text_column_with_its
 			"shown": true,
 			"w": w,
 			"h": h as i64,
-			"texture": r"Interface\AddOns\PolestarPack_Joe\media\cave",
+			"texture": r"Interface\AddOns\PolestarPlusPack_Joe\media\cave",
 			"tipH": num(f(&out["plain"]["h"]) + h + 6.0),
 			"text": "Kobolds wander the mine entrance. Pull them one at a time; the vermin hit softly but come in pairs.",
 		})
@@ -391,8 +391,8 @@ fn a_step_picture_shows_under_the_opened_tip_as_wide_as_the_text_column_with_its
 #[test]
 fn a_tall_picture_stops_at_160_high_one_with_no_tip_reads_picture_of_this_spot_one_without_a_size_is_drawn_2_1() {
 	let script = r#"
-		Polestar.Set("ui.width", 300)
-		Polestar.Set("ui.notesOpen", true)
+		PolestarPlus.Set("ui.width", 300)
+		PolestarPlus.Set("ui.notesOpen", true)
 		${PICTURE(5, 256, 256)}
 		uistub.setGuide(uistub.elwynn, 5)
 		local tip, img = GF.parts.tip, GF.parts.tip.Image
@@ -410,7 +410,7 @@ fn a_tall_picture_stops_at_160_high_one_with_no_tip_reads_picture_of_this_spot_o
 #[test]
 fn a_picture_the_client_cannot_load_or_with_step_tips_off_leaves_the_tip_as_it_is_without_one() {
 	let script = r#"
-		Polestar.Set("ui.width", 300)
+		PolestarPlus.Set("ui.width", 300)
 		uistub.setGuide(uistub.elwynn, 3)
 		local tip, img = GF.parts.tip, GF.parts.tip.Image
 		local plainH = tip:GetHeight()
@@ -423,7 +423,7 @@ fn a_picture_the_client_cannot_load_or_with_step_tips_off_leaves_the_tip_as_it_i
 		uistub.setStep(5)
 		local alone = tip:IsShown()
 		img.SetTexture = set
-		Polestar.Set("ui.showNotes", false)
+		PolestarPlus.Set("ui.showNotes", false)
 		emit({ plainH = plainH, broken = broken, alone = alone, off = { tip = tip:IsShown(), img = img:IsShown() } })"#
 		.replace("${PICTURE(3, 512, 256)}", &picture(3, Some((512, 256))))
 		.replace("${PICTURE(5, 512, 256)}", &picture(5, Some((512, 256))));
@@ -447,11 +447,11 @@ fn step_updated_refills_the_same_rows_in_place_and_a_newly_done_goal_pops() {
 		uistub.goal(3, 3).status = "done"
 		uistub.update()
 		local after = rowFor("Kobold Vermin")
-		local popping = Polestar.Anim.IsRunning(after.Icon, "size")
+		local popping = PolestarPlus.Anim.IsRunning(after.Icon, "size")
 		stub.advance(1)
 		emit({ same = before == after, framesAdded = uistub.frameCount() - frames, text = text, doneText = after.Text:GetText(),
-			icon = after.Icon:GetTexture():match("([%w-]+)$"), popping = popping, settled = Polestar.Anim.Active(),
-			size = after.Icon:GetWidth(), successHex = Polestar.Theme.Hex("success") })"#)
+			icon = after.Icon:GetTexture():match("([%w-]+)$"), popping = popping, settled = PolestarPlus.Anim.Active(),
+			size = after.Icon:GetWidth(), successHex = PolestarPlus.Theme.Hex("success") })"#)
 	.remove(0);
 	assert_eq!(out["same"], true);
 	assert_eq!(out["framesAdded"], 0, "no frames are created for an update");
@@ -490,10 +490,10 @@ fn left_click_on_a_goal_of_the_step_aims_the_arrow_at_it_right_click_a_menu_on_a
 		local collect = rowFor("Tough Wolf Meat")
 		stub.RunScript(collect, "OnClick", "LeftButton")
 		local aimed = { lastCall("AimGoal"), lastCall("ReleaseTarget"), lastCall("SetTarget") or false }
-		local target = Polestar.Nav.GetTarget()
+		local target = PolestarPlus.Nav.GetTarget()
 		local marked = collect.Mark:IsShown()
 		stub.RunScript(rowFor("Kobold Vermin"), "OnClick", "RightButton")
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == "Tick it done" then r:Click() end end
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() and r.Text:GetText() == "Tick it done" then r:Click() end end
 		local tickedKill = { lastCall("ToggleGoal"), rowFor("Kobold Vermin").Check:IsShown() }
 		for g = 1, 3 do uistub.goal(4, g).status = "done" end
 		uistub.setStep(4)
@@ -519,7 +519,7 @@ fn left_click_on_a_goal_of_the_step_aims_the_arrow_at_it_right_click_a_menu_on_a
 fn left_click_on_a_goal_whose_quest_is_not_taken_yet_says_take_it_first_and_sets_no_point_by_hand() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Engine.AimGoal = function(s, g)
+		PolestarPlus.Engine.AimGoal = function(s, g)
 			table.insert(uistub.calls, { "AimGoal", s, g })
 			return false, "accept", "Wolves Across the Border"
 		end
@@ -544,7 +544,7 @@ fn a_click_on_the_header_aims_the_arrow_at_the_group_s_open_goal_through_the_eng
 	let out = run(r#"
 		local id = "forever/alliance/test-loch"
 		uistub.guides[id] = { id = id, pack = "guides", title = "Loch Modan", faction = "Alliance", category = "Leveling", minLevel = 10, maxLevel = 20,
-			zone = 1432, zoneName = "Loch Modan", author = "Polestar", version = 1, steps = {
+			zone = 1432, zoneName = "Loch Modan", author = "PolestarPlus", version = 1, steps = {
 			{ title = "The loch", goals = {
 				{ t = "accept", verb = "Accept", subject = "Silver of the Waves", subjectKind = "quest", quest = 86614, object = 665289,
 					objectName = "Discarded Fishing Toolbox", map = 1432, x = 48.1, y = 39.7, spots = 3, status = "active" },
@@ -558,10 +558,10 @@ fn a_click_on_the_header_aims_the_arrow_at_the_group_s_open_goal_through_the_eng
 		local P = GF.parts
 		local r = { name = P.person.Name:GetText() }
 		stub.RunScript(P.person, "OnClick", "LeftButton")
-		local t = Polestar.Nav.GetTarget()
+		local t = PolestarPlus.Nav.GetTarget()
 		r.aimed = { lastCall("AimGoal"), lastCall("ReleaseTarget"), lastCall("SetTarget") or false, t.stepIndex, t.goalIndex }
 		-- The Engine can't lead there: the header's place, by hand.
-		Polestar.Engine.AimGoal = function() return false end
+		PolestarPlus.Engine.AimGoal = function() return false end
 		stub.RunScript(P.person, "OnClick", "LeftButton")
 		r.byHand = lastCall("SetTarget")
 		emit(r)"#)
@@ -584,10 +584,10 @@ fn right_click_on_a_quest_line_tick_it_done_or_skip_this_quest_the_banner_undo_o
 		local B = GF.parts.banner
 		local function menu()
 			local out = {}
-			for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then out[#out + 1] = r.Text:GetText() end end
+			for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() then out[#out + 1] = r.Text:GetText() end end
 			return out
 		end
-		local function pick(text) for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == text then r:Click() end end end
+		local function pick(text) for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() and r.Text:GetText() == text then r:Click() end end end
 		local echo = rowFor("Investigate Echo Ridge")
 		stub.RunScript(echo, "OnEnter")
 		local tip = GameTooltip.lines
@@ -598,24 +598,24 @@ fn right_click_on_a_quest_line_tick_it_done_or_skip_this_quest_the_banner_undo_o
 		B.Jump:Click()
 		local undone = { call = lastCall("SkipQuest"), banner = B:IsShown() }
 		-- Skipped again, with the rest of the step done: the card shows every line.
-		Polestar.Engine.SkipQuest(15, true)
+		PolestarPlus.Engine.SkipQuest(15, true)
 		GF.DismissBanner()
-		uistub.goal(4, 4).status = "done"; Polestar.Fire("STEP_UPDATED", 4)
+		uistub.goal(4, 4).status = "done"; PolestarPlus.Fire("STEP_UPDATED", 4)
 		echo = rowFor("Investigate Echo Ridge")
 		local line = { undo = echo.Skip:IsShown() and echo.Skip.Label:GetText() or false }
 		stub.RunScript(echo, "OnEnter")
 		line.tip = GameTooltip.lines
 		echo.Skip:Click()
 		line.call = lastCall("SkipQuest")
-		Polestar.Engine.SkipQuest(15, true)
+		PolestarPlus.Engine.SkipQuest(15, true)
 		GF.DismissBanner()
 		stub.RunScript(rowFor("Investigate Echo Ridge"), "OnClick", "RightButton")
-		local back = { call = lastCall("SkipQuest"), menu = PolestarMenu:IsShown() }
+		local back = { call = lastCall("SkipQuest"), menu = PolestarPlusMenu:IsShown() }
 		-- Skipped again: every line shows; Brother Neals has no quest.
-		Polestar.Engine.SkipQuest(15, true)
+		PolestarPlus.Engine.SkipQuest(15, true)
 		GF.DismissBanner()
 		stub.RunScript(rowFor("Brother Neals"), "OnClick", "RightButton")
-		emit({ tip = tip, items = items, skipped = skipped, undone = undone, line = line, back = back, neals = { lastCall("ToggleGoal"), PolestarMenu:IsShown() } })"#)
+		emit({ tip = tip, items = items, skipped = skipped, undone = undone, line = line, back = back, neals = { lastCall("ToggleGoal"), PolestarPlusMenu:IsShown() } })"#)
 	.remove(0);
 	assert!(has(&out["tip"], "Right-click to tick it done or skip this quest"), "{}", joined(&out["tip"]));
 	assert_eq!(out["items"], json!(["Tick it done", "Skip this quest"]));
@@ -636,36 +636,36 @@ fn right_click_on_a_quest_line_tick_it_done_or_skip_this_quest_the_banner_undo_o
 }
 
 // Show in quest log (Quests/QuestLogLink.lua): a quest's line, right-clicked, offers the game's quest log at that
-// quest between its tick and its skip; picking it goes through Polestar.ShowInQuestLog.
+// quest between its tick and its skip; picking it goes through PolestarPlus.ShowInQuestLog.
 #[test]
 fn right_click_on_a_quest_line_offers_show_in_quest_log_which_opens_the_log_at_that_quest() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "Quests/QuestLogLink.lua"])],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "Quests/QuestLogLink.lua"])],
 		script: format!(
-			"uistub.install()\nstub.login()\nlocal GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets\nlocal F = PolestarGuideFrame\n{HELPERS}\n{}",
+			"uistub.install()\nstub.login()\nlocal GF, UI, W = PolestarPlus.UI.GuideFrame, PolestarPlus.UI, PolestarPlus.Widgets\nlocal F = PolestarPlusGuideFrame\n{HELPERS}\n{}",
 			r#"
-		local C, opened, asked = Polestar.Compat, {}, {}
+		local C, opened, asked = PolestarPlus.Compat, {}, {}
 		C.CanOpenQuestLog = function() return true end
 		C.IsOnQuest = function(q) return q == 15 end
 		C.OpenQuestLog = function(q) opened[#opened + 1] = q; return true end
-		local show = Polestar.ShowInQuestLog
-		Polestar.ShowInQuestLog = function(q) asked[#asked + 1] = q; return show(q) end
+		local show = PolestarPlus.ShowInQuestLog
+		PolestarPlus.ShowInQuestLog = function(q) asked[#asked + 1] = q; return show(q) end
 		uistub.setGuide(uistub.elwynn, 3)
 		for g = 1, 3 do uistub.goal(4, g).status = "done" end
 		uistub.goal(4, 2).status = "active"
 		uistub.setStep(4)
 		stub.RunScript(rowFor("Investigate Echo Ridge"), "OnClick", "RightButton")
 		local items = {}
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then items[#items + 1] = r.Text:GetText() end end
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == "Show in quest log" then r:Click() end end
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() then items[#items + 1] = r.Text:GetText() end end
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() and r.Text:GetText() == "Show in quest log" then r:Click() end end
 		emit({ items = items, asked = asked, opened = opened, skip = lastCall("SkipQuest") or false })"#
 		),
 		..Default::default()
 	})
 	.remove(0);
 	assert_eq!(out["items"], json!(["Tick it done", "Show in quest log", "Skip this quest"]));
-	assert_eq!(out["asked"], json!([15]), "the menu row calls Polestar.ShowInQuestLog");
+	assert_eq!(out["asked"], json!([15]), "the menu row calls PolestarPlus.ShowInQuestLog");
 	assert_eq!(out["opened"], json!([15]), "the quest log opens at that quest");
 	assert_eq!(out["skip"], false, "nothing skipped");
 }
@@ -677,11 +677,11 @@ fn right_click_on_a_quest_line_offers_show_in_quest_log_which_opens_the_log_at_t
 fn a_quest_line_middle_clicked_opens_the_quest_log_shift_clicked_links_it_in_chat_2545() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "Quests/QuestLogLink.lua"])],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml", "Quests/QuestLogLink.lua"])],
 		script: format!(
-			"uistub.install()\nstub.login()\nlocal GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets\nlocal F = PolestarGuideFrame\n{HELPERS}\n{}",
+			"uistub.install()\nstub.login()\nlocal GF, UI, W = PolestarPlus.UI.GuideFrame, PolestarPlus.UI, PolestarPlus.Widgets\nlocal F = PolestarPlusGuideFrame\n{HELPERS}\n{}",
 			r#"
-		local C, opened, inserted, typed = Polestar.Compat, {}, {}, {}
+		local C, opened, inserted, typed = PolestarPlus.Compat, {}, {}, {}
 		C.CanOpenQuestLog = function() return true end
 		C.IsOnQuest = function(q) return q == 15 end
 		C.OpenQuestLog = function(q) opened[#opened + 1] = q; return true end
@@ -698,7 +698,7 @@ fn a_quest_line_middle_clicked_opens_the_quest_log_shift_clicked_links_it_in_cha
 		local r = {}
 		uistub.calls = {}
 		stub.RunScript(row, "OnClick", "MiddleButton")
-		r.middle = { opened = opened, aim = lastCall("AimGoal") or false, menu = PolestarMenu and PolestarMenu:IsShown() or false }
+		r.middle = { opened = opened, aim = lastCall("AimGoal") or false, menu = PolestarPlusMenu and PolestarPlusMenu:IsShown() or false }
 		shift = true
 		stub.RunScript(row, "OnClick", "LeftButton")
 		chatOpen = false
@@ -711,13 +711,13 @@ fn a_quest_line_middle_clicked_opens_the_quest_log_shift_clicked_links_it_in_cha
 		r.tip = GameTooltip.lines
 		stub.RunScript(row, "OnLeave")
 		-- The gamepad interface: no quest log to open, no shift-click; the row menu links it.
-		Polestar.GamepadUI = function() return true end
+		PolestarPlus.GamepadUI = function() return true end
 		C.CanOpenQuestLog = function() return false end
 		chatOpen = true
 		stub.RunScript(row, "OnClick", "RightButton")
 		local items = {}
-		for _, m in ipairs(PolestarMenu.rows) do if m:IsShown() then items[#items + 1] = m.Text:GetText() end end
-		for _, m in ipairs(PolestarMenu.rows) do if m:IsShown() and m.Text:GetText() == "Link in chat" then m:Click() end end
+		for _, m in ipairs(PolestarPlusMenu.rows) do if m:IsShown() then items[#items + 1] = m.Text:GetText() end end
+		for _, m in ipairs(PolestarPlusMenu.rows) do if m:IsShown() and m.Text:GetText() == "Link in chat" then m:Click() end end
 		r.pad = { items = items, inserted = #inserted }
 		emit(r)"#
 		),
@@ -783,7 +783,7 @@ fn an_accept_s_tooltip_shows_the_level_its_quest_needs_and_the_quests_it_still_n
 		uistub.setGuide(uistub.elwynn, 3)
 		for g = 1, 3 do uistub.goal(4, g).status = "done" end
 		uistub.goal(4, 2).status = "active"
-		local danger = "|c" .. Polestar.Theme.Hex("danger")
+		local danger = "|c" .. PolestarPlus.Theme.Hex("danger")
 		local function hover()
 			local row = rowFor("Investigate Echo Ridge")
 			stub.RunScript(row, "OnEnter")
@@ -802,11 +802,11 @@ fn an_accept_s_tooltip_shows_the_level_its_quest_needs_and_the_quests_it_still_n
 		r.short = hover()
 		-- At the level, the prerequisites done.
 		uistub.goal(4, 2).gate = { level = 7, short = false, needs = {} }
-		Polestar.Fire("STEP_UPDATED", 4)
+		PolestarPlus.Fire("STEP_UPDATED", 4)
 		r.met = hover()
 		-- Nothing known.
 		uistub.goal(4, 2).gate = nil
-		Polestar.Fire("STEP_UPDATED", 4)
+		PolestarPlus.Fire("STEP_UPDATED", 4)
 		r.none = hover()
 		emit(r)"#)
 	.remove(0);
@@ -826,19 +826,19 @@ fn an_accept_s_tooltip_shows_the_level_its_quest_needs_and_the_quests_it_still_n
 #[test]
 fn the_step_navigator_and_the_up_next_list_drive_the_engine_a_step_change_animates_then_stops() {
 	let out = run(r#"
-		Polestar.Set("ui.upcoming", 3)
+		PolestarPlus.Set("ui.upcoming", 3)
 		uistub.setGuide(uistub.elwynn, 3)
 		stub.advance(1)
 		local N = GF.parts.nav
 		N.Next:Click()
 		local count = N.Steps.Count:GetText()
-		local animating = Polestar.Anim.Active() > 0 and GF.parts.card:GetAlpha() < 1
+		local animating = PolestarPlus.Anim.Active() > 0 and GF.parts.card:GetAlpha() < 1
 		stub.advance(1)
-		local settled = { Polestar.Anim.Active(), GF.parts.card:GetAlpha() }
+		local settled = { PolestarPlus.Anim.Active(), GF.parts.card:GetAlpha() }
 		N.Prev:Click()
 		local collapsed = GF.parts.upnext:IsShown() and GF.parts.upnext.Toggle.Label:GetText()
 		GF.parts.upnext.Toggle:Click()
-		local open = Polestar.Get("ui.upcomingOpen")
+		local open = PolestarPlus.Get("ui.upcomingOpen")
 		local shown = {}
 		for _, r in ipairs(GF.upRows) do if r:IsShown() then shown[#shown + 1] = r.psIndex end end
 		GF.upRows[1]:Click()
@@ -859,12 +859,12 @@ fn the_step_navigator_and_the_up_next_list_drive_the_engine_a_step_change_animat
 #[test]
 fn reduced_motion_a_step_change_lands_without_movement() {
 	let out = run(r#"
-		Polestar.Set("ui.reduceMotion", true)
+		PolestarPlus.Set("ui.reduceMotion", true)
 		uistub.setGuide(uistub.elwynn, 3)
 		stub.advance(1)
 		GF.parts.nav.Next:Click()
 		local p = GF.parts.card.points[#GF.parts.card.points]
-		emit({ y = p.y, offsetRunning = Polestar.Anim.IsRunning(GF.parts.card, "offset") })"#)
+		emit({ y = p.y, offsetRunning = PolestarPlus.Anim.IsRunning(GF.parts.card, "offset") })"#)
 	.remove(0);
 	assert_eq!(out, json!({ "y": 0, "offsetRunning": false }));
 }
@@ -874,28 +874,28 @@ fn settings_apply_live_scale_opacity_lock_compact_upcoming_shown() {
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
 		local h0 = F:GetHeight()
-		Polestar.Set("ui.scale", 1.3)
-		Polestar.Set("ui.opacity", 0.5)
-		Polestar.Set("ui.locked", true)
+		PolestarPlus.Set("ui.scale", 1.3)
+		PolestarPlus.Set("ui.opacity", 0.5)
+		PolestarPlus.Set("ui.locked", true)
 		stub.cursor = { 900, 500 }
 		stub.RunScript(GF.parts.nav, "OnMouseDown", "LeftButton")
 		stub.cursor = { 910, 490 }
 		stub.RunScript(GF.parts.nav, "OnMouseUp", "LeftButton")
-		local movedWhileLocked = Polestar.DragMoved(GF.parts.nav)
-		Polestar.Set("ui.compact", true)
+		local movedWhileLocked = PolestarPlus.DragMoved(GF.parts.nav)
+		PolestarPlus.Set("ui.compact", true)
 		local P = GF.parts
 		local compact = { strip = P.strip:IsShown(), after = P.after:IsShown(), tip = P.tip:IsShown(), rows = #visibleRows(),
 			foot = P.foot:IsShown(), h = F:GetHeight() }
-		Polestar.Set("ui.compact", false)
-		Polestar.Set("ui.upcoming", 4)
-		Polestar.Set("ui.upcomingOpen", true)
+		PolestarPlus.Set("ui.compact", false)
+		PolestarPlus.Set("ui.upcoming", 4)
+		PolestarPlus.Set("ui.upcomingOpen", true)
 		local upIdx = {}
 		for _, r in ipairs(GF.upRows) do if r:IsShown() then upIdx[#upIdx + 1] = r.psIndex end end
-		Polestar.Fire("TOGGLE_FRAME")
+		PolestarPlus.Fire("TOGGLE_FRAME")
 		local afterToggle = F:IsShown()
-		Polestar.Fire("SHOW_FRAME")
+		PolestarPlus.Fire("SHOW_FRAME")
 		emit({ scale = F:GetScale(), alpha = F:GetAlpha(), grip = GF.grip:IsShown(), movedWhileLocked = movedWhileLocked,
-			compact = compact, h0 = h0, upcoming = upIdx, afterToggle = afterToggle, shown = F:IsShown(), stored = Polestar.Get("ui.shown") })"#)
+			compact = compact, h0 = h0, upcoming = upIdx, afterToggle = afterToggle, shown = F:IsShown(), stored = PolestarPlus.Get("ui.shown") })"#)
 	.remove(0);
 	assert_eq!(out["scale"], 1.3);
 	assert_eq!(out["alpha"], 0.5);
@@ -926,7 +926,7 @@ fn dragging_saves_the_position_the_grip_resizes_width_within_bounds() {
 		local moving = mx ~= nil and mx > 1500
 		local top = F:GetTop()
 		stub.RunScript(GF.parts.nav, "OnMouseUp", "LeftButton")
-		local pos = Polestar.Get("ui.pos")
+		local pos = PolestarPlus.Get("ui.pos")
 		stub.cursor = { 100, 500 }
 		stub.RunScript(GF.grip, "OnMouseDown", "LeftButton")
 		stub.cursor = { 180, 500 }
@@ -935,7 +935,7 @@ fn dragging_saves_the_position_the_grip_resizes_width_within_bounds() {
 		stub.cursor = { 2000, 500 }
 		stub.advance(0.1)
 		stub.RunScript(GF.grip, "OnMouseUp", "LeftButton")
-		emit({ moving = moving, pos = pos, top = top, live = live, width = Polestar.Get("ui.width"),
+		emit({ moving = moving, pos = pos, top = top, live = live, width = PolestarPlus.Get("ui.width"),
 			polling = GF.grip:GetScript("OnUpdate") ~= nil, point = { F:GetPoint(1) } })"#)
 	.remove(0);
 	assert_eq!(out["moving"], true, "the window follows the pointer");
@@ -951,24 +951,24 @@ fn grow_upward_pins_the_window_by_its_bottom_left_turning_it_on_or_off_keeps_the
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
 		F.x, F.y = 1500, 300
-		Polestar.Set("ui.growUp", true)
-		local on, onPoint = Polestar.Get("ui.pos"), { F:GetPoint(1) }
+		PolestarPlus.Set("ui.growUp", true)
+		local on, onPoint = PolestarPlus.Get("ui.pos"), { F:GetPoint(1) }
 		F.x, F.y = 900, 120
 		stub.cursor = { 900, 500 }
 		stub.RunScript(GF.parts.nav, "OnMouseDown", "LeftButton")
 		stub.cursor = { 910, 490 }
 		stub.RunScript(GF.parts.nav, "OnMouseUp", "LeftButton")
-		local dragged = Polestar.Get("ui.pos")
+		local dragged = PolestarPlus.Get("ui.pos")
 		stub.cursor = { 100, 500 }
 		stub.RunScript(GF.grip, "OnMouseDown", "LeftButton")
 		local resizePoint = { F:GetPoint(1) }
 		stub.RunScript(GF.grip, "OnMouseUp", "LeftButton")
-		Polestar.Set("ui.pos", nil)
+		PolestarPlus.Set("ui.pos", nil)
 		local resetPoint = { F:GetPoint(1) }
 		F.x, F.y = 900, 120
-		Polestar.Set("ui.growUp", false)
+		PolestarPlus.Set("ui.growUp", false)
 		emit({ on = on, onPoint = onPoint, dragged = dragged, resizePoint = resizePoint, resetPoint = resetPoint,
-			off = Polestar.Get("ui.pos"), offPoint = { F:GetPoint(1) }, top = F:GetTop() })"#)
+			off = PolestarPlus.Get("ui.pos"), offPoint = { F:GetPoint(1) }, top = F:GetTop() })"#)
 	.remove(0);
 	assert_eq!(out["on"], json!([1500, 300]), "turning it on saves the bottom-left where the window stands");
 	assert_eq!(out["onPoint"][0], "BOTTOMLEFT");
@@ -987,11 +987,11 @@ fn bar_at_the_bottom_needs_grow_upward_then_the_tabs_navigator_and_progress_stac
 		-- GetPoint also returns a frame: emit only the anchor strings, not its whole object graph.
 		local function at() return { strip = GF.parts.strip:GetPoint(1), foot = select(3, GF.parts.foot:GetPoint(1)), nav = GF.parts.nav:GetPoint(1) } end
 		local normal = at()
-		Polestar.Set("ui.barsBottom", true)
+		PolestarPlus.Set("ui.barsBottom", true)
 		local withoutGrow = at()
-		Polestar.Set("ui.growUp", true)
+		PolestarPlus.Set("ui.growUp", true)
 		local flipped = at()
-		Polestar.Set("ui.barsBottom", false)
+		PolestarPlus.Set("ui.barsBottom", false)
 		emit({ normal = normal, withoutGrow = withoutGrow, flipped = flipped, back = at() })"#)
 	.remove(0);
 	let pt = |o: &Value| json!([o["strip"].clone(), o["foot"].clone(), o["nav"].clone()]);
@@ -1010,16 +1010,16 @@ fn bar_at_the_bottom_needs_grow_upward_then_the_tabs_navigator_and_progress_stac
 fn grow_upward_the_window_ends_at_the_top_of_the_screen_and_keeps_its_bottom_edge_where_it_is_pinned() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Set("ui.maxHeight", 0.9)
-		Polestar.Set("ui.growUp", true)
-		Polestar.Set("ui.barsBottom", true)
-		Polestar.Set("ui.pos", { 1500, 100 })
+		PolestarPlus.Set("ui.maxHeight", 0.9)
+		PolestarPlus.Set("ui.growUp", true)
+		PolestarPlus.Set("ui.barsBottom", true)
+		PolestarPlus.Set("ui.pos", { 1500, 100 })
 		local goals = GF.parts.goals
 		local full, fullOver = F:GetHeight(), goals.psOver
 		local clips = {}
 		GF.parts.body.SetClipsChildren = function(_, on) clips[#clips + 1] = on end
 		local function at(y)
-			Polestar.Set("ui.pos", { 1500, y })
+			PolestarPlus.Set("ui.pos", { 1500, y })
 			local p, _, rp, _, py = F:GetPoint(1)
 			return { y = y, h = F:GetHeight(), point = { p, rp, py }, over = goals.psOver, cut = clips[#clips] }
 		end
@@ -1054,8 +1054,8 @@ fn grow_upward_the_window_ends_at_the_top_of_the_screen_and_keeps_its_bottom_edg
 #[test]
 fn bar_at_the_bottom_a_tab_opened_while_it_is_on_has_its_highlight_on_the_top_edge_from_the_render_that_makes_it() {
 	let out = run(r#"
-		Polestar.Set("ui.growUp", true)
-		Polestar.Set("ui.barsBottom", true)
+		PolestarPlus.Set("ui.growUp", true)
+		PolestarPlus.Set("ui.barsBottom", true)
 		local points, render = {}, GF.RenderTabs
 		GF.RenderTabs = function(...)
 			render(...)
@@ -1081,14 +1081,14 @@ fn combat_by_default_the_window_stays_as_it_is_fade_dims_it_hide_hides_it_both_r
 		local steady = F:GetAlpha()
 		stub.fire("PLAYER_REGEN_ENABLED")
 		stub.advance(1)
-		Polestar.Set("ui.combat", "fade")
+		PolestarPlus.Set("ui.combat", "fade")
 		stub.fire("PLAYER_REGEN_DISABLED")
 		stub.advance(1)
 		local faded = F:GetAlpha()
 		stub.fire("PLAYER_REGEN_ENABLED")
 		stub.advance(1)
 		local restored = F:GetAlpha()
-		Polestar.Set("ui.combat", "hide")
+		PolestarPlus.Set("ui.combat", "hide")
 		stub.fire("PLAYER_REGEN_DISABLED")
 		local hidden = not F:IsShown()
 		stub.fire("PLAYER_REGEN_ENABLED")
@@ -1112,13 +1112,13 @@ fn empty_states_no_guides_no_guide_open_with_suggestion_guide_complete() {
 				playNext = pn:IsShown() and pn.Title:GetText() or false }
 		end
 		-- The Play next card's Start hands off through Engine.StartNext (not in the stub engine).
-		Polestar.Engine.StartNext = function(from) uistub.calls[#uistub.calls + 1] = { "StartNext", from } end
+		PolestarPlus.Engine.StartNext = function(from) uistub.calls[#uistub.calls + 1] = { "StartNext", from } end
 		local order = uistub.order
 		uistub.order = {}
-		Polestar.Fire("GUIDES_REGISTERED")
+		PolestarPlus.Fire("GUIDES_REGISTERED")
 		emit(state())
 		uistub.order = order
-		Polestar.Fire("GUIDES_REGISTERED")
+		PolestarPlus.Fire("GUIDES_REGISTERED")
 		emit(state())
 		GF.parts.empty.Primary:Click()
 		uistub.complete()
@@ -1159,12 +1159,12 @@ fn tab_strip_one_tab_per_open_guide_select_close_move_and_opens_the_picker_for_a
 		local afterSelect = { title = GF.parts.nav.Title:GetText(), count = GF.parts.nav.Steps.Count:GetText(), bar = shownTabs()[2].Bar:IsShown() }
 		-- Right-click: tab options.
 		stub.RunScript(shownTabs()[1], "OnClick", "RightButton")
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == "Move right" then r:Click() end end
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() and r.Text:GetText() == "Move right" then r:Click() end end
 		local moved = lastCall("MoveTab")
 		shownTabs()[3].Close:Click()
 		local closed = { n = #shownTabs(), call = lastCall("CloseTab") }
 		GF.parts.strip.Add:Click()
-		local pickerNewTab = PolestarPicker:IsShown() and Polestar.UI.Picker.IsNewTabMode()
+		local pickerNewTab = PolestarPlusPicker:IsShown() and PolestarPlus.UI.Picker.IsNewTabMode()
 		emit({ titles = titles, ranges = ranges, widths = widths, activeBar = activeBar, titleInNav = titleInNav, afterSelect = afterSelect, moved = moved,
 			closed = closed, pickerNewTab = pickerNewTab })"#)
 	.remove(0);
@@ -1185,8 +1185,8 @@ fn a_tab_s_right_click_menu_has_choose_guide_it_makes_that_tab_active_and_opens_
 	let out = run(r#"
 		uistub.openTabs(TABS, 1)
 		stub.RunScript(shownTabs()[3], "OnClick", "RightButton")
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and r.Text:GetText() == "Choose guide" then r:Click() end end
-		emit({ select = lastCall("SelectTab"), picker = PolestarPicker:IsShown(), newTab = Polestar.UI.Picker.IsNewTabMode() })"#)
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() and r.Text:GetText() == "Choose guide" then r:Click() end end
+		emit({ select = lastCall("SelectTab"), picker = PolestarPlusPicker:IsShown(), newTab = PolestarPlus.UI.Picker.IsNewTabMode() })"#)
 	.remove(0);
 	assert_eq!(out["select"], json!(["SelectTab", 3]));
 	assert_eq!(out["picker"], true);
@@ -1199,7 +1199,7 @@ fn a_tab_s_right_click_menu_has_choose_guide_it_makes_that_tab_active_and_opens_
 #[test]
 fn compact_mode_with_several_tabs_keeps_a_slim_strip_that_lists_and_switches_them_one_tab_shows_none() {
 	let out = run(r#"
-		Polestar.Set("ui.compact", true)
+		PolestarPlus.Set("ui.compact", true)
 		uistub.openTabs(TABS, 1)
 		local strip = GF.parts.strip
 		local tabs = shownTabs()
@@ -1218,8 +1218,8 @@ fn compact_mode_with_several_tabs_keeps_a_slim_strip_that_lists_and_switches_the
 		b:Click()
 		local switched = lastCall("SelectTab")
 		strip.Add:Click()
-		local picker = PolestarPicker:IsShown() and Polestar.UI.Picker.IsNewTabMode()
-		PolestarPicker:Hide()
+		local picker = PolestarPlusPicker:IsShown() and PolestarPlus.UI.Picker.IsNewTabMode()
+		PolestarPlusPicker:Hide()
 		shownTabs()[3].Close:Click()
 		local closed = lastCall("CloseTab")
 		shownTabs()[2].Close:Click()
@@ -1249,7 +1249,7 @@ fn compact_mode_with_several_tabs_keeps_a_slim_strip_that_lists_and_switches_the
 #[test]
 fn compact_mode_with_six_tabs_truncates_the_titles_before_the_close_and_new_tab() {
 	let out = run(r#"
-		Polestar.Set("ui.compact", true)
+		PolestarPlus.Set("ui.compact", true)
 		uistub.openTabs({ TABS[1], TABS[2], TABS[3], { "forever/alliance/03-darkshore", 1 }, { "forever/professions/cooking", 1 },
 			{ "forever/exploration/eastern-kingdoms-1-30", 1 } }, 1)
 		local strip = GF.parts.strip
@@ -1273,7 +1273,7 @@ fn outside_compact_mode_the_strip_is_unchanged_full_height_with_ranges_close_and
 	let out = run(r#"
 		-- Wide enough for the range beside a few letters of the title (a narrower tab drops the range first). The
 		-- third tab: a reputation guide's, with its levels (a profession guide's tab has none).
-		Polestar.Set("ui.width", 450)
+		PolestarPlus.Set("ui.width", 450)
 		uistub.openTabs(TABS, 1)
 		local strip, b = GF.parts.strip, shownTabs()[3]
 		emit({ h = strip:GetHeight(), full = GF.Metrics().tabH, range = b.Range:IsShown(), add = strip.Add:IsShown(), rest = b.Close:GetAlpha() })"#)
@@ -1292,16 +1292,16 @@ fn the_menu_lists_the_open_tabs_on_a_page_of_its_own_the_active_one_checked_a_cl
 		uistub.openTabs(TABS, 1)
 		local function rows()
 			local out = {}
-			for _, r in ipairs(PolestarMenu.rows) do
+			for _, r in ipairs(PolestarPlusMenu.rows) do
 				if r:IsShown() then out[#out + 1] = { text = (r.Text:GetText() or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""), checked = r.Check:IsShown() } end
 			end
 			return out
 		end
 		GF.menuButton:Click()
 		local main = rows()
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and (r.Text:GetText() or ""):find("^Open tabs") then r:Click() break end end
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() and (r.Text:GetText() or ""):find("^Open tabs") then r:Click() break end end
 		local page = rows()
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() and (r.Text:GetText() or ""):find("^Stormwind") then r:Click() break end end
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() and (r.Text:GetText() or ""):find("^Stormwind") then r:Click() break end end
 		local switched = lastCall("SelectTab")
 		uistub.openTabs({ TABS[1] }, 1)
 		GF.menuButton:Click()
@@ -1383,7 +1383,7 @@ fn the_tab_strip_s_tooltips_open_under_their_button_when_the_screen_has_no_room_
 		out.scale = tab:GetEffectiveScale()
 		out.scaled = probe(tab, 50, 20)
 		F:SetScale(1)
-		Polestar.Set("guideWindow.tabStyle", "edge")
+		PolestarPlus.Set("guideWindow.tabStyle", "edge")
 		stub.advance(1)
 		local e
 		for _, t in ipairs(GF.parts.tabEdge.tabs) do if t:IsShown() and t.psIndex == 2 then e = t end end
@@ -1404,7 +1404,7 @@ fn the_tab_strip_s_tooltips_open_under_their_button_when_the_screen_has_no_room_
 fn a_narrow_tab_truncates_its_title_and_keeps_its_level_range_whole_also_with_the_close_button_shown() {
 	let out = run(r#"
 		-- Wide enough for the range beside a few letters of the title in every look (a narrower tab drops the range first).
-		Polestar.Set("ui.width", 360)
+		PolestarPlus.Set("ui.width", 360)
 		uistub.openTabs(TABS, 1)
 		local b = shownTabs()[1]
 		local function measure()
@@ -1436,11 +1436,11 @@ fn a_narrow_tab_truncates_its_title_and_keeps_its_level_range_whole_also_with_th
 #[test]
 fn in_the_game_looks_a_narrow_tab_s_text_ends_6_clear_of_its_close_and_classic_s_close_rests_whole() {
 	let out = run(r#"
-		Polestar.Set("ui.width", 360)
+		PolestarPlus.Set("ui.width", 360)
 		uistub.openTabs(TABS, 1)
 		local out = {}
 		for _, look in ipairs({ "forever", "blizzard", "classic" }) do
-			Polestar.Set("ui.skin", look)
+			PolestarPlus.Set("ui.skin", look)
 			GF.Render()
 			local b = shownTabs()[1]
 			local c = b.Close
@@ -1494,30 +1494,30 @@ fn a_look_chosen_with_the_window_open_lays_its_tabs_out_as_a_window_opened_in_it
 			end
 			return m
 		end
-		Polestar.Set("ui.width", 300)"#;
-	let looks = ["forever", "blizzard", "classic", "hearth", "halo", "polestar"];
+		PolestarPlus.Set("ui.width", 300)"#;
+	let looks = ["forever", "blizzard", "classic", "hearth", "halo", "polestarplus"];
 	let list = looks.map(|l| format!("{l:?}")).join(", ");
 	let live = run(&format!(
 		r#"{MEASURE}
 		uistub.openTabs(TABS, 1)
 		local out = {{}}
 		for _, look in ipairs({{ {list} }}) do
-			Polestar.Set("ui.skin", look)
+			PolestarPlus.Set("ui.skin", look)
 			out[look] = measure()
 		end
-		Polestar.Set("ui.guideTextSize", 1.25)
+		PolestarPlus.Set("ui.guideTextSize", 1.25)
 		out.grown = measure()
 		emit(out)"#
 	))
 	.remove(0);
 	let fresh = |setting: &str| run(&format!("{MEASURE}\n{setting}\nuistub.openTabs(TABS, 1)\nemit(measure())")).remove(0);
 	for look in looks {
-		let opened = fresh(&format!("Polestar.Set(\"ui.skin\", {look:?})"));
+		let opened = fresh(&format!("PolestarPlus.Set(\"ui.skin\", {look:?})"));
 		assert_eq!(live[look], opened, "{look}: the tabs once it is chosen, against a window opened in it");
 	}
-	assert_eq!(live["grown"], fresh("Polestar.Set(\"ui.guideTextSize\", 1.25)"), "the guide window's text grown with it open");
-	assert_ne!(live["forever"], live["polestar"], "the looks lay their tabs out differently");
-	assert_ne!(live["grown"], live["polestar"], "the grown text lays them out differently");
+	assert_eq!(live["grown"], fresh("PolestarPlus.Set(\"ui.guideTextSize\", 1.25)"), "the guide window's text grown with it open");
+	assert_ne!(live["forever"], live["polestarplus"], "the looks lay their tabs out differently");
+	assert_ne!(live["grown"], live["polestarplus"], "the grown text lays them out differently");
 }
 
 #[test]
@@ -1542,7 +1542,7 @@ fn transparent_mode_no_fills_or_borders_outlined_text_chrome_only_while_the_curs
 			for i, c in ipairs(GF.chrome) do a[i] = c:GetAlpha() end
 			return a
 		end
-		Polestar.Set("ui.style", "transparent")
+		PolestarPlus.Set("ui.style", "transparent")
 		local skin = F.psSkin
 		local bare = { bg = skin.bg:IsShown(), border = F.psBorder[1]:IsShown(), shadow = F.psShadow:IsShown(), band = GF.parts.band:IsShown() }
 		local _, _, flags = GF.parts.person.Name:GetFont()
@@ -1560,12 +1560,12 @@ fn transparent_mode_no_fills_or_borders_outlined_text_chrome_only_while_the_curs
 		F.IsMouseOver = function() return false end
 		stub.advance(0.5)
 		local left = chromeAlpha()
-		Polestar.Set("ui.style", "standard")
+		PolestarPlus.Set("ui.style", "standard")
 		local _, _, flagsAfter = GF.parts.person.Name:GetFont()
 		emit({ bare = bare, flags = flags, goalFlags = goalFlags, rest = rest, hover = hover, watching = watching, left = left,
 			hovering = GF.IsHovering(), restored = { bg = skin.bg:IsShown(), band = GF.parts.band:IsShown(), alpha = chromeAlpha() },
 			flagsAfter = flagsAfter, count = #GF.chrome, steps = steps, clearTrack = clearTrack,
-			track = select(4, track:GetVertexColor()), progressWash = select(4, Polestar.Theme.Wash("progress")) })"#)
+			track = select(4, track:GetVertexColor()), progressWash = select(4, PolestarPlus.Theme.Wash("progress")) })"#)
 	.remove(0);
 	let count = out["count"].as_u64().unwrap() as usize;
 	let all = |v: i32| Value::Array(vec![json!(v); count]);
@@ -1598,7 +1598,7 @@ fn a_goal_with_alternative_trainers_shows_where_it_is_and_cycles_to_the_next() {
 		local after = visibleRows()[1]
 		emit({ before = before, tip = tip, call = lastCall("CycleCandidate"), subject = after.psGoal.subject, sub = after.Sub:IsShown(),
 			person = GF.parts.person.Name:GetText(), where = GF.parts.person.Where:GetText(),
-			alone = Polestar.UI.GoalSubline(after.psGoal) })"#)
+			alone = PolestarPlus.UI.GoalSubline(after.psGoal) })"#)
 	.remove(0);
 	assert_eq!(out["before"], json!({ "sub": false, "alt": true, "person": "Georgio Bolero", "where": "Stormwind City" }), "the person names the zone; the goal does not repeat it");
 	assert!(has(&out["tip"], "2 others nearby; the arrow button switches to the next."));
@@ -1619,7 +1619,7 @@ fn the_nearby_menu_opens_the_vendor_page_a_pick_goes_to_the_nearest_seller_of_it
 		local B = GF.nearbyButton
 		local function rows()
 			local out = {}
-			for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then out[#out + 1] = r end end
+			for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() then out[#out + 1] = r end end
 			return out
 		end
 		local function pick(text)
@@ -1653,7 +1653,7 @@ fn the_nearby_menu_opens_a_page_of_weapons_known_ones_and_those_not_yet_at_this_
 		local B = GF.nearbyButton
 		local function rows()
 			local out = {}
-			for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then out[#out + 1] = r end end
+			for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() then out[#out + 1] = r end end
 			return out
 		end
 		local function pick(text)
@@ -1664,7 +1664,7 @@ fn the_nearby_menu_opens_a_page_of_weapons_known_ones_and_those_not_yet_at_this_
 		local page = {}
 		for _, r in ipairs(rows()) do page[#page + 1] = { r.Text:GetText(), r.psItem.disabled and true or false } end
 		pick("Daggers (known)")
-		local stillOpen = PolestarMenu:IsShown()
+		local stillOpen = PolestarPlusMenu:IsShown()
 		pick("Swords")
 		local go = lastCall("NearbyGo")
 		B:Click()
@@ -1686,10 +1686,10 @@ fn on_the_way_to_a_nearby_service_a_banner_and_the_nearby_menu_offer_the_way_bac
 		local B = GF.parts.banner
 		local before = B:IsShown()
 		uistub.trip = { name = "Innkeeper Farley", label = "Innkeeper" }
-		Polestar.Fire("NAV_TRIP", uistub.trip)
+		PolestarPlus.Fire("NAV_TRIP", uistub.trip)
 		local shown = { B:IsShown(), B.Text:GetText(), B.Jump.Label:GetText(), B.Close:IsShown() }
 		GF.nearbyButton:Click()
-		local first = PolestarMenu.rows[1].Text:GetText()
+		local first = PolestarPlusMenu.rows[1].Text:GetText()
 		W.HideMenu()
 		B.Jump:Click()
 		local ended = lastCall("EndTrip") ~= nil
@@ -1709,10 +1709,10 @@ fn on_the_way_to_your_own_map_point_a_banner_offers_the_way_back_to_the_guide() 
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
 		local B = GF.parts.banner
-		Polestar.Nav.SetTarget(1429, 43.3, 14.8, "Kill Stranglethorn Tiger")
+		PolestarPlus.Nav.SetTarget(1429, 43.3, 14.8, "Kill Stranglethorn Tiger")
 		stub.advance(0.1)
 		local goal = B:IsShown()
-		local t = Polestar.Nav.SetTarget(1429, 41.5, 10.7, "Stranglethorn Vale 41, 11")
+		local t = PolestarPlus.Nav.SetTarget(1429, 41.5, 10.7, "Stranglethorn Vale 41, 11")
 		t.mine = true
 		stub.advance(0.1)
 		local shown = { B:IsShown(), B.Text:GetText(), B.Jump.Label:GetText(), B.Close:IsShown() }
@@ -1733,9 +1733,9 @@ fn on_the_way_to_your_own_map_point_a_banner_offers_the_way_back_to_the_guide() 
 #[test]
 fn a_banner_s_action_on_the_right_takes_its_own_line_when_the_text_would_wrap_beside_it() {
 	let out = run(r#"
-		Polestar.Set("guideWindow.bannerLinks", "right")
+		PolestarPlus.Set("guideWindow.bannerLinks", "right")
 		local B = GF.parts.banner
-		local E = Polestar.Engine
+		local E = PolestarPlus.Engine
 		E.FreshStart = function() return { guideId = uistub.elwynn, share = 42, fromTitle = "The Barrens", minutes = 25 } end
 		uistub.setGuide(uistub.elwynn, 3)
 		local full = B:GetWidth()
@@ -1761,7 +1761,7 @@ fn guide_outleveled_a_dismissible_banner_offers_the_better_guide_in_the_same_tab
 		uistub.openTabs(TABS, 1)
 		local B = GF.parts.banner
 		local h0 = F:GetHeight()
-		Polestar.Fire("GUIDE_OUTLEVELED", uistub.elwynn, "forever/alliance/02-westfall")
+		PolestarPlus.Fire("GUIDE_OUTLEVELED", uistub.elwynn, "forever/alliance/02-westfall")
 		local shown = { B:IsShown(), B.Jump.Label:GetText(), F:GetHeight() > h0 }
 		shownTabs()[2]:Click()
 		local otherTab = B:IsShown()
@@ -1769,7 +1769,7 @@ fn guide_outleveled_a_dismissible_banner_offers_the_better_guide_in_the_same_tab
 		local back = B:IsShown()
 		B.Close:Click()
 		local dismissed = B:IsShown()
-		Polestar.Fire("GUIDE_OUTLEVELED", uistub.elwynn, "forever/alliance/02-westfall")
+		PolestarPlus.Fire("GUIDE_OUTLEVELED", uistub.elwynn, "forever/alliance/02-westfall")
 		B.Jump:Click()
 		emit({ shown = shown, otherTab = otherTab, back = back, dismissed = dismissed, jump = lastCall("SetGuide"),
 			after = B:IsShown(), header = GF.parts.nav.Title:GetText(), tabs = #shownTabs() })"#)
@@ -1792,22 +1792,22 @@ fn guide_outleveled_a_class_guide_says_its_own_words_and_the_notice_has_an_off_s
 	let out = run(r#"
 		local CLASS = "forever/class/mage/test-class-quest"
 		uistub.guides[CLASS] = { id = CLASS, pack = "guides", title = "A Mage's quest", classes = { "MAGE" }, minLevel = 15, maxLevel = 17,
-			category = "Class", folder = "Mage", zone = 0, zoneName = "Elwynn Forest", author = "Polestar", version = 1,
+			category = "Class", folder = "Mage", zone = 0, zoneName = "Elwynn Forest", author = "PolestarPlus", version = 1,
 			steps = { { title = "The tower", goals = { { t = "note", text = "Step 1", status = "pending" } } } } }
 		table.insert(uistub.order, CLASS)
 		uistub.openTabs({ { uistub.elwynn, 3 }, { CLASS, 1 } }, 2)
 		local B = GF.parts.banner
-		Polestar.Fire("GUIDE_OUTLEVELED", CLASS, "forever/alliance/02-westfall")
+		PolestarPlus.Fire("GUIDE_OUTLEVELED", CLASS, "forever/alliance/02-westfall")
 		local class = { B:IsShown(), B.Text:GetText(), B.Jump.Label:GetText() }
-		Polestar.Set("ui.outlevelNotice", false)
+		PolestarPlus.Set("ui.outlevelNotice", false)
 		local off = B:IsShown()
-		Polestar.Set("ui.outlevelNotice", true)
+		PolestarPlus.Set("ui.outlevelNotice", true)
 		local again = B:IsShown()
 		B.Close:Click()
-		Polestar.Set("ui.outlevelNotice", false)
-		Polestar.Fire("GUIDE_OUTLEVELED", CLASS, "forever/alliance/02-westfall")
+		PolestarPlus.Set("ui.outlevelNotice", false)
+		PolestarPlus.Fire("GUIDE_OUTLEVELED", CLASS, "forever/alliance/02-westfall")
 		local offNew = B:IsShown()
-		Polestar.Set("ui.outlevelNotice", true)
+		PolestarPlus.Set("ui.outlevelNotice", true)
 		emit({ class = class, off = off, again = again, offNew = offNew, onAfter = B:IsShown() })"#)
 	.remove(0);
 	assert_eq!(out["class"], json!([true, "You are past this class quest's levels.", "Jump to Westfall"]));
@@ -1842,24 +1842,24 @@ fn guide_lookup_button_follows_toolbar_skin_and_transparent_chrome_1528() {
 		uistub.setGuide(uistub.elwynn, 3)
 		local order = { lookup = relOf(B) == nav.Menu, report = relOf(nav.Report) == B, nearby = relOf(nav.Nearby) == nav.Report }
 		local sizes = {}
-		Polestar.Theme._testShowHidden = true
-		for _, skin in ipairs(Polestar.Theme.SkinChoices()) do
-			Polestar.Set("ui.skin", skin.value)
+		PolestarPlus.Theme._testShowHidden = true
+		for _, skin in ipairs(PolestarPlus.Theme.SkinChoices()) do
+			PolestarPlus.Set("ui.skin", skin.value)
 			sizes[#sizes + 1] = { B:GetWidth() == nav.Menu:GetWidth(), B:GetHeight() == nav.Menu:GetHeight(), B.Icon:GetWidth() == nav.Menu.Icon:GetWidth() }
 		end
-		Polestar.Set("ui.skin", "polestar")
-		Polestar.Set("ui.style", "transparent")
+		PolestarPlus.Set("ui.skin", "polestarplus")
+		PolestarPlus.Set("ui.style", "transparent")
 		local rest = B:GetAlpha()
 		F.IsMouseOver = function() return true end
 		stub.RunScript(B, "OnEnter")
 		stub.advance(.5)
 		local hover = B:GetAlpha()
 		local tip = GameTooltip.lines
-		Polestar.Set("ui.compact", true)
+		PolestarPlus.Set("ui.compact", true)
 		local compact = B:IsShown()
-		Polestar.Set("ui.width", 260)
+		PolestarPlus.Set("ui.width", 260)
 		local narrow = { lookup = B:IsShown(), title = nav.Title:IsShown() }
-		Polestar.Set("ui.width", 340)
+		PolestarPlus.Set("ui.width", 340)
 		local wide = nav.Title:IsShown()
 		emit({ empty = empty, order = order, sizes = sizes, rest = rest, hover = hover, tip = tip, compact = compact, narrow = narrow, wide = wide })"#)
 	.remove(0);
@@ -1881,7 +1881,7 @@ fn the_header_carries_nearby_services_between_skip_and_the_bug_its_menu_points_t
 		local nav, B = GF.parts.nav, GF.nearbyButton
 		local function rows()
 			local out = {}
-			for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then out[#out + 1] = r end end
+			for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() then out[#out + 1] = r end end
 			return out
 		end
 		local function texts()
@@ -1906,13 +1906,13 @@ fn the_header_carries_nearby_services_between_skip_and_the_bug_its_menu_points_t
 		for _, r in ipairs(rows()) do if not r.psItem.disabled then disabled = disabled + 1 end end
 		W.HideMenu()
 		stub.inCombat = false
-		Polestar.Set("nav.nearbyButton", false)
+		PolestarPlus.Set("nav.nearbyButton", false)
 		local off = B:IsShown()
 		-- Off, Skip moves up to the bug, and stays there on the next step.
 		local skipOff = { now = relOf(nav.Skip) == nav.Report }
 		uistub.setGuide(uistub.elwynn, 4)
 		skipOff.nextStep = relOf(nav.Skip) == nav.Report
-		Polestar.Set("nav.nearbyButton", true)
+		PolestarPlus.Set("nav.nearbyButton", true)
 		skipOff.backOn = relOf(nav.Skip) == B
 		emit({ noGuide = noGuide, order = order, items = items, mining = mining, inn = inn, enabledInCombat = disabled, off = off, skipOff = skipOff })"#)
 	.remove(0);
@@ -1932,20 +1932,20 @@ fn the_header_menu_picker_new_tab_compact_transparent_lock_destructive_items_ask
 		uistub.setGuide(uistub.elwynn, 3)
 		GF.menuButton:Click()
 		local items, bar = {}, {}
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then items[#items + 1] = r.Text:GetText() end end
-		for _, b in ipairs(PolestarMenu.Bar.buttons) do if b:IsShown() then bar[#bar + 1] = b.psEntry.text end end
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() then items[#items + 1] = r.Text:GetText() end end
+		for _, b in ipairs(PolestarPlusMenu.Bar.buttons) do if b:IsShown() then bar[#bar + 1] = b.psEntry.text end end
 		GF.menuButton:Click()
 		barPick("Lock window")
 		barPick("Transparent")
-		local style = Polestar.Get("ui.style")
+		local style = PolestarPlus.Get("ui.style")
 		local reset = menuPick("Reset guide progress")
-		local armed = { label = reset.Text:GetText(), open = PolestarMenu:IsShown() }
+		local armed = { label = reset.Text:GetText(), open = PolestarPlusMenu:IsShown() }
 		reset:Click()
 		menuPick("Choose guide")
-		local picker = PolestarPicker:IsShown()
+		local picker = PolestarPlusPicker:IsShown()
 		menuPick("Settings")
-		emit({ items = items, bar = bar, locked = Polestar.Get("ui.locked"), style = style, armed = armed, reset = lastCall("ResetProgress"),
-			picker = picker, options = PolestarOptions:IsShown(), pickerAfter = PolestarPicker:IsShown() })"#)
+		emit({ items = items, bar = bar, locked = PolestarPlus.Get("ui.locked"), style = style, armed = armed, reset = lastCall("ResetProgress"),
+			picker = picker, options = PolestarPlusOptions:IsShown(), pickerAfter = PolestarPlusPicker:IsShown() })"#)
 	.remove(0);
 	assert_eq!(
 		out["items"],
@@ -1967,22 +1967,22 @@ fn the_menu_offers_the_quest_log_cleanup_with_its_count_and_shows_it_off_when_th
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
 		local list = { { quest = 77, title = "Stray", status = "unplanned" }, { quest = 78, title = "Old", status = "grey" } }
-		Polestar.RoutePlan.Unneeded = function() return list end
+		PolestarPlus.RoutePlan.Unneeded = function() return list end
 		local function items()
 			GF.menuButton:Click()
 			local out = {}
-			for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then out[#out + 1] = r.Text:GetText() end end
+			for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() then out[#out + 1] = r.Text:GetText() end end
 			GF.menuButton:Click()
 			return out
 		end
 		local two = items()
-		local before = PolestarQuestRoom and PolestarQuestRoom:IsShown() or false
+		local before = PolestarPlusQuestRoom and PolestarPlusQuestRoom:IsShown() or false
 		menuPick("Clean up quest log (2)")
-		local opened = PolestarQuestRoom and PolestarQuestRoom:IsShown() or false
-		PolestarQuestRoom:Hide()
+		local opened = PolestarPlusQuestRoom and PolestarPlusQuestRoom:IsShown() or false
+		PolestarPlusQuestRoom:Hide()
 		list = {}
 		local none = items()
-		Polestar.RoutePlan.Unneeded = function() return nil end
+		PolestarPlus.RoutePlan.Unneeded = function() return nil end
 		emit({ two = two, before = before, opened = opened, none = none, unsettled = items() })"#)
 	.remove(0);
 	assert_eq!(out["two"][4], "Clean up quest log (2)", "the quest log's group, after the guide's (All steps among them, its header button not showing here) and the hand-in row");
@@ -2001,17 +2001,17 @@ fn the_catch_up_shows_every_step_up_to_the_one_placed_each_time_a_guide_opened_i
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 4)
 		local nav, Count = GF.parts.nav, GF.parts.nav.Steps.Count
-		Polestar.Fire("GUIDE_PLACED", uistub.elwynn, 4, {})
+		PolestarPlus.Fire("GUIDE_PLACED", uistub.elwynn, 4, {})
 		local rolling = { GF.catchingUp, GF.ShownStep() }
 		stub.advance(0.6)
 		GF.Render()
-		local mid = { count = Count:GetText(), shown = GF.ShownStep(), engine = Polestar.Engine.GetStepIndex() }
+		local mid = { count = Count:GetText(), shown = GF.ShownStep(), engine = PolestarPlus.Engine.GetStepIndex() }
 		stub.advance(3)
 		local done = { GF.catchingUp or false, Count:GetText(), GF.parts.card:GetAlpha(), GF.ShownStep() }
-		Polestar.Fire("GUIDE_PLACED", uistub.elwynn, 4, {})
+		PolestarPlus.Fire("GUIDE_PLACED", uistub.elwynn, 4, {})
 		local again = GF.catchingUp ~= nil
 		stub.advance(3)
-		Polestar.Fire("GUIDE_PLACED", uistub.elwynn, 2, {})
+		PolestarPlus.Fire("GUIDE_PLACED", uistub.elwynn, 2, {})
 		local single = GF.catchingUp ~= nil
 		emit({ rolling = rolling, mid = mid, done = done, again = again, single = single })"#)
 	.remove(0);
@@ -2056,7 +2056,7 @@ fn profession_reputation_and_achievement_goals_own_colours_icons_progress_bars()
 		emit(snapshot())
 		local s = {}
 		local hex = {}
-		for _, k in ipairs({ "skill", "spell", "faction", "area", "achievement" }) do hex[k] = Polestar.Theme.Hex(k) end
+		for _, k in ipairs({ "skill", "spell", "faction", "area", "achievement" }) do hex[k] = PolestarPlus.Theme.Hex(k) end
 		s.hex = hex
 		stub.RunScript(rowFor("Stormwind"), "OnEnter")
 		s.tip = GameTooltip.lines
@@ -2090,28 +2090,28 @@ fn profession_reputation_and_achievement_goals_own_colours_icons_progress_bars()
 fn xp_pace_from_the_qol_tracker_rate_and_time_to_level_hidden_when_off_or_maxed() {
 	let out = run(r#"
 		local stats = { rate = 3400, timeToLevel = 3900, maxed = false }
-		Polestar.QoL = {
+		PolestarPlus.QoL = {
 			GetXPStats = function() return stats end,
 			Duration = function(s) return string.format("%dh %02dm", math.floor(s / 3600), math.floor(s % 3600 / 60)) end,
 			XP = { Short = function(n) return string.format("%.1fk", n / 1000) end, Summary = function() return "Level 12 45.3%" end },
 		}
 		uistub.setGuide(uistub.elwynn, 3)
 		local h0 = F:GetHeight()
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		local xp = GF.xp
 		local on = { shown = xp:IsShown(), text = xp.Text:GetText(), taller = F:GetHeight() > h0 }
 		stub.RunScript(xp, "OnEnter")
 		local tip = GameTooltip.lines
-		Polestar.Set("ui.compact", true)
+		PolestarPlus.Set("ui.compact", true)
 		local compact = xp:IsShown()
-		Polestar.Set("ui.compact", false)
+		PolestarPlus.Set("ui.compact", false)
 		local back = xp:IsShown()
 		stats.maxed = true
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		local maxed = xp:IsShown()
-		Polestar.Fire("QOL_XP_UPDATED", nil)
-		Polestar.QoL.GetXPStats = function() return nil end
-		Polestar.Fire("QOL_XP_UPDATED", nil)
+		PolestarPlus.Fire("QOL_XP_UPDATED", nil)
+		PolestarPlus.QoL.GetXPStats = function() return nil end
+		PolestarPlus.Fire("QOL_XP_UPDATED", nil)
 		emit({ on = on, tip = tip, compact = compact, back = back, maxed = maxed, off = xp:IsShown(), h = F:GetHeight() == h0 })"#)
 	.remove(0);
 	assert_eq!(out["on"], json!({ "shown": true, "text": "3.4k XP/h  \u{b7}  1h 05m to level", "taller": true }));
@@ -2133,7 +2133,7 @@ fn xp_row_puts_boosted_rest_and_the_sleeping_bag_on_their_own_line_that_fits_the
 	let out = run(r#"
 		local stats = { rate = 3400, maxed = false }
 		local rest = {}
-		Polestar.QoL = {
+		PolestarPlus.QoL = {
 			GetXPStats = function() return stats end,
 			XP = { Short = function(n) return string.format("%.1fk", n / 1000) end, Summary = function() return "Level 12" end },
 			Rest = { Parts = function() return rest end },
@@ -2141,24 +2141,24 @@ fn xp_row_puts_boosted_rest_and_the_sleeping_bag_on_their_own_line_that_fits_the
 		local pace = GF.PaceText
 		GF.PaceText = function() return "Behind by 1.9 levels: step 97 grinds to level 21.5 (~0h 30m)" end
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Fire("QOL_REST_UPDATED", true)
+		PolestarPlus.Fire("QOL_REST_UPDATED", true)
 		local xp = GF.xp
 		local h1 = xp:GetHeight()
 		local first = { shown = xp:IsShown(), rest = xp.Rest:IsShown() }
 		rest = { "Boosted Rest: 42m", "Sleeping bag: 12m" }
 		local fh = F:GetHeight()
-		Polestar.Fire("QOL_REST_UPDATED", true)
+		PolestarPlus.Fire("QOL_REST_UPDATED", true)
 		local slot = F:GetWidth() - 2 * 14 - 11 - 7
 		stub.RunScript(xp, "OnEnter")
 		local two = { text = xp.Text:GetText() ~= nil and not xp.Text:GetText():find("Boosted", 1, true), rest = xp.Rest:IsShown() and xp.Rest:GetText(),
 			fits = xp.Rest:GetUnboundedStringWidth() <= slot, grew = xp:GetHeight() > h1 and F:GetHeight() > fh, tip = GameTooltip.lines, width = F:GetWidth() }
 		stats = nil
 		GF.PaceText = function() return nil end
-		Polestar.QoL.GetXPStats = function() return nil end
-		Polestar.Fire("QOL_REST_UPDATED", false)
+		PolestarPlus.QoL.GetXPStats = function() return nil end
+		PolestarPlus.Fire("QOL_REST_UPDATED", false)
 		local alone = { shown = xp:IsShown(), text = xp.Text:GetText(), rest = xp.Rest:IsShown(), h = xp:GetHeight() == GF.XPROW.h }
 		rest = {}
-		Polestar.Fire("QOL_REST_UPDATED", true)
+		PolestarPlus.Fire("QOL_REST_UPDATED", true)
 		GF.PaceText = pace
 		emit({ first = first, two = two, alone = alone, none = xp:IsShown() })"#)
 	.remove(0);
@@ -2180,7 +2180,7 @@ fn xp_row_puts_boosted_rest_and_the_sleeping_bag_on_their_own_line_that_fits_the
 fn a_long_xp_line_takes_a_second_line_instead_of_being_cut() {
 	let out = run(r#"
 		local stats = { rate = 48000, timeToLevel = 30, maxed = false }
-		Polestar.QoL = {
+		PolestarPlus.QoL = {
 			GetXPStats = function() return stats end,
 			Duration = function() return "30s" end,
 			XP = { Short = function(n) return string.format("%.1fk", n / 1000) end, Summary = function() return "Level 24" end },
@@ -2188,11 +2188,11 @@ fn a_long_xp_line_takes_a_second_line_instead_of_being_cut() {
 		local pace = GF.PaceText
 		GF.PaceText = function() return "On pace for level 25.2 by step 96" end
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		local xp = GF.xp
 		local one = GF.XPROW.h
 		local narrow = { h = xp:GetHeight(), lines = xp.Text:GetMaxLines(), wraps = xp.Text:GetWordWrap(), text = xp.Text:GetText(), width = F:GetWidth() }
-		Polestar.Set("ui.width", 560)
+		PolestarPlus.Set("ui.width", 560)
 		GF.Layout()
 		local wide = { h = xp:GetHeight() }
 		GF.PaceText = pace
@@ -2213,7 +2213,7 @@ fn a_long_xp_line_takes_a_second_line_instead_of_being_cut() {
 fn the_pace_line_turns_off_on_its_own_and_the_xp_row_keeps_the_rest() {
 	let out = run(r#"
 		local stats = { rate = 48000, timeToLevel = 30, maxed = false }
-		Polestar.QoL = {
+		PolestarPlus.QoL = {
 			GetXPStats = function() return stats end,
 			Duration = function() return "30s" end,
 			XP = { Short = function(n) return string.format("%.1fk", n / 1000) end, Summary = function() return "Level 24" end },
@@ -2221,15 +2221,15 @@ fn the_pace_line_turns_off_on_its_own_and_the_xp_row_keeps_the_rest() {
 		local pace = GF.PaceText
 		GF.PaceText = function() return "On pace for level 25.2 by step 96" end
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		local function row() return { shown = GF.xp:IsShown(), text = GF.xp:IsShown() and GF.xp.Text:GetText() or false } end
 		local r = { on = row() }
-		Polestar.Set("guideWindow.pace", false)
+		PolestarPlus.Set("guideWindow.pace", false)
 		r.off = row()
 		stats = {}
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		r.alone = row()
-		Polestar.Set("guideWindow.pace", true)
+		PolestarPlus.Set("guideWindow.pace", true)
 		r.back = row()
 		GF.PaceText = pace
 		emit(r)"#)
@@ -2248,7 +2248,7 @@ fn the_xp_line_turns_off_on_its_own_and_boosted_rest_keeps_its_line() {
 	let out = run(r#"
 		local stats = { rate = 48000, timeToLevel = 30, maxed = false }
 		local rest
-		Polestar.QoL = {
+		PolestarPlus.QoL = {
 			GetXPStats = function() return stats end,
 			Duration = function() return "30s" end,
 			XP = { Short = function(n) return string.format("%.1fk", n / 1000) end, Summary = function() return "Level 24" end },
@@ -2257,20 +2257,20 @@ fn the_xp_line_turns_off_on_its_own_and_boosted_rest_keeps_its_line() {
 		local pace = GF.PaceText
 		GF.PaceText = function() return "On pace for level 25.2 by step 96" end
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		local function row()
 			return { shown = GF.xp:IsShown(), text = GF.xp:IsShown() and GF.xp.Text:GetText() or false, rest = GF.xp.Rest:IsShown() }
 		end
-		local r = { on = row(), compact = Polestar.Get("ui.compact") or false }
-		Polestar.Set("guideWindow.xpLine", false)
+		local r = { on = row(), compact = PolestarPlus.Get("ui.compact") or false }
+		PolestarPlus.Set("guideWindow.xpLine", false)
 		r.off = row()
 		rest = { "Boosted Rest 12m" }
-		Polestar.Fire("QOL_REST_UPDATED")
+		PolestarPlus.Fire("QOL_REST_UPDATED")
 		r.rest = row()
-		Polestar.Set("guideWindow.xpLine", true)
+		PolestarPlus.Set("guideWindow.xpLine", true)
 		r.both = row()
 		rest = nil
-		Polestar.Fire("QOL_REST_UPDATED")
+		PolestarPlus.Fire("QOL_REST_UPDATED")
 		r.back = row()
 		GF.PaceText = pace
 		emit(r)"#)
@@ -2291,7 +2291,7 @@ fn the_xp_line_turns_off_on_its_own_and_boosted_rest_keeps_its_line() {
 fn an_xp_update_that_changes_nothing_in_the_row_does_not_lay_the_window_out_again() {
 	let out = run(r#"
 		local stats = { rate = 48000, timeToLevel = 30, maxed = false }
-		Polestar.QoL = {
+		PolestarPlus.QoL = {
 			GetXPStats = function() return stats end,
 			Duration = function() return "30s" end,
 			XP = { Short = function(n) return string.format("%.1fk", n / 1000) end, Summary = function() return "Level 24" end },
@@ -2299,11 +2299,11 @@ fn an_xp_update_that_changes_nothing_in_the_row_does_not_lay_the_window_out_agai
 		local pace = GF.PaceText
 		GF.PaceText = function() return "On pace for level 25.2 by step 96" end
 		uistub.setGuide(uistub.elwynn, 3)
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		local layouts, layout = 0, GF.Layout
 		GF.Layout = function(...) layouts = layouts + 1; return layout(...) end
-		Polestar.Fire("QOL_XP_UPDATED", stats)
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		GF.Layout, GF.PaceText = layout, pace
 		emit({ layouts = layouts, h = GF.xp:GetHeight(), one = GF.XPROW.h })"#)
 	.remove(0);
@@ -2320,14 +2320,14 @@ fn an_xp_update_that_changes_nothing_in_the_row_does_not_lay_the_window_out_agai
 fn the_pace_line_says_on_pace_behind_with_a_grind_coming_or_behind_with_none_and_names_no_quest() {
 	let out = run(r#"
 		local stats = { rate = 3400, maxed = false }
-		Polestar.QoL = {
+		PolestarPlus.QoL = {
 			GetXPStats = function() return stats end,
 			Duration = function(s) return string.format("%dh %02dm", math.floor(s / 3600), math.floor(s % 3600 / 60)) end,
 			XP = { Short = function(n) return string.format("%.1fk", n / 1000) end, Summary = function() return "" end },
 		}
 		uistub.setGuide(uistub.elwynn, 3)
 		local pace
-		Polestar.Levels.Pace = function() return pace end
+		PolestarPlus.Levels.Pace = function() return pace end
 		local function line(p, s) pace = p; return GF.PaceText(s) or false end
 		local out = {}
 		out.onPace = line({ target = 20, step = 32, reach = 20.1, bars = 0, short = 0, xp = 0, kind = "goal", live = 30 }, stats)
@@ -2355,10 +2355,10 @@ fn the_pace_line_says_on_pace_behind_with_a_grind_coming_or_behind_with_none_and
 		route.live = 4
 		out.hardOnPaceNow = line(route, nil)
 		pace = grind
-		Polestar.Fire("QOL_XP_UPDATED", stats)
+		PolestarPlus.Fire("QOL_XP_UPDATED", stats)
 		out.row = GF.xp:IsShown() and GF.xp.Text:GetText()
 		out.nothing = line(nil, stats)
-		out.warn = Polestar.Theme.Hex("warning")
+		out.warn = PolestarPlus.Theme.Hex("warning")
 		emit(out)"#)
 	.remove(0);
 	let warn = |s: &str| format!("|c{}{s}|r", text(&out["warn"]));
@@ -2383,7 +2383,7 @@ fn the_pace_line_says_on_pace_behind_with_a_grind_coming_or_behind_with_none_and
 	assert_eq!(out["nothing"], false, "no target and no Codex: no line");
 }
 
-// #3438 (Foomix, 0.4.2): "Level 38 quest: you're 35.7" under a normal Stranglethorn step read as a warning. Polestar
+// #3438 (Foomix, 0.4.2): "Level 38 quest: you're 35.7" under a normal Stranglethorn step read as a warning. PolestarPlus
 // doesn't tell players what level a quest is: a step with work on a quest five levels over the character shows no
 // level line under its header.
 #[test]
@@ -2406,8 +2406,8 @@ fn a_step_with_a_quest_well_over_your_level_shows_no_quest_level_3438() {
 #[test]
 fn goal_lines_render_the_engine_text_author_overrides_and_counts_survive_the_subject_keeps_its_colour() {
 	let out = run(r#"
-		local UI = Polestar.UI
-		local hex = Polestar.Theme.Hex("npc")
+		local UI = PolestarPlus.UI
+		local hex = PolestarPlus.Theme.Hex("npc")
 		emit({
 			override = UI.GoalText({ t = "train", verb = "Learn new spells from", subject = "your class trainer", subjectKind = "text", text = "Learn Charge and Rend", status = "active" }),
 			count = UI.GoalText({ t = "kill", verb = "Kill", subject = "Young Wolf", subjectKind = "npc", text = "Kill 5 Young Wolf", status = "active" }),
@@ -2434,8 +2434,8 @@ fn a_dismissed_nav_target_marks_no_row_no_fall_back_to_the_engine_waypoint() {
 			return n
 		end
 		local before = marked()
-		Polestar.Nav.GetTarget = function() return nil end
-		Polestar.Fire("WAYPOINT_CHANGED", nil)
+		PolestarPlus.Nav.GetTarget = function() return nil end
+		PolestarPlus.Fire("WAYPOINT_CHANGED", nil)
 		emit({ before = before, after = marked() })"#)
 	.remove(0);
 	assert_eq!(out, json!({ "before": 1, "after": 0 }));
@@ -2445,15 +2445,15 @@ fn a_dismissed_nav_target_marks_no_row_no_fall_back_to_the_engine_waypoint() {
 fn combat_state_is_read_at_login_so_a_reload_mid_fight_still_fades_or_hides_the_window() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("PolestarPlus", &FILES)],
 		script: r#"uistub.install()
 			stub.inCombat = true
-			Polestar.Set("ui.combat", "hide")
+			PolestarPlus.Set("ui.combat", "hide")
 			stub.login()
-			local hidden = not PolestarGuideFrame:IsShown()
+			local hidden = not PolestarPlusGuideFrame:IsShown()
 			stub.inCombat = false
 			stub.fire("PLAYER_REGEN_ENABLED")
-			emit({ hidden = hidden, shown = PolestarGuideFrame:IsShown() })"#
+			emit({ hidden = hidden, shown = PolestarPlusGuideFrame:IsShown() })"#
 			.into(),
 		..Default::default()
 	});
@@ -2474,7 +2474,7 @@ local function told()
 end
 -- The notices the window's hint put up (Nav/Alerts.lua's ShowNotice), and how often one was taken down.
 local notices, noticeHides = {}, 0
-Polestar.Nav.alerts = {
+PolestarPlus.Nav.alerts = {
 	ShowNotice = function(title, line, seconds) notices[#notices + 1] = { title, line, seconds } end,
 	HideNotice = function() noticeHides = noticeHides + 1 end,
 }
@@ -2488,7 +2488,7 @@ fn in_dungeons_and_battlegrounds_a_fresh_profile_hides_the_window_in_a_dungeon_r
 		ENTER,
 		r#"
 		uistub.setGuide(uistub.elwynn, 3)
-		local stored = PolestarDB.settings.ui and PolestarDB.settings.ui.instance
+		local stored = PolestarPlusDB.settings.ui and PolestarPlusDB.settings.ui.instance
 		local hidden = {}
 		for _, kind in ipairs({ "party", "raid", "pvp", "arena" }) do
 			enter(kind)
@@ -2499,7 +2499,7 @@ fn in_dungeons_and_battlegrounds_a_fresh_profile_hides_the_window_in_a_dungeon_r
 		enter("scenario")
 		local scenario = F:IsShown()
 		enter(nil)
-		emit({ stored = stored or false, hidden = hidden, scenario = scenario, shown = Polestar.Get("ui.shown") })"#,
+		emit({ stored = stored or false, hidden = hidden, scenario = scenario, shown = PolestarPlus.Get("ui.shown") })"#,
 	]
 	.concat())
 	.remove(0);
@@ -2521,12 +2521,12 @@ fn in_dungeons_and_battlegrounds_a_stored_keep_visible_choice_is_kept_and_the_wi
 		local dungeon = F:IsShown()
 		enter("pvp")
 		local battleground = F:IsShown()
-		Polestar.Set("ui.instance", "hide")
+		PolestarPlus.Set("ui.instance", "hide")
 		local turnedOn = F:IsShown()
 		emit({ dungeon = dungeon, battleground = battleground, turnedOn = turnedOn, told = told() })"#,
 		]
 		.concat(),
-		r#"PolestarDB = { schema = 1, settings = { ui = { instance = "show" } } }"#,
+		r#"PolestarPlusDB = { schema = 1, settings = { ui = { instance = "show" } } }"#,
 		"",
 	)
 	.remove(0);
@@ -2534,21 +2534,21 @@ fn in_dungeons_and_battlegrounds_a_stored_keep_visible_choice_is_kept_and_the_wi
 }
 
 // While the window waits out an instance, what goes with it (action buttons, party panel, alerts: ns.GuideShown)
-// goes too, and comes back with /polestar there.
+// goes too, and comes back with /polestarplus there.
 #[test]
-fn in_dungeons_and_battlegrounds_what_goes_with_the_guide_goes_while_it_waits_and_comes_back_with_polestar() {
+fn in_dungeons_and_battlegrounds_what_goes_with_the_guide_goes_while_it_waits_and_comes_back_with_polestarplus() {
 	let out = run(&[
 		ENTER,
 		r#"
 		local fired = {}
-		Polestar.On("GUIDE_SHOWN", function(shown) fired[#fired + 1] = shown end)
-		local outside = Polestar.GuideShown()
+		PolestarPlus.On("GUIDE_SHOWN", function(shown) fired[#fired + 1] = shown end)
+		local outside = PolestarPlus.GuideShown()
 		enter("pvp")
-		local inside = Polestar.GuideShown()
-		Polestar.Fire("TOGGLE_FRAME")
-		local opened = Polestar.GuideShown()
+		local inside = PolestarPlus.GuideShown()
+		PolestarPlus.Fire("TOGGLE_FRAME")
+		local opened = PolestarPlus.GuideShown()
 		enter(nil)
-		emit({ outside = outside, inside = inside, opened = opened, left = Polestar.GuideShown(), fired = fired })"#,
+		emit({ outside = outside, inside = inside, opened = opened, left = PolestarPlus.GuideShown(), fired = fired })"#,
 	]
 	.concat())
 	.remove(0);
@@ -2560,35 +2560,35 @@ fn in_dungeons_and_battlegrounds_what_goes_with_the_guide_goes_while_it_waits_an
 // hide (Keep visible, or the window off anyway). Showing the window takes the notice down.
 #[test]
 fn in_dungeons_and_battlegrounds_the_first_hide_on_the_account_shows_once_how_to_show_it() {
-	let line = "The guide window hides in dungeons and battlegrounds. Type /polestar to show it. Change it in Settings > Guide window.";
+	let line = "The guide window hides in dungeons and battlegrounds. Type /polestarplus to show it. Change it in Settings > Guide window.";
 	let out = run(&[
 		ENTER,
 		r#"
-		local function last() return (stub.messages[#stub.messages] or ""):gsub("^.-Polestar|r: ", "") end
-		Polestar.Set("ui.instance", "show")
+		local function last() return (stub.messages[#stub.messages] or ""):gsub("^.-PolestarPlus|r: ", "") end
+		PolestarPlus.Set("ui.instance", "show")
 		enter("party")
 		enter(nil)
 		local keptVisible = told()
-		Polestar.Set("ui.instance", "hide")
-		Polestar.Set("ui.shown", false)
+		PolestarPlus.Set("ui.instance", "hide")
+		PolestarPlus.Set("ui.shown", false)
 		enter("party")
 		enter(nil)
 		local windowOff = told()
-		Polestar.Fire("SHOW_FRAME")
+		PolestarPlus.Fire("SHOW_FRAME")
 		enter("party")
 		local first, text = told(), last()
 		local before = noticeHides
-		Polestar.Fire("TOGGLE_FRAME")
+		PolestarPlus.Fire("TOGGLE_FRAME")
 		local takenDown = noticeHides > before
 		enter(nil)
 		enter("pvp")
 		enter("raid")
 		emit({ keptVisible = keptVisible, windowOff = windowOff, first = first, text = text, after = told(), notices = notices,
-			takenDown = takenDown, saved = PolestarDB.instanceHint })"#,
+			takenDown = takenDown, saved = PolestarPlusDB.instanceHint })"#,
 	]
 	.concat())
 	.remove(0);
-	assert_eq!(out["notices"][0], json!(["Polestar is hidden here", "Type /polestar to show it.", 12]));
+	assert_eq!(out["notices"][0], json!(["PolestarPlus is hidden here", "Type /polestarplus to show it.", 12]));
 	assert_eq!(out["notices"].as_array().unwrap().len(), 1, "one notice: {}", out["notices"]);
 	assert_eq!(out["takenDown"], true, "opening the window there takes the notice down");
 	assert_eq!(out, json!({ "keptVisible": 0, "windowOff": 0, "first": 1, "text": line, "after": 1, "notices": out["notices"], "takenDown": true, "saved": true }));
@@ -2597,7 +2597,7 @@ fn in_dungeons_and_battlegrounds_the_first_hide_on_the_account_shows_once_how_to
 #[test]
 fn in_dungeons_and_battlegrounds_the_hint_is_not_shown_again_on_an_account_already_hinted() {
 	let out =
-		run_with(&[ENTER, r#"enter("party"); emit({ hidden = not F:IsShown(), told = told(), notices = #notices })"#].concat(), r#"PolestarDB = { schema = 1, instanceHint = true }"#, "").remove(0);
+		run_with(&[ENTER, r#"enter("party"); emit({ hidden = not F:IsShown(), told = told(), notices = #notices })"#].concat(), r#"PolestarPlusDB = { schema = 1, instanceHint = true }"#, "").remove(0);
 	assert_eq!(out, json!({ "hidden": true, "told": 0, "notices": 0 }));
 }
 
@@ -2605,8 +2605,8 @@ fn in_dungeons_and_battlegrounds_the_hint_is_not_shown_again_on_an_account_alrea
 #[test]
 fn in_dungeons_and_battlegrounds_an_account_told_by_the_old_chat_line_sees_the_notice_once() {
 	let out = run_with(
-		&[ENTER, r#"enter("party"); enter(nil); enter("party"); emit({ told = told(), notices = #notices, hint = PolestarDB.instanceHint, old = PolestarDB.instanceHideTold })"#].concat(),
-		r#"PolestarDB = { schema = 1, instanceHideTold = true }"#,
+		&[ENTER, r#"enter("party"); enter(nil); enter("party"); emit({ told = told(), notices = #notices, hint = PolestarPlusDB.instanceHint, old = PolestarPlusDB.instanceHideTold })"#].concat(),
+		r#"PolestarPlusDB = { schema = 1, instanceHideTold = true }"#,
 		"",
 	)
 	.remove(0);
@@ -2614,20 +2614,20 @@ fn in_dungeons_and_battlegrounds_an_account_told_by_the_old_chat_line_sees_the_n
 }
 
 // The how-to names what this player has: the minimap button's menu when the button is on (its click hides or
-// shows all of Polestar), the toggle's key when bound, else /polestar; with the gamepad interface (no slash
-// commands) never /polestar.
+// shows all of PolestarPlus), the toggle's key when bound, else /polestarplus; with the gamepad interface (no slash
+// commands) never /polestarplus.
 #[test]
-fn in_dungeons_and_battlegrounds_the_hint_names_the_minimap_button_the_key_binding_or_polestar() {
+fn in_dungeons_and_battlegrounds_the_hint_names_the_minimap_button_the_key_binding_or_polestarplus() {
 	let out = run(r#"
 		local key
-		function GetBindingKey(action) if action == "POLESTAR_TOGGLE" then return key end end
+		function GetBindingKey(action) if action == "POLESTARPLUS_TOGGLE" then return key end end
 		local function how(button, k, pad)
-			Polestar.Set("maps.minimapButton", button)
+			PolestarPlus.Set("maps.minimapButton", button)
 			key = k
-			local gamepad = Polestar.GamepadUI
-			if pad then Polestar.GamepadUI = function() return true end end
+			local gamepad = PolestarPlus.GamepadUI
+			if pad then PolestarPlus.GamepadUI = function() return true end end
 			local s = GF.HowToShow()
-			Polestar.GamepadUI = gamepad
+			PolestarPlus.GamepadUI = gamepad
 			return s
 		end
 		emit({ how(true, "CTRL-P"), how(true, nil), how(false, "CTRL-P"), how(false, nil), how(false, "PAD1", true), how(false, nil, true), how(true, nil, true) })"#)
@@ -2637,8 +2637,8 @@ fn in_dungeons_and_battlegrounds_the_hint_names_the_minimap_button_the_key_bindi
 		json!([
 			"Press CTRL-P, or right-click the minimap button and pick Guide window, to show it.",
 			"Right-click the minimap button and pick Guide window to show it.",
-			"Press CTRL-P or type /polestar to show it.",
-			"Type /polestar to show it.",
+			"Press CTRL-P or type /polestarplus to show it.",
+			"Type /polestarplus to show it.",
 			"Press PAD1 to show it.",
 			"Turn on the minimap button or bind a key to show it.",
 			"Right-click the minimap button and pick Guide window to show it.",
@@ -2647,19 +2647,19 @@ fn in_dungeons_and_battlegrounds_the_hint_names_the_minimap_button_the_key_bindi
 }
 
 #[test]
-fn in_dungeons_polestar_the_key_binding_or_the_minimap_button_opens_the_window_there_until_you_leave_and_closes_it_again_without_turning_it_off() {
+fn in_dungeons_polestarplus_the_key_binding_or_the_minimap_button_opens_the_window_there_until_you_leave_and_closes_it_again_without_turning_it_off() {
 	let out = run(&[
 		ENTER,
 		r#"
-		Polestar.Set("ui.instance", "hide")
+		PolestarPlus.Set("ui.instance", "hide")
 		enter("party")
-		Polestar.Fire("TOGGLE_FRAME")
-		local opened, storedOpen = F:IsShown(), Polestar.Get("ui.shown")
+		PolestarPlus.Fire("TOGGLE_FRAME")
+		local opened, storedOpen = F:IsShown(), PolestarPlus.Get("ui.shown")
 		enter("party")
 		local loadingScreen = F:IsShown()
-		Polestar.Fire("TOGGLE_FRAME")
-		local closed, storedClosed = F:IsShown(), Polestar.Get("ui.shown")
-		Polestar.Fire("TOGGLE_FRAME")
+		PolestarPlus.Fire("TOGGLE_FRAME")
+		local closed, storedClosed = F:IsShown(), PolestarPlus.Get("ui.shown")
+		PolestarPlus.Fire("TOGGLE_FRAME")
 		enter(nil)
 		local outside = F:IsShown()
 		enter("party")
@@ -2673,18 +2673,18 @@ fn in_dungeons_polestar_the_key_binding_or_the_minimap_button_opens_the_window_t
 }
 
 #[test]
-fn in_dungeons_a_guide_picked_there_polestar_show_or_the_show_the_window_switch_opens_the_window_for_the_visit() {
+fn in_dungeons_a_guide_picked_there_polestarplus_show_or_the_show_the_window_switch_opens_the_window_for_the_visit() {
 	let out = run(&[
 		ENTER,
 		r#"
-		Polestar.Set("ui.instance", "hide")
+		PolestarPlus.Set("ui.instance", "hide")
 		enter("party")
-		Polestar.Fire("SHOW_FRAME")
+		PolestarPlus.Fire("SHOW_FRAME")
 		local shown = F:IsShown()
 		enter(nil)
 		enter("party")
-		Polestar.Set("ui.shown", false)
-		Polestar.Set("ui.shown", true)
+		PolestarPlus.Set("ui.shown", false)
+		PolestarPlus.Set("ui.shown", true)
 		emit({ shown = shown, switched = F:IsShown() })"#,
 	]
 	.concat())
@@ -2697,11 +2697,11 @@ fn in_dungeons_a_window_hidden_by_hand_stays_hidden_after_leaving() {
 	let out = run(&[
 		ENTER,
 		r#"
-		Polestar.Set("ui.instance", "hide")
-		Polestar.Set("ui.shown", false)
+		PolestarPlus.Set("ui.instance", "hide")
+		PolestarPlus.Set("ui.shown", false)
 		enter("party")
 		enter(nil)
-		emit({ shown = F:IsShown(), stored = Polestar.Get("ui.shown") })"#,
+		emit({ shown = F:IsShown(), stored = PolestarPlus.Get("ui.shown") })"#,
 	]
 	.concat())
 	.remove(0);
@@ -2709,19 +2709,19 @@ fn in_dungeons_a_window_hidden_by_hand_stays_hidden_after_leaving() {
 }
 
 #[test]
-fn in_dungeons_a_window_off_on_the_way_in_opened_and_closed_there_with_polestar_stays_off_after_leaving() {
+fn in_dungeons_a_window_off_on_the_way_in_opened_and_closed_there_with_polestarplus_stays_off_after_leaving() {
 	let out = run(&[
 		ENTER,
 		r#"
-		Polestar.Set("ui.instance", "hide")
-		Polestar.Set("ui.shown", false)
+		PolestarPlus.Set("ui.instance", "hide")
+		PolestarPlus.Set("ui.shown", false)
 		enter("party")
-		Polestar.Fire("TOGGLE_FRAME")
+		PolestarPlus.Fire("TOGGLE_FRAME")
 		local opened = F:IsShown()
-		Polestar.Fire("TOGGLE_FRAME")
+		PolestarPlus.Fire("TOGGLE_FRAME")
 		local closed = F:IsShown()
 		enter(nil)
-		emit({ opened = opened, closed = closed, shown = F:IsShown(), stored = Polestar.Get("ui.shown") })"#,
+		emit({ opened = opened, closed = closed, shown = F:IsShown(), stored = PolestarPlus.Get("ui.shown") })"#,
 	]
 	.concat())
 	.remove(0);
@@ -2733,14 +2733,14 @@ fn in_dungeons_a_fight_there_does_not_bring_the_window_back_and_in_combat_still_
 	let out = run(&[
 		ENTER,
 		r#"
-		Polestar.Set("ui.instance", "hide")
-		Polestar.Set("ui.combat", "hide")
+		PolestarPlus.Set("ui.instance", "hide")
+		PolestarPlus.Set("ui.combat", "hide")
 		enter("party")
 		stub.fire("PLAYER_REGEN_DISABLED")
 		local fight = F:IsShown()
 		stub.fire("PLAYER_REGEN_ENABLED")
 		local afterFight = F:IsShown()
-		Polestar.Fire("TOGGLE_FRAME")
+		PolestarPlus.Fire("TOGGLE_FRAME")
 		stub.fire("PLAYER_REGEN_DISABLED")
 		local openedFight = F:IsShown()
 		stub.fire("PLAYER_REGEN_ENABLED")
@@ -2755,15 +2755,15 @@ fn in_dungeons_a_fight_there_does_not_bring_the_window_back_and_in_combat_still_
 fn in_dungeons_a_reload_inside_still_hides_the_window() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", &FILES)],
+		addons: vec![Addon::files("PolestarPlus", &FILES)],
 		script: r#"uistub.install()
 			uistub.instance = "party"
-			Polestar.Set("ui.instance", "hide")
+			PolestarPlus.Set("ui.instance", "hide")
 			stub.login()
-			local hidden = not PolestarGuideFrame:IsShown()
+			local hidden = not PolestarPlusGuideFrame:IsShown()
 			uistub.instance = nil
 			stub.fire("PLAYER_ENTERING_WORLD", false, false)
-			emit({ hidden = hidden, shown = PolestarGuideFrame:IsShown() })"#
+			emit({ hidden = hidden, shown = PolestarPlusGuideFrame:IsShown() })"#
 			.into(),
 		..Default::default()
 	});
@@ -2780,8 +2780,8 @@ fn an_unavailable_quest_stays_readable_but_muted_says_why_and_drops_its_counters
 		local r = rowFor("Kobold Vermin")
 		local _, _, _, a = r.Text:GetTextColor()
 		emit({ text = r.Text:GetText(), detail = r.Sub:GetText(), progress = false, mark = r.Mark:IsShown(),
-			color = { r.Text:GetTextColor() }, muted = { Polestar.Theme.Color("textMuted") }, alpha = a,
-			fallback = Polestar.UI.GoalDetail({ unavailable = "offer" }) })"#)
+			color = { r.Text:GetTextColor() }, muted = { PolestarPlus.Theme.Color("textMuted") }, alpha = a,
+			fallback = PolestarPlus.UI.GoalDetail({ unavailable = "offer" }) })"#)
 	.remove(0);
 	assert_eq!(out["text"], "Kill Kobold Vermin", "plain, no subject colour");
 	assert_eq!(out["detail"], "Needs The Demon Seed first");
@@ -2819,8 +2819,8 @@ fn a_grey_accept_skip_grey_quests_keeps_says_which_quest_it_opens_on_its_row_and
 		g.keptGrey, g.keptGreyText = 18, "Grey, kept: opens Brotherhood of Thieves"
 		uistub.update()
 		local r = rowFor("Investigate Echo Ridge")
-		emit({ sub = r and r.Sub:GetText() or false, line = Polestar.UI.GoalSubline(g), detail = Polestar.UI.GoalDetail(g),
-			plain = Polestar.UI.GoalSubline(uistub.goal(4, 4)) or false })"#)
+		emit({ sub = r and r.Sub:GetText() or false, line = PolestarPlus.UI.GoalSubline(g), detail = PolestarPlus.UI.GoalDetail(g),
+			plain = PolestarPlus.UI.GoalSubline(uistub.goal(4, 4)) or false })"#)
 	.remove(0);
 	assert_eq!(out["line"], "Grey, kept: opens Brotherhood of Thieves");
 	assert_eq!(out["sub"], out["line"], "shown under the goal in the window");
@@ -2842,7 +2842,7 @@ fn a_farm_spot_collect_goal_names_its_mobs_their_levels_and_zone_and_cycles_to_t
 		uistub.update()
 		local r = rowFor("Tough Wolf Meat")
 		local before = { detail = r.Sub:GetText(), alt = r.Alt:IsShown(), progress = r.Text:GetText():gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):match("(%d+/%d+)$") }
-		local elsewhere = Polestar.UI.GoalSubline(r.psGoal, 1453)
+		local elsewhere = PolestarPlus.UI.GoalSubline(r.psGoal, 1453)
 		r.Alt:Click()
 		emit({ before = before, call = lastCall("CycleCandidate"), elsewhere = elsewhere })"#)
 	.remove(0);
@@ -2875,8 +2875,8 @@ fn an_area_objective_says_its_mobs_are_all_over_the_area_and_its_row_button_move
 		stub.RunScript(r.Alt, "OnEnter")
 		local tip = GameTooltip.lines
 		r.Alt:Click()
-		local collect = Polestar.UI.GoalSubline({ t = "collect", spots = 5, spread = true, status = "active" })
-		local camp = Polestar.UI.GoalSubline({ t = "kill", subject = "Kobold Vermin", spots = 3, status = "active" })
+		local collect = PolestarPlus.UI.GoalSubline({ t = "collect", spots = 5, spread = true, status = "active" })
+		local camp = PolestarPlus.UI.GoalSubline({ t = "kill", subject = "Kobold Vermin", spots = 3, status = "active" })
 		emit({ before = before, tip = tip, call = lastCall("CycleSpot"), collect = collect, camp = camp or false })"#)
 	.remove(0);
 	assert_eq!(out["before"], json!({ "sub": "Kobold Vermin all over this area: 12 spots", "alt": true }));
@@ -2897,8 +2897,8 @@ fn a_goal_of_exact_points_says_how_many_known_places_and_that_the_arrow_leads_to
 		uistub.update()
 		local r = rowFor("Kobold Vermin")
 		emit({ sub = r.Sub:GetText(), alt = r.Alt:IsShown(),
-			one = Polestar.UI.GoalSubline({ t = "collect", spots = 1, exact = true, status = "active" }) or false,
-			done = Polestar.UI.GoalSubline({ t = "collect", spots = 9, exact = true, status = "done" }) or false })"#)
+			one = PolestarPlus.UI.GoalSubline({ t = "collect", spots = 1, exact = true, status = "active" }) or false,
+			done = PolestarPlus.UI.GoalSubline({ t = "collect", spots = 9, exact = true, status = "done" }) or false })"#)
 	.remove(0);
 	assert_eq!(out["sub"], "16 known places: the arrow leads to each in turn");
 	assert_eq!(out["alt"], true, "the row's button moves to the next point");
@@ -2923,7 +2923,7 @@ fn a_quest_started_by_a_dropped_item_reads_as_one_line_the_quest_the_go_to_namin
 		} }
 		uistub.guides[fog.id] = fog
 		uistub.setGuide(fog.id, 1)
-		Polestar.Nav.SetTarget(1429, 44.7, 70.7, "Field of Giants")
+		PolestarPlus.Nav.SetTarget(1429, 44.7, 70.7, "Field of Giants")
 		uistub.update()
 		local rows = {}
 		for _, r in ipairs(visibleRows()) do
@@ -3001,7 +3001,7 @@ fn a_group_quest_answered_do_offers_no_group_skip_it_at_its_step() {
 		B.Jump:Click()
 		B.Later:Click()
 		GF.DismissBanner()
-		emit({ doing = doing, skipped = skipped, closed = GF.BannerNotice() or false, answer = Polestar.CharState().groupQuests[6284] or false })"#,
+		emit({ doing = doing, skipped = skipped, closed = GF.BannerNotice() or false, answer = PolestarPlus.CharState().groupQuests[6284] or false })"#,
 	]
 	.concat())
 	.remove(0);
@@ -3025,10 +3025,10 @@ fn a_group_quest_skipped_at_the_banner_is_undone_from_it_and_the_question_comes_
 		r#"
 		B.Jump:Click()
 		B.Jump:Click()
-		local undone = { call = lastCall("AnswerGroup"), answer = Polestar.CharState().groupQuests[6284] or false, kind = GF.BannerNotice() or false, text = B.Text:GetText() }
+		local undone = { call = lastCall("AnswerGroup"), answer = PolestarPlus.CharState().groupQuests[6284] or false, kind = GF.BannerNotice() or false, text = B.Text:GetText() }
 		B.Jump:Click()
 		stub.advance(21)
-		emit({ undone = undone, later = { kind = GF.BannerNotice() or false, shown = B:IsShown(), answer = Polestar.CharState().groupQuests[6284] or false } })"#,
+		emit({ undone = undone, later = { kind = GF.BannerNotice() or false, shown = B:IsShown(), answer = PolestarPlus.CharState().groupQuests[6284] or false } })"#,
 	]
 	.concat())
 	.remove(0);
@@ -3045,7 +3045,7 @@ fn a_group_quest_skipped_at_the_banner_is_undone_from_it_and_the_question_comes_
 // Engine.ChooseDungeon for that dungeon. Dungeons in the route turned on (held back as they ship: Core/Init.lua's
 // switch; held_back_the_guide_window_shows_no_dungeon_notice below).
 const DUNGEON_ASK: &str = r#"
-		Polestar.dungeonRoute = true
+		PolestarPlus.dungeonRoute = true
 		uistub.dungeonQuestion = { map = 36, name = "The Deadmines", quests = 2, runIn = 4 }
 		uistub.openTabs(TABS, 1)
 		local B = GF.parts.banner
@@ -3095,17 +3095,17 @@ fn dungeon_route_ask_banner_offers_run_it_or_skip_it_and_cannot_be_dismissed() {
 #[test]
 fn dungeon_route_no_group_skip_it_at_the_run_names_the_quests_kept_soon_says_to_look_for_a_group() {
 	let out = run(r#"
-		Polestar.dungeonRoute = true
+		PolestarPlus.dungeonRoute = true
 		uistub.dungeonRun = { map = 36, name = "The Deadmines" }
 		uistub.dungeonKept = { "Oh Brother. . .", "Red Silk Bandanas" }
 		uistub.openTabs(TABS, 1)
 		local B = GF.parts.banner
 		local atRun = { B.Text:GetText(), B.Jump.Label:GetText(), B.Close:IsShown(), B.Jump.psDefault == true }
-		local realInside = Polestar.Compat.IsInInstance
-		Polestar.Compat.IsInInstance = function() return true end
+		local realInside = PolestarPlus.Compat.IsInInstance
+		PolestarPlus.Compat.IsInInstance = function() return true end
 		GF.Layout()
 		local inside = B:IsShown() and B.psKind or false
-		Polestar.Compat.IsInInstance = realInside
+		PolestarPlus.Compat.IsInInstance = realInside
 		GF.Layout()
 		B.Jump:Click()
 		local call = lastCall("SkipDungeon")
@@ -3153,7 +3153,7 @@ fn held_back_the_guide_window_shows_no_dungeon_notice() {
 		GF.notices.dungeonKept = { map = 36, titles = { "Red Silk Bandanas" } }
 		GF.Layout()
 		local B = GF.parts.banner
-		emit({ on = Polestar.dungeonRoute, kind = B:IsShown() and B.psKind or false })"#)
+		emit({ on = PolestarPlus.dungeonRoute, kind = B:IsShown() and B.psKind or false })"#)
 	.remove(0);
 	assert_eq!(out, json!({ "on": false, "kind": false }));
 }
@@ -3164,8 +3164,8 @@ fn train_due_shows_a_training_banner_after_the_out_levelled_offer_show_takes_the
 		uistub.openTabs(TABS, 1)
 		local B = GF.parts.banner
 		local trainer = { npc = 914, npcName = "Ander Germaine", map = 1453, x = 79.6, y = 70.2, z = 96.5 }
-		Polestar.Fire("GUIDE_OUTLEVELED", uistub.elwynn, "forever/alliance/02-westfall")
-		Polestar.Fire("TRAIN_DUE", 12, trainer)
+		PolestarPlus.Fire("GUIDE_OUTLEVELED", uistub.elwynn, "forever/alliance/02-westfall")
+		PolestarPlus.Fire("TRAIN_DUE", 12, trainer)
 		local first = B.Jump.Label:GetText()
 		B.Close:Click()
 		local second = { text = B.Text:GetText(), show = B.Jump.Label:GetText(), later = B.Later:IsShown(), close = B.Close:IsShown() }
@@ -3174,7 +3174,7 @@ fn train_due_shows_a_training_banner_after_the_out_levelled_offer_show_takes_the
 		local trip = lastCall("StartTrip")
 		local afterShow, aimed = { B:IsShown(), B.Text:GetText(), B.Jump.Label:GetText() }, { uistub.target.stop, uistub.target.z }
 		B.Jump:Click() -- back to the guide
-		Polestar.Fire("TRAIN_DUE", 14, trainer)
+		PolestarPlus.Fire("TRAIN_DUE", 14, trainer)
 		B.Later:Click()
 		emit({ first = first, second = second, target = target, trip = trip, aimed = aimed, afterShow = afterShow, afterLater = B:IsShown() })"#)
 	.remove(0);
@@ -3202,7 +3202,7 @@ fn the_training_banner_says_how_many_steps_ahead_the_guide_trains_the_class_or_t
 		local B = GF.parts.banner
 		local trainer = { npc = 914, npcName = "Ander Germaine", map = 1453, x = 79.6, y = 70.2 }
 		uistub.trainStop = { 14, "Thunderbrew Distillery" }
-		Polestar.Fire("TRAIN_DUE", 12, trainer)
+		PolestarPlus.Fire("TRAIN_DUE", 12, trainer)
 		local ahead = B.Text:GetText()
 		uistub.trainStop = { 12 }
 		GF.Layout()
@@ -3233,7 +3233,7 @@ fn with_the_guide_s_training_stop_ahead_the_banner_names_it_and_no_other_trainer
 		local B = GF.parts.banner
 		local jenshan = { npc = 3169, npcName = "Jen'shan", map = 1411, x = 42.5, y = 69 }
 		uistub.trainStop = { 10, "Orgrimmar" }
-		Polestar.Fire("TRAIN_DUE", 18, jenshan)
+		PolestarPlus.Fire("TRAIN_DUE", 18, jenshan)
 		local function seen() return { text = B.Text:GetText(), show = B.Jump:IsShown(), later = B.Later:IsShown() } end
 		local near = seen()
 		uistub.trainStop = { 1, "Orgrimmar" }
@@ -3275,7 +3275,7 @@ fn an_optional_goal_is_tagged_in_the_warning_colour_and_skips_in_one_click_then_
 		local after = { text = r.Text:GetText(), skip = r.Skip:IsShown() and r.Skip.Label:GetText(), check = r.Check:IsShown(),
 			icon = r.Icon:GetTexture():match("([%w-]+)$") }
 		r.Skip:Click()
-		emit({ warning = Polestar.Theme.Hex("warning"), muted = Polestar.Theme.Hex("textMuted"), before = before, call = call, after = after,
+		emit({ warning = PolestarPlus.Theme.Hex("warning"), muted = PolestarPlus.Theme.Hex("textMuted"), before = before, call = call, after = after,
 			back = rowFor("Tough Wolf Meat").psGoal.status })"#)
 	.remove(0);
 	let before_text = text(&out["before"]["text"]);
@@ -3298,7 +3298,7 @@ fn the_current_goal_is_the_one_the_engine_names_past_the_required_goals_an_optio
 		g4.optional = true
 		uistub.goal(3, 3).status = "done"
 		uistub.update()
-		local accent = Polestar.Theme.Hex("accent")
+		local accent = PolestarPlus.Theme.Hex("accent")
 		local function hex(t) local r, g, b = t:GetVertexColor(); return string.format("ff%02x%02x%02x", r * 255 + 0.5, g * 255 + 0.5, b * 255 + 0.5) end
 		emit({ accent = accent, wolf = hex(rowFor("Tough Wolf Meat").Icon), kobold = hex(rowFor("Kobold Vermin").Icon) })"#)
 	.remove(0);
@@ -3313,9 +3313,9 @@ fn skip_in_the_navigator_skips_the_step_shown_and_the_banner_undoes_it() {
 		local N, B = GF.parts.nav, GF.parts.banner
 		local shown = { N.Skip:IsShown(), N.Skip.Label:GetText() }
 		N.Skip:Click()
-		local skipped = { lastCall("Skip"), Polestar.Engine.GetStepIndex(), B:IsShown(), B.Text:GetText(), B.Jump.Label:GetText() }
+		local skipped = { lastCall("Skip"), PolestarPlus.Engine.GetStepIndex(), B:IsShown(), B.Text:GetText(), B.Jump.Label:GetText() }
 		B.Jump:Click()
-		emit({ shown = shown, skipped = skipped, undo = lastCall("Unskip"), at = Polestar.Engine.GetStepIndex(), banner = B:IsShown() })"#)
+		emit({ shown = shown, skipped = skipped, undo = lastCall("Unskip"), at = PolestarPlus.Engine.GetStepIndex(), banner = B:IsShown() })"#)
 	.remove(0);
 	assert_eq!(out["shown"], json!([true, "Skip"]));
 	assert_eq!(out["skipped"], json!([["Skip"], 4, true, "Skipped Step 3  \u{b7}  Kobold Camp", "Undo"]));
@@ -3398,9 +3398,9 @@ fn the_next_spot_of_an_area_objective_takes_the_arrow_there_over_a_point_picked_
 		local g = uistub.goal(3, 3)
 		g.spots, g.spread = 12, true
 		uistub.update()
-		Polestar.Nav.SetTarget(1429, 50, 50, "By hand")
+		PolestarPlus.Nav.SetTarget(1429, 50, 50, "By hand")
 		rowFor("Kobold Vermin").Alt:Click()
-		emit({ cycle = lastCall("CycleSpot"), release = lastCall("ReleaseTarget"), target = Polestar.Nav.GetTarget().label })"#)
+		emit({ cycle = lastCall("CycleSpot"), release = lastCall("ReleaseTarget"), target = PolestarPlus.Nav.GetTarget().label })"#)
 	.remove(0);
 	assert_eq!(out["cycle"], json!(["CycleSpot", 3, 3]));
 	assert_eq!(out["release"], json!(["ReleaseTarget"]));
@@ -3414,8 +3414,8 @@ fn labels_kept_in_tables_are_in_the_client_language_the_group_line_and_the_guide
 		r#"
 		UI.ShowPicker()
 		local tabs = {}
-		for _, b in ipairs(PolestarPicker.tabButtons) do if b:IsShown() then tabs[#tabs + 1] = b.Label:GetText() end end
-		emit({ elite = UI.GroupLine({ party = { kind = "elite", rank = 2 } }), tabs = tabs, title = PolestarPicker.Title:GetText() })"#,
+		for _, b in ipairs(PolestarPlusPicker.tabButtons) do if b:IsShown() then tabs[#tabs + 1] = b.Label:GetText() end end
+		emit({ elite = UI.GroupLine({ party = { kind = "elite", rank = 2 } }), tabs = tabs, title = PolestarPlusPicker.Title:GetText() })"#,
 		&fake_locale("itIT", &strings),
 		"",
 	)
@@ -3450,7 +3450,7 @@ fn an_escort_quest_s_open_goal_says_the_npc_may_have_to_respawn_in_the_dungeon_c
 		emit({
 			open = line(open),
 			again = line(open, true),
-			hex = Polestar.Theme.Hex("dungeon"),
+			hex = PolestarPlus.Theme.Hex("dungeon"),
 			done = line({ t = "accept", quest = 309, status = "done", escort = true }),
 			skipped = line({ t = "complete", quest = 309, status = "skipped", escort = true }),
 			plain = line({ t = "accept", quest = 7, status = "active" }),
@@ -3478,7 +3478,7 @@ fn a_dungeon_entrance_says_need_a_group_with_the_group_finder_key_not_inside_or_
 		function GetNumSubgroupMembers() return members end
 		local function line(goal, noFinder) return UI.GoalSubline(goal, nil, nil, nil, nil, noFinder) or false end
 		local enter = { t = "goto", text = "Enter Wailing Caverns", status = "active", entrance = true }
-		local out = { hex = Polestar.Theme.Hex("dungeon"), open = line(enter), again = line(enter, true),
+		local out = { hex = PolestarPlus.Theme.Hex("dungeon"), open = line(enter), again = line(enter, true),
 			done = line({ t = "goto", status = "done", entrance = true }), plain = line({ t = "goto", status = "active" }) }
 		members = 3; out.three = line(enter)
 		members = 4; out.full = line(enter)
@@ -3532,11 +3532,11 @@ fn guide_complete_up_next_names_where_the_hand_off_goes_now_and_asks_for_a_guide
 				playNext = pn.card():IsShown() and pn.card().Title:GetText() or false, other = pn.other():IsShown() }
 		end
 		GF.parts.empty.Primary:Click()
-		Polestar.Engine.NextGuide = function() return "forever/alliance/03-darkshore" end
+		PolestarPlus.Engine.NextGuide = function() return "forever/alliance/03-darkshore" end
 		uistub.complete()
 		emit(state())
-		Polestar.Engine.NextGuide = function() return nil end
-		Polestar.Fire("STEP_CHANGED", nil)
+		PolestarPlus.Engine.NextGuide = function() return nil end
+		PolestarPlus.Fire("STEP_CHANGED", nil)
 		emit(state())"#);
 	let (next, none) = (&out[0], &out[1]);
 	assert!(is_match(text(&next["playNext"]), r"^Darkshore"), "Play next names where the hand-off goes: {next}");
@@ -3550,7 +3550,7 @@ fn the_wheel_over_the_step_number_scrubs_through_the_steps_shift_by_ten_back_on_
 		uistub.setGuide(uistub.elwynn, 3)
 		uistub.live = 3
 		local hit = GF.parts.nav.Steps.Hit
-		local function at() return Polestar.Engine.GetStepIndex() end
+		local function at() return PolestarPlus.Engine.GetStepIndex() end
 		stub.RunScript(hit, "OnMouseWheel", -1)
 		local seen = { at() }
 		stub.RunScript(hit, "OnMouseWheel", 1); stub.RunScript(hit, "OnMouseWheel", 1)
@@ -3591,18 +3591,18 @@ fn pointing_at_the_goals_scroll_bar_and_away_wakes_it_without_an_error_1030() {
 // The floating button (UI/Launcher.lua)
 // ---------------------------------------------------------------------------
 
-// Off by default (no frame); on, beside the window's default corner: click hides or shows all of Polestar (as
-// the minimap button does), right-click opens Polestar's menu, a drag moves it anywhere and saves where
+// Off by default (no frame); on, beside the window's default corner: click hides or shows all of PolestarPlus (as
+// the minimap button does), right-click opens PolestarPlus's menu, a drag moves it anywhere and saves where
 // (ui.launcherPos); with Lock arrow and buttons only a Shift-drag does.
 #[test]
-fn floating_button_off_by_default_on_it_hides_and_shows_polestar_opens_the_menu_and_a_drag_moves_it() {
+fn floating_button_off_by_default_on_it_hides_and_shows_polestarplus_opens_the_menu_and_a_drag_moves_it() {
 	let out = run(r#"
-		local before = PolestarLauncher ~= nil
+		local before = PolestarPlusLauncher ~= nil
 		local fired, menu = {}, nil
-		Polestar.On("POLESTAR_HIDDEN", function(hidden) fired[#fired + 1] = hidden end)
-		Polestar.Maps = { ShowMenu = function(anchor) menu = anchor end, PaintHidden = function() end, ButtonTip = function() end }
-		Polestar.Set("ui.launcher", true)
-		local b = PolestarLauncher
+		PolestarPlus.On("POLESTARPLUS_HIDDEN", function(hidden) fired[#fired + 1] = hidden end)
+		PolestarPlus.Maps = { ShowMenu = function(anchor) menu = anchor end, PaintHidden = function() end, ButtonTip = function() end }
+		PolestarPlus.Set("ui.launcher", true)
+		local b = PolestarPlusLauncher
 		local function at() local p, rel, rp, x, y = b:GetPoint(1); return { p, rel == UIParent, rp, x, y } end
 		local start, shown = at(), b:IsShown()
 		b:Click("LeftButton")
@@ -3614,24 +3614,24 @@ fn floating_button_off_by_default_on_it_hides_and_shows_polestar_opens_the_menu_
 			stub.RunScript(b, "OnMouseDown", "LeftButton")
 			stub.cursor = { 910, 490 }
 			stub.RunScript(b, "OnMouseUp", "LeftButton")
-			return Polestar.DragMoved(b)
+			return PolestarPlus.DragMoved(b)
 		end
 		local moving = drag()
-		local saved, moved = Polestar.Get("ui.launcherPos"), at()
-		Polestar.Set("ui.lockHud", true)
+		local saved, moved = PolestarPlus.Get("ui.launcherPos"), at()
+		PolestarPlus.Set("ui.lockHud", true)
 		local locked = drag()
 		stub.keys.shift = true
 		local shiftDrag = drag()
 		stub.keys.shift = false
-		Polestar.Set("ui.launcher", false)
+		PolestarPlus.Set("ui.launcher", false)
 		emit({ before = before, start = start, shown = shown, fired = fired, menu = menu == b, moving = moving, saved = saved, moved = moved,
 			locked = locked, shiftDrag = shiftDrag, off = not b:IsShown() })"#)
 	.remove(0);
 	assert_eq!(out["before"], false, "no frame while off");
 	assert_eq!(out["start"], json!(["CENTER", true, "TOPRIGHT", -440, -256]), "beside the window's default corner");
 	assert_eq!(out["shown"], true);
-	assert_eq!(out["fired"], json!([true]), "a click hides Polestar; the button stays, the way back");
-	assert_eq!(out["menu"], true, "right-click opens Polestar's menu at the button");
+	assert_eq!(out["fired"], json!([true]), "a click hides PolestarPlus; the button stays, the way back");
+	assert_eq!(out["menu"], true, "right-click opens PolestarPlus's menu at the button");
 	assert_eq!(out["moving"], true);
 	// The 32 x 32 button's centre, from the screen's bottom-left corner.
 	assert_eq!(out["saved"], json!([116, 216]));
@@ -3649,31 +3649,31 @@ fn floating_button_hides_in_combat_and_instances_as_the_window_does_and_stays_wh
 	let out = run(&[
 		ENTER,
 		r#"
-		Polestar.Set("ui.launcher", true)
-		local b = PolestarLauncher
+		PolestarPlus.Set("ui.launcher", true)
+		local b = PolestarPlusLauncher
 		local r = {}
-		Polestar.Set("ui.shown", false)
+		PolestarPlus.Set("ui.shown", false)
 		r.windowHidden = b:IsShown()
-		Polestar.Fire("SHOW_FRAME")
+		PolestarPlus.Fire("SHOW_FRAME")
 		stub.fire("PLAYER_REGEN_DISABLED")
 		r.fightShow = b:IsShown()
 		stub.fire("PLAYER_REGEN_ENABLED")
-		Polestar.Set("ui.combat", "fade")
+		PolestarPlus.Set("ui.combat", "fade")
 		stub.fire("PLAYER_REGEN_DISABLED")
 		r.fightFade = b:IsShown()
 		stub.fire("PLAYER_REGEN_ENABLED")
-		Polestar.Set("ui.combat", "hide")
+		PolestarPlus.Set("ui.combat", "hide")
 		stub.fire("PLAYER_REGEN_DISABLED")
 		r.fightHide = b:IsShown()
 		stub.fire("PLAYER_REGEN_ENABLED")
 		r.afterFight = b:IsShown()
 		enter("party")
 		r.dungeon = b:IsShown()
-		Polestar.Fire("TOGGLE_FRAME")
+		PolestarPlus.Fire("TOGGLE_FRAME")
 		r.openedThere = b:IsShown()
 		enter(nil)
 		r.left = b:IsShown()
-		Polestar.Set("ui.instance", "show")
+		PolestarPlus.Set("ui.instance", "show")
 		enter("pvp")
 		r.keepVisible = b:IsShown()
 		emit(r)"#,
@@ -3692,17 +3692,17 @@ fn floating_button_hides_in_combat_and_instances_as_the_window_does_and_stays_wh
 #[test]
 fn floating_button_hover_is_a_quarter_strong_accent_disc_even_with_its_regions_at_full_alpha() {
 	let out = run(r#"
-		Polestar.Set("ui.launcher", true)
-		local b = PolestarLauncher
+		PolestarPlus.Set("ui.launcher", true)
+		local b = PolestarPlusLauncher
 		local function strength() local _, _, _, a = b.Hover:GetVertexColor(); return (a or 1) * b.Hover:GetAlpha() end
 		local r = { file = b.Hover:GetTexture(), layer = b.Hover:GetDrawLayer(), rest = strength() }
 		for _, region in ipairs({ b:GetRegions() }) do region:SetAlpha(1) end
 		r.full = strength()
-		Polestar.Theme.Refresh()
+		PolestarPlus.Theme.Refresh()
 		r.repainted = strength()
 		emit(r)"#);
 	let r = &out[0];
-	assert!(r["file"].as_str().unwrap().ends_with("Polestar\\Media\\UI\\circle"));
+	assert!(r["file"].as_str().unwrap().ends_with("PolestarPlus\\Media\\UI\\circle"));
 	assert_eq!(r["layer"], "HIGHLIGHT");
 	for k in ["rest", "full", "repainted"] {
 		assert!((r[k].as_f64().unwrap() - 0.25).abs() < 1e-6, "{k}: {}", r[k]);
@@ -3720,21 +3720,21 @@ fn an_icon_button_s_glyph_keeps_its_disabled_strength_and_stays_under_a_kit_s_ar
 		local off = W.IconButton(UIParent, "chevron-left", 22)
 		W.SetIconState(off, false, false)
 		local house = alpha(off)
-		Polestar.Theme.Refresh()
+		PolestarPlus.Theme.Refresh()
 		local refreshed = alpha(off)
-		Polestar.Set("ui.skin", "classic")
+		PolestarPlus.Set("ui.skin", "classic")
 		local arrow = W.IconButton(UIParent, "chevron-left", 22)
 		W.SetFramed(arrow, "red")
 		W.SetIconState(arrow, false, false)
 		local veiled = alpha(arrow)
 		stub.RunScript(arrow, "OnLeave")
 		local left = alpha(arrow)
-		Polestar.Set("ui.skin", "forever")
+		PolestarPlus.Set("ui.skin", "forever")
 		local close = W.IconButton(UIParent, "close", 22)
-		Polestar.Theme.Refresh()
+		PolestarPlus.Theme.Refresh()
 		stub.RunScript(close, "OnLeave")
 		local closeLeft = alpha(close)
-		Polestar.Set("ui.skin", "polestar")
+		PolestarPlus.Set("ui.skin", "polestarplus")
 		emit({ house = house, refreshed = refreshed, veiled = veiled, left = left, closeLeft = closeLeft, back = alpha(arrow) })"#);
 	let r = &out[0];
 	assert_eq!(r["house"], 0.35, "a disabled button's glyph at 35 %");
@@ -3753,7 +3753,7 @@ fn a_layout_reads_the_banner_notice_once_and_the_banner_reads_as_before() {
 	let out = run(r#"
 		uistub.groupQuestion = { quest = 6284, title = "Arachnophobia" }
 		uistub.openTabs(TABS, 1)
-		local E = Polestar.Engine
+		local E = PolestarPlus.Engine
 		local asked, ask = 0, E.GroupQuestion
 		E.GroupQuestion = function(...) asked = asked + 1; return ask(...) end
 		GF.Layout()
@@ -3777,7 +3777,7 @@ fn a_layout_reads_the_banner_notice_once_and_the_banner_reads_as_before() {
 fn the_progress_bar_keeps_its_count_while_the_engine_counts_and_paints_the_new_one_when_it_lands() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3)
-		local E = Polestar.Engine
+		local E = PolestarPlus.Engine
 		local answer, asked = { 3, 10 }, {}
 		E.ProgressSoon = function(fn)
 			if answer then return answer[1], answer[2] end

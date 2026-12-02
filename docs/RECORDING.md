@@ -1,14 +1,14 @@
 # Recording (schema 2): what the Recorder collects and how it travels
 
-This is the contract between the four parts of Polestar's recording program,
+This is the contract between the four parts of PolestarPlus's recording program,
 and the public statement of what it collects. Everything here is open source
 in this repository.
 
 | Part | Where | Job |
 |---|---|---|
-| Recorder addon | `addon/Polestar_Recorder/` | Writes compact records into `PolestarRecorderDB` while the player plays: off until `/psrec on` or Polestar Client's share flag, which is on by default in the client (see "Ack file"). |
-| Recording library | `rust/crates/polestar-recording/` | Reads the SavedVariables file, decodes and validates records, finds WoW installs, scrubs text, writes the ack file, summarises. Shared by the three below. |
-| Polestar Client | `apps/client/` (Tauri) | Desktop app for Windows, macOS and Linux: finds the game, installs the Recorder, uploads new chunks, shows exactly what was sent. |
+| Recorder addon | `addon/PolestarPlus_Recorder/` | Writes compact records into `PolestarPlusRecorderDB` while the player plays: off until `/psrec on` or PolestarPlus Client's share flag, which is on by default in the client (see "Ack file"). |
+| Recording library | `rust/crates/polestarplus-recording/` | Reads the SavedVariables file, decodes and validates records, finds WoW installs, scrubs text, writes the ack file, summarises. Shared by the three below. |
+| PolestarPlus Client | `apps/client/` (Tauri) | Desktop app for Windows, macOS and Linux: finds the game, installs the Recorder, uploads new chunks, shows exactly what was sent. |
 | Ingest server | `services/ingest/` | Receives uploads, validates them with the library, stores them, serves stats, deletion and the maintainer export. |
 | forge | `forge record import`, `forge record pull`, `forge record resession`, `forge record learn` | Turns local files or the server export into `data/recordings/<session>.json` for the data build, one archive at a time per worker (`--jobs`, at most 12). `resession` rewrites them from the archived chunks after a forge update; an archive whose sessions this forge already made from the same chunks (the stamp in its `install.json`) is left as it is, and `--all` does every archive. `import` marks this PC's own installs' contributor `local`. A file someone sent in needs `import --vouch <name>` (contributor `sent-<name>`, a name the maintainer chooses; trusted like the maintainer's own) or `import --anonymize` (contributor `anon-<16 hex>`; never used for the data). `learn` turns the archive into the committed snapshot `data/recorded/` (counts of players only; [forge/learn.md](forge/learn.md)). |
 
@@ -21,28 +21,28 @@ name of a refusal, see `refuse`), the server, instance and zone parts of
 creature GUIDs, the player's typed text other than `/psrec mark` notes and
 `/psrec trail` labels, and anything from outside the game folder.
 Quest and gossip text has the player's name replaced with `$N` (and race and
-class) in the addon, and again in Polestar Client. Explorer mode (below) adds
+class) in the addon, and again in PolestarPlus Client. Explorer mode (below) adds
 game data only: nothing on this list, and nothing more about the player than
 the records above already hold.
 
-## SavedVariables (`PolestarRecorderDB`, per account)
+## SavedVariables (`PolestarPlusRecorderDB`, per account)
 
 ```lua
-PolestarRecorderDB = {
+PolestarPlusRecorderDB = {
 	schema = 2,
-	enabled = true,            -- recording on (/psrec on, or Polestar Client's share flag); nothing is written while false
+	enabled = true,            -- recording on (/psrec on, or PolestarPlus Client's share flag); nothing is written while false
 	optout = true,             -- only after /psrec off: the client's share flag does not turn recording on; /psrec on clears it
 	exploreOff = true,         -- only after /psrec explore off: explorer mode stays off (see "Explorer mode"); /psrec explore on clears it
 	exploreSaid = true,        -- explorer mode's one-time chat note was shown
 	install = "k3j9x0q2m7ab",  -- 12 random base-36 characters, made once per WoW account folder
 	seq = 41,                  -- last chunk number used
-	acked = 37,                -- highest chunk Polestar Client confirmed (from Ack.lua), kept for display
+	acked = 37,                -- highest chunk PolestarPlus Client confirmed (from Ack.lua), kept for display
 	chunks = { [38] = "...", [39] = "...", [40] = "...", [41] = "..." },
 	maps = { [1429] = "1429\t3\t1415\t0\t-7939.6\t1535.4\t-10135.2\t-2141.6", ... }, -- see `map` record
 }
 ```
 
-Per character (`PolestarRecorderCharDB`, SavedVariablesPerCharacter):
+Per character (`PolestarPlusRecorderCharDB`, SavedVariablesPerCharacter):
 `{ id = "<10 random base-36 characters>", textSeen = { [questID] = true } }`.
 The character id lets records from one character be followed across sessions
 without its name.
@@ -61,7 +61,7 @@ without its name.
 - The addon keeps at most 4 MiB of chunks; the oldest unacknowledged ones go
   first and a `dropped` record counts them.
 - At login the addon deletes every chunk with
-  `seq <= PolestarRecorderAck[PolestarRecorderDB.install]`.
+  `seq <= PolestarPlusRecorderAck[PolestarPlusRecorderDB.install]`.
 
 ### Summary distance
 
@@ -77,28 +77,28 @@ chunk rotation from a recording restart that omitted a trip's end. Keeping
 that estimate avoids suppressing later walking after a restart; partial
 recordings can therefore still include some transport distance.
 
-### Ack file (written by Polestar Client)
+### Ack file (written by PolestarPlus Client)
 
-`Interface/AddOns/Polestar_Recorder/Ack.lua`, loaded first by the TOC. One
+`Interface/AddOns/PolestarPlus_Recorder/Ack.lua`, loaded first by the TOC. One
 entry per install, because several WoW accounts share one AddOns folder,
 then whether the player shares and whether explorer mode may work:
 
 ```lua
-PolestarRecorderAck = { ["k3j9x0q2m7ab"] = 37 }
-PolestarRecorderShare = true
-PolestarRecorderExplore = true
+PolestarPlusRecorderAck = { ["k3j9x0q2m7ab"] = 37 }
+PolestarPlusRecorderShare = true
+PolestarPlusRecorderExplore = true
 ```
 
-The release zip ships it as `PolestarRecorderAck = nil` with no share flag;
-Polestar Client merges its entry into whatever the file holds. A lost ack
+The release zip ships it as `PolestarPlusRecorderAck = nil` with no share flag;
+PolestarPlus Client merges its entry into whatever the file holds. A lost ack
 only means a chunk is uploaded twice; the server ignores a repeated
 `(install, seq)`.
 
-`PolestarRecorderShare` is written only once sharing has been on in Polestar
+`PolestarPlusRecorderShare` is written only once sharing has been on in PolestarPlus
 Client at least once (before that the file has no flag, so a `/psrec on` of
 someone whose client never shared is left alone). Sharing is on by default in
 the client: once it has found the game, a player who never chose shares, as
-if they had pressed Start sharing, unless an account's `PolestarRecorderDB`
+if they had pressed Start sharing, unless an account's `PolestarPlusRecorderDB`
 says `optout` (`/psrec off`), and a notice in the client says once what is
 shared, with Stop sharing. A player who stopped sharing in the client stays
 off; it never turns back on by itself. From then on the flag is `true` while
@@ -108,26 +108,26 @@ reads it: `true` turns recording on (saying so once in chat) unless `optout`
 is set, `false` turns it off (without setting `optout`), and no flag leaves
 `enabled` as the player set it. So the client's sharing is enough;
 `/psrec off` stays the player's last word until `/psrec on`. The Recorder's
-own default does not change: installed without Polestar Client (no flag), it
+own default does not change: installed without PolestarPlus Client (no flag), it
 stays off until `/psrec on`.
 
-`PolestarRecorderExplore = false` keeps explorer mode off (as `/psrec explore
+`PolestarPlusRecorderExplore = false` keeps explorer mode off (as `/psrec explore
 off` does, without setting `exploreOff`); `true` or no flag leaves it to the
 player (on unless they typed `/psrec explore off`). `/psrec explore on`
-overrides a `false` flag for the session. Polestar Client writes it only
+overrides a `false` flag for the session. PolestarPlus Client writes it only
 once its explorer toggle has been used.
 
-### Client info (written by Polestar Client)
+### Client info (written by PolestarPlus Client)
 
-`Interface/AddOns/Polestar/ClientInfo.lua`, loaded first by Polestar's TOC
+`Interface/AddOns/PolestarPlus/ClientInfo.lua`, loaded first by PolestarPlus's TOC
 (the main addon's folder, not the Recorder's: the update card is
-Polestar's). After each check for addon updates, after it installs or
-updates Polestar (whose release ships the file as `PolestarClientInfo =
-nil`) and after each look for the game, Polestar Client writes the newest
-Polestar releases it found:
+PolestarPlus's). After each check for addon updates, after it installs or
+updates PolestarPlus (whose release ships the file as `PolestarPlusClientInfo =
+nil`) and after each look for the game, PolestarPlus Client writes the newest
+PolestarPlus releases it found:
 
 ```lua
-PolestarClientInfo = {
+PolestarPlusClientInfo = {
 	latest = "0.3.7",
 	released = 1794312000,
 	checked = 1794400000,
@@ -136,7 +136,7 @@ PolestarClientInfo = {
 ```
 
 `probe = false` follows `releases` when the newest release's notes carry
-`<!-- polestar: probe off -->` (an HTML comment, so the notes don't show it):
+`<!-- polestarplus: probe off -->` (an HTML comment, so the notes don't show it):
 the addon's kill switch for its version probe, the hidden whispers to other
 players (docs/ARCHITECTURE.md "Update notices"). Without it the probe
 follows the player's settings.
@@ -157,9 +157,9 @@ it before any other player's version: `latest` newer than the running build
 shows the update card; `releases` counts how many releases behind it is; a
 check newer than a party or guild member's sighting overrules that member's
 higher number; a check from the last 7 days that finds nothing newer keeps
-the "this Polestar is 3 weeks old" line away. Its presence alone says the
+the "this PolestarPlus is 3 weeks old" line away. Its presence alone says the
 client is installed, and the card then says the client can update
-Polestar.
+PolestarPlus.
 
 ### Field encoding
 
@@ -189,7 +189,7 @@ Polestar.
   kind with a malformed or extra field makes the whole chunk invalid; missing
   trailing optional fields read as empty (the addon always writes them all).
   So a record gains information as a new kind, never as a new field: an older
-  server or Polestar Client drops the new kind and keeps the chunk.
+  server or PolestarPlus Client drops the new kind and keeps the chunk.
 
 ### Record kinds
 
@@ -198,7 +198,7 @@ Context
 | Kind | Fields after `dt` | When |
 |---|---|---|
 | `chunk` | seq, serverEpoch, charId | first record of each chunk |
-| `session` | charId, race, class, faction, sex, level, locale, build, interface, region, ruleset, recorderVersion, polestarVersion, packs | login, reload, every new chunk's second record. `race`/`class` are the client's file tokens (`Scourge`, `WARRIOR`); `faction` `Horde`/`Alliance`; `build` the build number only (`70532`); `region` from `GetCurrentRegion`; `ruleset` flags `h` hardcore, `p` PvP joined (the client has no API for RP realms); `packs` = `id:version;...` of Polestar guide packs loaded, plus `guide:<id>` of the active guide |
+| `session` | charId, race, class, faction, sex, level, locale, build, interface, region, ruleset, recorderVersion, polestarplusVersion, packs | login, reload, every new chunk's second record. `race`/`class` are the client's file tokens (`Scourge`, `WARRIOR`); `faction` `Horde`/`Alliance`; `build` the build number only (`70532`); `region` from `GetCurrentRegion`; `ruleset` flags `h` hardcore, `p` PvP joined (the client has no API for RP realms); `packs` = `id:version;...` of PolestarPlus guide packs loaded, plus `guide:<id>` of the active guide |
 | `map` | id, type, parent, continent, top, left, bottom, right | once per install per map seen (also kept in `maps`) |
 | `level` | level, P, playedSeconds | level up |
 | `xp` | xp, xpMax, rested | every 5 minutes and at level up |
@@ -225,7 +225,7 @@ Quests
 
 | Kind | Fields | When |
 |---|---|---|
-| `offer` | npcKind, npcId, P, available, active, log, done, notOffered | a gossip, quest greeting or quest detail window opens. `available`/`active` = quest ids shown; `log` = quest ids in the log; `done`/`notOffered` = among the quests Polestar's data says this NPC starts (when Polestar is loaded), those flagged completed and those neither offered, in the log, nor completed |
+| `offer` | npcKind, npcId, P, available, active, log, done, notOffered | a gossip, quest greeting or quest detail window opens. `available`/`active` = quest ids shown; `log` = quest ids in the log; `done`/`notOffered` = among the quests PolestarPlus's data says this NPC starts (when PolestarPlus is loaded), those flagged completed and those neither offered, in the log, nor completed |
 | `detail` | q, npcKind, npcId, P, startItem | quest detail shown |
 | `text` | q, title, objectiveText, detailText | first time this character sees a quest's text (`textSeen`) |
 | `accept` | q, npcKind, npcId, P, level, rewardXp, rewardMoney, items, choices | quest accepted. `items`/`choices` = `itemId:count` |
@@ -268,7 +268,7 @@ Guide
 
 | Kind | Fields | When |
 |---|---|---|
-| `step` | guide, step, reason, P | Polestar's step or guide changes (`reason` `next`, `skip`, `back`, `auto` (also at login and reload), `pick`, `done`) |
+| `step` | guide, step, reason, P | PolestarPlus's step or guide changes (`reason` `next`, `skip`, `back`, `auto` (also at login and reload), `pick`, `done`) |
 
 Explorer mode (only in Forever's new places; see "Explorer mode")
 
@@ -306,11 +306,11 @@ and the player is in one of those places, and nowhere else.
   creature spawn seen (`unitx`), and `poi`, `imap`, `engage`, `where` and
   `open` (table above). Elsewhere the Recorder records as it always did.
 - **Saying so.** The first time it works on an account, the Recorder says
-  once in chat: "Polestar Recorder: recording more detail here to map this
+  once in chat: "PolestarPlus Recorder: recording more detail here to map this
   new zone (/psrec explore off to stop)" (`exploreSaid`).
 - **Turning it off.** `/psrec explore off` (kept until `/psrec explore on`;
-  `/psrec explore` toggles; `/psrec status` shows it), or Polestar Client's
-  explorer flag (`PolestarRecorderExplore = false`, see "Ack file").
+  `/psrec explore` toggles; `/psrec status` shows it), or PolestarPlus Client's
+  explorer flag (`PolestarPlusRecorderExplore = false`, see "Ack file").
 - **Privacy.** Only game data: creatures, objects, quests, maps, subzone
   names, boss pulls. Nothing more about the player than recording already
   holds (the position and the indoors flag `pos` carries), and nothing on
@@ -326,12 +326,12 @@ and the player is in one of those places, and nowhere else.
   it starts over). The Recorder's CPU budgets, in the test's reference
   units, hold with it working.
 - **Compatibility.** Each addition is a new record kind, so a reader that
-  does not know it skips it. Two older readers matter: a Polestar Client
+  does not know it skips it. Two older readers matter: a PolestarPlus Client
   built before these kinds leaves them out of the upload (it sends only the
   kinds its library knows), and an ingest server before them drops them
   from the stored chunk, but rejects a chunk holding more than 64 records of
   kinds it does not know (a busy explorer chunk easily holds more `unitx`).
-  So the server learns the kinds first, then a Polestar Client that knows
+  So the server learns the kinds first, then a PolestarPlus Client that knows
   them (0.1.6 and later), and only then does explorer mode data reach the
   archive.
 
@@ -340,7 +340,7 @@ and the player is in one of those places, and nowhere else.
 The server is reachable only through a Cloudflare Tunnel: it opens no ports
 and its address never appears in DNS.
 
-Polestar Client registers once: it asks for a challenge, spends a few
+PolestarPlus Client registers once: it asks for a challenge, spends a few
 seconds of CPU on a proof of work, and receives a token, which it keeps on
 the PC. The server stores only the token's SHA-256, and calls it the
 contributor. Each network (an IPv4 address or an IPv6 /48) can register at
@@ -365,9 +365,9 @@ network, with a salt made for that day, and deletes both when the day ends.
 Limits: a body is at most 2 MiB and must arrive within 10 seconds; at most 32
 bodies are read and 4 uploads processed at once (more get 503 and
 `Retry-After`). An upload holds at most 256 chunks; a chunk
-is at most 64 KiB of text and 4,096 records (Polestar Client skips a bigger
+is at most 64 KiB of text and 4,096 records (PolestarPlus Client skips a bigger
 chunk rather than cutting it). Records of unknown kinds are dropped from the
-stored chunk (Polestar Client leaves them out before sending); more than 64
+stored chunk (PolestarPlus Client leaves them out before sending); more than 64
 reject the chunk. uiMapIDs are below 100,000. 20 MiB per contributor per UTC
 day (checked before the body is read, and counted on every byte received)
 and 60 MiB per cohort,
@@ -383,7 +383,7 @@ then); the server keeps only counts (for `/v1/me` and `/v1/stats`) and which
 seqs it has seen, so a chunk sent again is still answered `duplicate`. When
 the database reaches its size cap (20 GiB) or its disk has under 25 GiB free,
 uploads are answered `503 {"error":"server busy, try later"}` with
-`Retry-After`; Polestar Client keeps the chunks and retries later.
+`Retry-After`; PolestarPlus Client keeps the chunks and retries later.
 
 The plausibility checks: clock within the last 30 days and at most 10
 minutes ahead, a chunk spans at most 2 hours, seq within 400 of the
@@ -449,7 +449,7 @@ their own client, so nothing trusts a single upload.
   scaled by the median ratio of its measured chances to the sources' figures
   for them, so the guide compares its droppers on one scale), or of `local` or
   `sent-*`; one counted voter fills only gaps no other source has. Nothing
-  a recording says overrides one of Polestar's own corrections
+  a recording says overrides one of PolestarPlus's own corrections
   (`forever-db/corrections`): the build keeps the corrected value and lists
   the disagreement for review.
   Objectives are added or reordered only on trusted evidence, except by the

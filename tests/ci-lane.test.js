@@ -20,15 +20,15 @@ test('documentation alone takes the docs lane; guides, Lua, data and fragments t
 	assert.equal(docs.lane, 'docs', docs.reasons.join('; '));
 	assert.deepEqual(docs.tests, DOCS_TESTS);
 	for (const [files, areas] of [
-		[['addon/Polestar/Core/Core.lua'], ['lua']],
+		[['addon/PolestarPlus/Core/Core.lua'], ['lua']],
 		[['tests/lua/stub.lua'], ['lua']],
-		[['guides/forever/horde/02-the-barrens.guide', 'addon/Polestar_Guides_Horde/Guides.lua', 'addon/Polestar_deDE/Texts.lua', 'guides/locales/deDE/forever/horde/40-50/04-tanaris.lua'], ['guides']],
-		[['experimental/guides/x.guide', 'addon/Polestar/Experimental/Guides.lua', 'forge/seed/SEED.json'], ['guides']],
+		[['guides/forever/horde/02-the-barrens.guide', 'addon/PolestarPlus_Guides_Horde/Guides.lua', 'addon/PolestarPlus_deDE/Texts.lua', 'guides/locales/deDE/forever/horde/40-50/04-tanaris.lua'], ['guides']],
+		[['experimental/guides/x.guide', 'addon/PolestarPlus/Experimental/Guides.lua', 'forge/seed/SEED.json'], ['guides']],
 		[['data/guide-fixes.json', 'forever-db/corrections/quests.json'], ['data']],
 		[['changes/some-fix.md'], ['changes']],
-		[['addon/Polestar_deDE/Interface.lua', 'changes/x.md', 'docs/CI.md'], ['changes', 'lua']],
+		[['addon/PolestarPlus_deDE/Interface.lua', 'changes/x.md', 'docs/CI.md'], ['changes', 'lua']],
 		[['guides/forever/horde/02-the-barrens.guide', 'data/guide-fixes.json', 'tests/guides-reported.test.js'], ['data', 'guides', 'tests']],
-		[['addon/Polestar/Core/Core.lua', 'tests/helpers/cli.js'], null],
+		[['addon/PolestarPlus/Core/Core.lua', 'tests/helpers/cli.js'], null],
 	]) {
 		const r = lane(files);
 		if (!areas) {
@@ -43,11 +43,11 @@ test('documentation alone takes the docs lane; guides, Lua, data and fragments t
 		['rust/crates/forge/src/main.rs'],
 		['tests/fixtures/dsl/x.guide'],
 		['tools/discord-bot/README.md', 'tools/lib/public-text.json'],
-		['skills/polestar-triage/SKILL.md'],
+		['skills/polestarplus-triage/SKILL.md'],
 		['tests/fixtures/discord/elwynn-trainer.md'],
 		['.github/workflows/ci.yml'],
 		['docs/CI.md', 'tools/ci-lane.js'],
-		['addon/Polestar/Core/Core.lua', 'rust/Cargo.toml'],
+		['addon/PolestarPlus/Core/Core.lua', 'rust/Cargo.toml'],
 		[],
 	]) {
 		const r = lane(files);
@@ -64,7 +64,7 @@ test('the Discord bot alone takes the bot lane: its own tests and the every-file
 	assert.ok(r.tests.every((t) => DOCS_TESTS.includes(t) || /^tests\/discord-[\w-]+\.test\.js$/.test(t)), r.tests.join(' '));
 	assert.equal(forgeLane(files).forge, 'skip');
 	// One path outside the bot's files, or a bot path beside a shared one, leaves the lane.
-	assert.notEqual(lane([...files, 'addon/Polestar/Core/Core.lua']).lane, 'bot');
+	assert.notEqual(lane([...files, 'addon/PolestarPlus/Core/Core.lua']).lane, 'bot');
 	assert.equal(lane(['tools/discord-bot/index.js', 'tests/helpers/cli.js']).lane, 'full');
 	assert.equal(lane(['changes/some-fix.md']).lane, 'part');
 });
@@ -72,7 +72,7 @@ test('the Discord bot alone takes the bot lane: its own tests and the every-file
 test("the part lane runs the Node tests its changes can break: a guide's the guide suites, the addon's those loading it", () => {
 	const guide = lane(['guides/forever/horde/40-50/04-tanaris.guide']);
 	for (const t of ['tests/guides-reported.test.js', 'tests/guides-patterns.test.js']) assert.ok(guide.tests.includes(t), `a guide runs ${t}: ${guide.tests.join(' ')}`);
-	const lua = lane(['addon/Polestar/Core/Core.lua']);
+	const lua = lane(['addon/PolestarPlus/Core/Core.lua']);
 	assert.ok(lua.tests.length > DOCS_TESTS.length, lua.tests.join(' '));
 	// A test the pull request deletes is not run.
 	const reads = (test) => () => ({ selected: new Map([[path.join(ROOT, test), ['reads data/x.json']]]) });
@@ -165,18 +165,18 @@ test("forge.yml's suites run on every document a Rust test reads, and its pushes
 test('the guide texts check: a guide change checks every language, a language\'s texts that language, anything else none', () => {
 	assert.equal(guideTextLocales(['guides/forever/horde/40-50/04-tanaris.guide', 'guides/locales/deDE/forever/horde/40-50/04-tanaris.lua']), 'all');
 	assert.equal(guideTextLocales(['experimental/guides/x.guide']), 'all');
-	assert.deepEqual(guideTextLocales(['guides/locales/frFR/forever/a.lua', 'addon/Polestar_deDE/Texts.lua', 'guides/locales/frFR/forever/b.lua']), ['deDE', 'frFR']);
-	assert.deepEqual(guideTextLocales(['addon/Polestar_deDE/Interface.lua', 'docs/CI.md', 'data/guide-fixes.json']), []);
+	assert.deepEqual(guideTextLocales(['guides/locales/frFR/forever/a.lua', 'addon/PolestarPlus_deDE/Texts.lua', 'guides/locales/frFR/forever/b.lua']), ['deDE', 'frFR']);
+	assert.deepEqual(guideTextLocales(['addon/PolestarPlus_deDE/Interface.lua', 'docs/CI.md', 'data/guide-fixes.json']), []);
 });
 
 test("forge.yml's lane: Rust runs everything, the rest of its paths the Lua tests, anything else skips, no list runs", () => {
-	for (const files of [['rust/crates/forge/src/main.rs'], ['tests/fixtures/dsl/x.guide'], ['docs/forge/routes.md'], ['README.md'], ['.github/workflows/forge.yml'], ['docs/CI.md', 'rust/Cargo.toml'], ['addon/Polestar/Core/Core.lua', 'rust/Cargo.toml'], []]) {
+	for (const files of [['rust/crates/forge/src/main.rs'], ['tests/fixtures/dsl/x.guide'], ['docs/forge/routes.md'], ['README.md'], ['.github/workflows/forge.yml'], ['docs/CI.md', 'rust/Cargo.toml'], ['addon/PolestarPlus/Core/Core.lua', 'rust/Cargo.toml'], []]) {
 		assert.equal(forgeLane(files).forge, 'run', files.join(', ') || '(none)');
 	}
-	for (const files of [['addon/Polestar/Core/Core.lua'], ['guides/forever/horde/02-the-barrens.guide'], ['forever-db/corrections/quests.json'], ['data/route-fixes.json'], ['tests/lua/stub.lua'], ['addon/Polestar_Guides/Guides.lua', 'changes/x.md']]) {
+	for (const files of [['addon/PolestarPlus/Core/Core.lua'], ['guides/forever/horde/02-the-barrens.guide'], ['forever-db/corrections/quests.json'], ['data/route-fixes.json'], ['tests/lua/stub.lua'], ['addon/PolestarPlus_Guides/Guides.lua', 'changes/x.md']]) {
 		assert.equal(forgeLane(files).forge, 'addon', files.join(', '));
 	}
-	for (const files of [['docs/CI.md'], ['CONTRIBUTING.md'], ['tools/ci-lane.js', 'tests/ci-lane.test.js'], ['changes/x.md'], ['.github/workflows/ci.yml'], ['skills/polestar-guide-fix/SKILL.md'], ['docs/forgery.md'], ['addons/x.lua']]) {
+	for (const files of [['docs/CI.md'], ['CONTRIBUTING.md'], ['tools/ci-lane.js', 'tests/ci-lane.test.js'], ['changes/x.md'], ['.github/workflows/ci.yml'], ['skills/polestarplus-guide-fix/SKILL.md'], ['docs/forgery.md'], ['addons/x.lua']]) {
 		const r = forgeLane(files);
 		assert.equal(r.forge, 'skip', `${files.join(', ')}: ${r.reasons.join('; ')}`);
 	}

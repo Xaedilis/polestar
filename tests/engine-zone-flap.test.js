@@ -19,16 +19,16 @@ w.level = 33
 w.moveTo(1424, 49.41, 59.12)
 w.zone, w.subzone, w.indoors = "Hillsbrad Foothills", "Southshore", false
 `,
-		addons: ['Polestar'],
+		addons: ['PolestarPlus'],
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
-Polestar.Set("nav.travel", false)
-Polestar.RegisterGuide({ id = "test/hall", pack = "test", title = "Hall", minLevel = 1, maxLevel = 60, steps = {
+PolestarPlus.Set("nav.travel", false)
+PolestarPlus.RegisterGuide({ id = "test/hall", pack = "test", title = "Hall", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Level 34", goals = { { t = "level", level = 34 } } },
 	{ title = "Into the Town Hall", goals = { { t = "goto", map = 1424, x = 49.17, y = 59.12, area = 271, text = "Southshore Town Hall" } } },
 	{ title = "Next", goals = { { t = "goto", map = 1424, x = 30, y = 30, text = "Far" } } },
 } })
-local E, w = Polestar.Engine, stub.world
+local E, w = PolestarPlus.Engine, stub.world
 stub.login()
 E.SetGuide("test/hall")
 stub.advance(1)

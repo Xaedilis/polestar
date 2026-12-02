@@ -1,5 +1,5 @@
 'use strict';
-// What Polestar Client says over every page (apps/client/src/lib/notices.ts,
+// What PolestarPlus Client says over every page (apps/client/src/lib/notices.ts,
 // used by App.svelte): the update banner while a Client update waits, and the
 // sharing notice once while sharing is on. Node strips the module's types.
 

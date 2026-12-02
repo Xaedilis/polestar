@@ -50,7 +50,7 @@ step Into the Riverglades
   when taxi "Kargath"
   when !zone "Riverglades"
   zone Badlands
-  tip New in Forever: this guide follows what players did in the Riverglades. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.
+  tip New in Forever: this guide follows what players did in the Riverglades. If a step is wrong, tell us on PolestarPlus's Discord or GitHub and name the step.
   tip From Kargath, ride south-east across the Badlands to the zone's southern edge: the pass of Twilight's Shroud leads down into the Riverglades. Rog'mar, the Horde's fort, stands in the middle of the zone, east along the valley.
   goto 55.0,93.0 "Into the Riverglades"
   zone Riverglades
@@ -59,7 +59,7 @@ step Into the Riverglades
 step Fly to Freewind Post
   when !taxi "Kargath"
   when !zone "Riverglades"
-  tip New in Forever: this guide follows what players did in the Riverglades. If a step is wrong, tell us on Polestar's Discord or GitHub and name the step.
+  tip New in Forever: this guide follows what players did in the Riverglades. If a step is wrong, tell us on PolestarPlus's Discord or GitHub and name the step.
   tip The Riverglades lie across the sea from Tanaris: a goblin boat sails from Steamwheedle Port, north-east of Gadgetzan, to Powderfuse Port. Fly to Freewind Post in Thousand Needles and head south-east through the Shimmering Flats to Gadgetzan. (If you already know Kargath in the Badlands, the way in through Twilight's Shroud works too.)
   fly "Freewind Post"
 
@@ -80,7 +80,7 @@ step Boat to Powderfuse Port
 step Powderfuse Port
   when !taxi "Kargath"
   zone Riverglades
-  tip New in Forever: if a step is wrong, tell us on Polestar's Discord or GitHub and name the step.
+  tip New in Forever: if a step is wrong, tell us on PolestarPlus's Discord or GitHub and name the step.
   tip Friz Frazzlespark keeps a stall at the west end of the docks. The port's other jobs are for later in this guide: this crate goes to the Horde's fort.
   accept 95062                          -- Frazzlespark's Crate: for Krom'rosh in Rog'mar
 

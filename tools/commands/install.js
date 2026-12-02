@@ -1,6 +1,6 @@
 'use strict';
-// install: copy (or symlink) the Polestar addon folders into the Forever
-// client's Interface/AddOns. Only the Polestar folders being installed are
+// install: copy (or symlink) the PolestarPlus addon folders into the Forever
+// client's Interface/AddOns. Only the PolestarPlus folders being installed are
 // touched; each is replaced by a rename so the game never sees a half copy.
 // Given a guide pack (a folder argument, --pack, or the nearest pack.json) it
 // builds that pack and installs its folder instead.
@@ -18,22 +18,22 @@ const { PACK_OPTIONS, PACK_USAGE, otherPack, noDataConflict, noDataCache, buildP
 
 // Data addons built locally from inputs that may not be redistributed
 // (docs/SUITE.md, "In-game packs"): installed when built, never packaged.
-const LOCAL_DATA_ADDONS = ['Polestar_Travel'];
+const LOCAL_DATA_ADDONS = ['PolestarPlus_Travel'];
 
-const usage = `usage: node tools/polestar.js install [<dir>] [options]
+const usage = `usage: node tools/polestarplus.js install [<dir>] [options]
 
-Installs addon/Polestar, addon/Polestar_Guides and addon/Polestar_Nav, plus
-the data addons Polestar_QuestDB, Polestar_ItemDB, Polestar_Codex and the
-language folders Polestar_<locale> when they have been built (and with
---recorder, addon/Polestar_Recorder) into World of Warcraft: Forever's AddOns
+Installs addon/PolestarPlus, addon/PolestarPlus_Guides and addon/PolestarPlus_Nav, plus
+the data addons PolestarPlus_QuestDB, PolestarPlus_ItemDB, PolestarPlus_Codex and the
+language folders PolestarPlus_<locale> when they have been built (and with
+--recorder, addon/PolestarPlus_Recorder) into World of Warcraft: Forever's AddOns
 folder, and removes the folders the language folders replaced there
-(Polestar_Guides_<locale>, Polestar_Names_<locale>) and the ones 0.4.3 folded
-into others (Polestar_Looks, the skins, the race parts...).
+(PolestarPlus_Guides_<locale>, PolestarPlus_Names_<locale>) and the ones 0.4.3 folded
+into others (PolestarPlus_Looks, the skins, the race parts...).
 
 Given another pack (<dir>, --pack, or run inside one) it lints and
 builds that pack into <pack>/dist/<folder>/ instead and installs that
 folder; an existing <AddOns>/<folder> is replaced only when it is empty or a
-generated build of the same pack (its TOC's X-Polestar-Pack names this
+generated build of the same pack (its TOC's X-PolestarPlus-Pack names this
 pack's id). Without reference data (\`data build\`) it stops with one error,
 unless --no-data says to build without it.
 
@@ -50,7 +50,7 @@ Destination, first match wins:
 
 options:
   --link        symlink the folders instead of copying (edit, then /reload)
-  --recorder    also install Polestar_Recorder
+  --recorder    also install PolestarPlus_Recorder
   --client <folder-or-flavor>  install into one detected client (e.g. _forever_, wowf, beta)
   --dry-run     print what would happen, change nothing
   --addons <dir>  source folder holding the addons (default addon/)
@@ -142,8 +142,8 @@ const generatedPack = (packId) => (target) => {
 
 function installOne(src, dest, name, link) {
 	const target = path.join(dest, name);
-	const tmp = path.join(dest, `${name}.polestar-new-${process.pid}`);
-	const old = path.join(dest, `${name}.polestar-old-${process.pid}`);
+	const tmp = path.join(dest, `${name}.polestarplus-new-${process.pid}`);
+	const old = path.join(dest, `${name}.polestarplus-old-${process.pid}`);
 	if (exists(tmp)) removePath(tmp);
 	if (link) fs.symlinkSync(src, tmp, 'dir');
 	else fs.cpSync(src, tmp, { recursive: true, filter: (s) => !path.basename(s).startsWith('.') || s === src });
@@ -225,7 +225,7 @@ function installFolders(folders, opts, ctx, prepare = null, drop = null) {
 // Another pack: lint and build it into <pack>/dist/<folder>/, then install that folder.
 function installPack(other, opts, ctx) {
 	if (opts.recorder || opts.addons) {
-		console.error(`${opts.recorder ? '--recorder' : '--addons'} installs Polestar itself; run it outside the pack, without a pack folder\n\n${usage}`);
+		console.error(`${opts.recorder ? '--recorder' : '--addons'} installs PolestarPlus itself; run it outside the pack, without a pack folder\n\n${usage}`);
 		return 2;
 	}
 	const built = buildPack(other, { dataDir: resolvePath(opts.data, 'data/forever', ROOT), cache: opts.noData ? noDataCache() : null, noDataFlag: true });
@@ -293,18 +293,18 @@ async function run(argv, env = process.env, native = {}) {
 	const local = LOCAL_DATA_ADDONS.filter((n) => fs.existsSync(path.join(source, n, `${n}.toc`)));
 	const skipped = [...release.skipped, ...LOCAL_DATA_ADDONS.filter((n) => !local.includes(n))];
 	for (const n of skipped) console.log(`note: ${n} not built (no ${n}/${n}.toc); skipping it`);
-	const names = [...release.names, ...local, ...(opts.recorder ? ['Polestar_Recorder'] : [])];
+	const names = [...release.names, ...local, ...(opts.recorder ? ['PolestarPlus_Recorder'] : [])];
 	for (const name of names) {
 		if (!fs.existsSync(path.join(source, name, `${name}.toc`))) {
 			console.error(`missing ${path.join(source, name, `${name}.toc`)}`);
 			return 1;
 		}
 	}
-	if (!hasCompiledGuides(path.join(source, 'Polestar_Guides'))) {
-		console.warn('warning: Polestar_Guides has no compiled guides; run `forge guide compile` first');
+	if (!hasCompiledGuides(path.join(source, 'PolestarPlus_Guides'))) {
+		console.warn('warning: PolestarPlus_Guides has no compiled guides; run `forge guide compile` first');
 	}
 	const retired = LOCALE_CODES.flatMap(retiredLanguageAddons);
-	const why = (name) => (FOLDED_ADDONS.includes(name) ? 'inside Polestar, Polestar_Guides_Alliance, Polestar_Guides_Horde and Polestar_Skins since 0.4.3' : 'Polestar_<locale> replaced it');
+	const why = (name) => (FOLDED_ADDONS.includes(name) ? 'inside PolestarPlus, PolestarPlus_Guides_Alliance, PolestarPlus_Guides_Horde and PolestarPlus_Skins since 0.4.3' : 'PolestarPlus_<locale> replaced it');
 	return installFolders(names.map((name) => ({ src: path.join(source, name), name })), opts, ctx, null, { drop: [...retired, ...FOLDED_ADDONS], owned: () => true, why });
 }
 

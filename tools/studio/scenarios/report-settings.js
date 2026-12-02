@@ -13,24 +13,24 @@ const skins = require('./skins');
 
 const SCALES = [['0.64', 0.64], ['1', 1], ['1.5', 1.5]];
 
-const SETTINGS = `Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.whileHereRadius", 300)
-Polestar.Set("nav.routeStyle", "fastest")
-Polestar.Set("gear.minUpgrade", 5)
-Polestar.Set("qol.sellJunk", false)
+const SETTINGS = `PolestarPlus.Set("behavior.autoAccept", false)
+PolestarPlus.Set("behavior.whileHereRadius", 300)
+PolestarPlus.Set("nav.routeStyle", "fastest")
+PolestarPlus.Set("gear.minUpgrade", 5)
+PolestarPlus.Set("qol.sellJunk", false)
 stub.advance(0.3)`;
 
-const OPEN = `if PolestarGuideFrame then PolestarGuideFrame:Hide() end
-if PolestarNavArrow then PolestarNavArrow:Hide() end
-Polestar.UI.ShowReport()
-local F = PolestarReport
+const OPEN = `if PolestarPlusGuideFrame then PolestarPlusGuideFrame:Hide() end
+if PolestarPlusNavArrow then PolestarPlusNavArrow:Hide() end
+PolestarPlus.UI.ShowReport()
+local F = PolestarPlusReport
 F.Desc:SetText("The arrow pointed at the lake instead of the kobold camp.")
 stub.RunScript(F.Desc, "OnTextChanged", true)
 stub.advance(0.3)`;
 
 const COPY = `F.Copy:Click()
 stub.advance(0.5)
-Polestar.Widgets.ScrollTo(F.BoxScroll, math.max(0, F.Box:GetHeight() - F.BoxWell:GetHeight()))
+PolestarPlus.Widgets.ScrollTo(F.BoxScroll, math.max(0, F.Box:GetHeight() - F.BoxWell:GetHeight()))
 stub.advance(0.3)`;
 
 const shots = {};
@@ -53,7 +53,7 @@ module.exports = {
 	settings: {},
 	window: skins.window,
 	art: skins.art,
-	capture: ['PolestarReport'],
+	capture: ['PolestarPlusReport'],
 	pad: 24,
 	shots,
 };

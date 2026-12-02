@@ -5,10 +5,10 @@ const path = require('node:path');
 const { test } = require('node:test');
 const { ADDONS, runAddon } = require('./helpers/lua');
 
-const source = JSON.stringify(path.join(ADDONS, 'Polestar', 'Dungeons', 'Dungeons.lua').replaceAll('\\', '/'));
+const source = JSON.stringify(path.join(ADDONS, 'PolestarPlus', 'Dungeons', 'Dungeons.lua').replaceAll('\\', '/'));
 const script = [
-	'assert(loadfile(' + source + '))("Polestar", Polestar)',
-	'local D = Polestar.Dungeons',
+	'assert(loadfile(' + source + '))("PolestarPlus", PolestarPlus)',
+	'local D = PolestarPlus.Dungeons',
 	'local function text(id, ...)',
 	'  return D.ObjectiveText({ id = id, objectives = { ... } })',
 	'end',
@@ -58,8 +58,8 @@ for (const [locale, lines] of Object.entries(expected)) {
 		const [actual] = runAddon({
 			before: 'GetLocale = function() return ' + JSON.stringify(locale) + ' end',
 			addons: [
-				{ name: 'Polestar', files: ['Core/Core.xml', 'Core/LuaChunks.lua', 'Core/Names.lua'] },
-				{ name: 'Polestar_zhCN', files: ['Interface.lua', 'Names.lua'] },
+				{ name: 'PolestarPlus', files: ['Core/Core.xml', 'Core/LuaChunks.lua', 'Core/Names.lua'] },
+				{ name: 'PolestarPlus_zhCN', files: ['Interface.lua', 'Names.lua'] },
 			],
 			script,
 		}).emitted;

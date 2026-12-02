@@ -1,5 +1,5 @@
 name: Feature request
-description: Something Polestar does not do yet that would help you level.
+description: Something PolestarPlus does not do yet that would help you level.
 title: "Feature: "
 labels: ["enhancement"]
 body:
@@ -22,4 +22,4 @@ body:
     id: discord
     attributes:
       label: Discord thread
-      description: If it was asked on the Polestar Discord first, a link to the message.
+      description: If it was asked on the PolestarPlus Discord first, a link to the message.

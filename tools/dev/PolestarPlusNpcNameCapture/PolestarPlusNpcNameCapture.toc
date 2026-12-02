@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: PolestarPlus NPC name capture (contributors only)
+## Notes: Collect NPC names shown by the Forever client in its current language.
+## Author: PolestarPlus contributors
+## Version: dev
+## X-License: GPL-3.0-only
+## SavedVariables: PolestarPlusNpcNameCaptureDB
+
+Targets.lua
+Capture.lua

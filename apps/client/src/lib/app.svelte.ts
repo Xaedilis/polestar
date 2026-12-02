@@ -1,6 +1,6 @@
 // The window's shared state: the backend's latest snapshot, the page on
 // screen (and which way the last move went, for the page transition), a
-// clock for "4 min ago", and the polestar:// link waiting for its sheet.
+// clock for "4 min ago", and the polestarplus:// link waiting for its sheet.
 
 import { api } from './backend';
 import { fault } from './fault';
@@ -19,7 +19,7 @@ export const app = $state({
 	/** 1 when the last move went down the sidebar, -1 up. */
 	dir: 1,
 	now: Date.now(),
-	/** A polestar://install link the Community page asks about (never a silent install). */
+	/** A polestarplus://install link the Community page asks about (never a silent install). */
 	link: null as PackLink | null,
 });
 
@@ -57,7 +57,7 @@ function receive(s: Snapshot): void {
 
 export async function start(): Promise<void> {
 	const late = setTimeout(
-		() => app.snapshot || fault('Polestar Client is not answering', `The window asked the background service for its state ${FIRST_ANSWER_MS / 1000} seconds ago and has had no answer.`),
+		() => app.snapshot || fault('PolestarPlus Client is not answering', `The window asked the background service for its state ${FIRST_ANSWER_MS / 1000} seconds ago and has had no answer.`),
 		FIRST_ANSWER_MS,
 	);
 	await api.onSnapshot(receive);

@@ -278,11 +278,11 @@ fn without_pack_lint_and_compile_use_the_nearest_pack_json_compile_writes_dist_f
 	has(&lint.stdout, "lint ok: 2 files, 2 guides");
 	let compile = with("compile", &[]);
 	assert_eq!(compile.status, 0, "{}", compile.stderr);
-	let out = Path::new(&dir).join("dist/PolestarPack_Joe");
+	let out = Path::new(&dir).join("dist/PolestarPlusPack_Joe");
 	let mut files: Vec<String> = std::fs::read_dir(&out).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
 	files.sort();
-	assert_eq!(files, ["Guides.lua", "LICENSE-DATA.txt", "MapFrames.lua", "Pack.lua", "PolestarPack_Joe.toc"]);
-	has(&std::fs::read_to_string(out.join("PolestarPack_Joe.toc")).unwrap(), r"(?m)^## X-Polestar-Pack: joe$");
+	assert_eq!(files, ["Guides.lua", "LICENSE-DATA.txt", "MapFrames.lua", "Pack.lua", "PolestarPlusPack_Joe.toc"]);
+	has(&std::fs::read_to_string(out.join("PolestarPlusPack_Joe.toc")).unwrap(), r"(?m)^## X-PolestarPlus-Pack: joe$");
 	let lua = std::fs::read_to_string(out.join("Guides.lua")).unwrap();
 	has(&lua, r#"id = "joe/a""#);
 	assert!(!lua.contains("id = \"forever/"), "nothing of the context is emitted");
@@ -291,7 +291,7 @@ fn without_pack_lint_and_compile_use_the_nearest_pack_json_compile_writes_dist_f
 	// --out still wins.
 	let other = tmp("nearest-out").join("out");
 	assert_eq!(with("compile", &["--out", &s(&other)]).status, 0);
-	assert!(other.join("PolestarPack_Joe.toc").exists());
+	assert!(other.join("PolestarPlusPack_Joe.toc").exists());
 }
 
 #[test]
@@ -324,11 +324,11 @@ fn lint_and_compile_take_the_pack_folder_as_their_one_argument_two_folders_exit_
 	assert_eq!(lint.status, 0, "{}", lint.stderr);
 	has(&lint.stdout, "lint ok: 2 files, 2 guides");
 	// Our own build folder is left alone.
-	let ours = repo().join("addon/Polestar_Guides/Guides.lua");
+	let ours = repo().join("addon/PolestarPlus_Guides/Guides.lua");
 	let before = std::fs::metadata(&ours).and_then(|m| m.modified()).ok();
 	let compile = with(&["compile", &dir]);
 	assert_eq!(compile.status, 0, "{}", compile.stderr);
-	assert!(Path::new(&dir).join("dist/PolestarPack_Joe").is_dir());
+	assert!(Path::new(&dir).join("dist/PolestarPlusPack_Joe").is_dir());
 	assert_eq!(std::fs::metadata(&ours).and_then(|m| m.modified()).ok(), before);
 	assert_eq!(std::fs::read_dir(&elsewhere).unwrap().count(), 0);
 	let other = joe_copy("arg-other", &[]);
@@ -430,7 +430,7 @@ fn a_pack_quest_turned_in_by_one_of_our_guides_after_next_is_not_reported_one_ou
 	has(&pack_cmd("lint", &dropped, &[]).stderr, r"c\.guide:9: warning: quest 783 .*is accepted but never turned in later in this guide or a guide after it");
 }
 
-/// The placeholder line `polestar new` writes in LICENSE (for a licence it has no text for) warns until it
+/// The placeholder line `polestarplus new` writes in LICENSE (for a licence it has no text for) warns until it
 /// is replaced: the built addon ships LICENSE as LICENSE.txt.
 #[test]
 fn a_packs_license_placeholder_line_warns_until_replaced() {
@@ -443,7 +443,7 @@ fn a_packs_license_placeholder_line_warns_until_replaced() {
 	has(
 		&r.stderr,
 		&format!(
-			r"LICENSE:1: warning: LICENSE still holds the placeholder line `polestar new` writes, not the licence text\n {{2}}hint: replace the line with the full text of the {} licence: the built addon ships LICENSE as LICENSE\.txt",
+			r"LICENSE:1: warning: LICENSE still holds the placeholder line `polestarplus new` writes, not the licence text\n {{2}}hint: replace the line with the full text of the {} licence: the built addon ships LICENSE as LICENSE\.txt",
 			regex::escape(&licence)
 		),
 	);
@@ -451,62 +451,62 @@ fn a_packs_license_placeholder_line_warns_until_replaced() {
 	assert!(!pack_cmd("lint", &dir, &[]).stderr.contains("placeholder"));
 }
 
-/// Polestar's own experimental pack: `experimental/` in a checkout is linted and compiled as another pack (our
+/// PolestarPlus's own experimental pack: `experimental/` in a checkout is linted and compiled as another pack (our
 /// guides as context, a community pack's pack.json, but its reserved id allowed) and written into the checkout's
-/// addon/Polestar/Experimental, inside Polestar with no TOC of its own (Polestar's lists its files), its guides
-/// handed to Polestar.DeferGuides. Its pack.json may not name a Polestar_ folder nor another author; the same pack
+/// addon/PolestarPlus/Experimental, inside PolestarPlus with no TOC of its own (PolestarPlus's lists its files), its guides
+/// handed to PolestarPlus.DeferGuides. Its pack.json may not name a PolestarPlus_ folder nor another author; the same pack
 /// anywhere else is a community pack, refused for the reserved id.
 #[test]
-fn the_checkout_s_experimental_pack_compiles_into_addon_polestar_experimental_as_polestar_s() {
+fn the_checkout_s_experimental_pack_compiles_into_addon_polestarplus_experimental_as_polestarplus_s() {
 	let root = tmp("experimental-checkout");
-	std::fs::create_dir_all(root.join("addon/Polestar")).unwrap();
-	std::fs::copy(repo().join("addon/Polestar/Polestar.toc"), root.join("addon/Polestar/Polestar.toc")).unwrap();
+	std::fs::create_dir_all(root.join("addon/PolestarPlus")).unwrap();
+	std::fs::copy(repo().join("addon/PolestarPlus/PolestarPlus.toc"), root.join("addon/PolestarPlus/PolestarPlus.toc")).unwrap();
 	std::fs::create_dir_all(root.join("guides")).unwrap();
 	std::fs::copy(repo().join("guides/pack.json"), root.join("guides/pack.json")).unwrap();
 	let exp = root.join("experimental");
 	std::fs::create_dir_all(exp.join("guides")).unwrap();
-	let manifest = "{\n\t\"id\": \"polestar-experimental\",\n\t\"title\": \"Polestar Experimental\",\n\t\"author\": \"Polestar\",\n\t\"version\": \"1.0.0\",\n\t\"license\": \"GPL-3.0-only\"\n}\n";
+	let manifest = "{\n\t\"id\": \"polestarplus-experimental\",\n\t\"title\": \"PolestarPlus Experimental\",\n\t\"author\": \"PolestarPlus\",\n\t\"version\": \"1.0.0\",\n\t\"license\": \"GPL-3.0-only\"\n}\n";
 	std::fs::write(exp.join("pack.json"), manifest).unwrap();
-	std::fs::write(exp.join("guides/elwynn.guide"), guide("polestar-experimental/elwynn", &["", "step Kobold camp", "  goto 47.6,35.1 \"Kobold camp\""])).unwrap();
+	std::fs::write(exp.join("guides/elwynn.guide"), guide("polestarplus-experimental/elwynn", &["", "step Kobold camp", "  goto 47.6,35.1 \"Kobold camp\""])).unwrap();
 	let (d, c, r, e) = (data(), context(), s(&root), s(&exp));
 	let go = |cmd: &str| run(&[cmd, &e, "--root", &r, "--data", &d, "--context", &c, "--context-data", &d]);
 	let lint = go("lint");
 	assert_eq!(lint.status, 0, "{}", lint.stderr);
 	let compiled = go("compile");
 	assert_eq!(compiled.status, 0, "{}", compiled.stderr);
-	let built = root.join("addon/Polestar/Experimental");
+	let built = root.join("addon/PolestarPlus/Experimental");
 	let names: Vec<String> = std::fs::read_dir(&built).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
 	assert!(!names.iter().any(|n| n.ends_with(".toc")), "no TOC of its own: {names:?}");
-	assert!(!root.join("addon/Polestar_Experimental").exists(), "no folder of its own");
+	assert!(!root.join("addon/PolestarPlus_Experimental").exists(), "no folder of its own");
 	let pack = std::fs::read_to_string(built.join("Pack.lua")).unwrap();
-	has(&pack, r#"id = "polestar-experimental""#);
-	has(&pack, r#"title = "Polestar Experimental""#);
-	has(&pack, r#"author = "Polestar""#);
+	has(&pack, r#"id = "polestarplus-experimental""#);
+	has(&pack, r#"title = "PolestarPlus Experimental""#);
+	has(&pack, r#"author = "PolestarPlus""#);
 	let guides = std::fs::read_to_string(built.join("Guides.lua")).unwrap();
-	has(&guides, r#"\nPolestar\.DeferGuides\("polestar-experimental", function\(\)\n[\s\S]*id = "polestar-experimental/elwynn"[\s\S]*\nend\)\n$"#);
+	has(&guides, r#"\nPolestarPlus\.DeferGuides\("polestarplus-experimental", function\(\)\n[\s\S]*id = "polestarplus-experimental/elwynn"[\s\S]*\nend\)\n$"#);
 	assert!(!exp.join("dist").exists(), "never into experimental/dist");
-	// A Polestar_ folder in its pack.json is refused as for any pack, and so is another author.
-	std::fs::write(exp.join("pack.json"), manifest.replace("\"version\"", "\"folder\": \"Polestar_Experimental\",\n\t\"version\"")).unwrap();
+	// A PolestarPlus_ folder in its pack.json is refused as for any pack, and so is another author.
+	std::fs::write(exp.join("pack.json"), manifest.replace("\"version\"", "\"folder\": \"PolestarPlus_Experimental\",\n\t\"version\"")).unwrap();
 	let named = go("lint");
 	assert_eq!(named.status, 1, "{}", named.stderr);
-	has(&named.stderr, r#"folder "Polestar_Experimental" looks like one of Polestar's own addons"#);
-	std::fs::write(exp.join("pack.json"), manifest.replace("\"author\": \"Polestar\"", "\"author\": \"Joe\"")).unwrap();
+	has(&named.stderr, r#"folder "PolestarPlus_Experimental" looks like one of PolestarPlus's own addons"#);
+	std::fs::write(exp.join("pack.json"), manifest.replace("\"author\": \"PolestarPlus\"", "\"author\": \"Joe\"")).unwrap();
 	let joe = go("compile");
 	assert_eq!(joe.status, 1, "{}", joe.stderr);
-	has(&joe.stderr, r#"experimental/pack\.json: author is "Joe"; Polestar_Experimental is Polestar's own"#);
+	has(&joe.stderr, r#"experimental/pack\.json: author is "Joe"; PolestarPlus_Experimental is PolestarPlus's own"#);
 	// The same pack anywhere else is a community pack: the reserved id is refused; under an id of its own it
-	// builds as one ("Polestar Community: …", loaded with the game).
+	// builds as one ("PolestarPlus Community: …", loaded with the game).
 	std::fs::write(exp.join("pack.json"), manifest).unwrap();
 	let elsewhere = tmp("experimental-elsewhere").join("x");
 	copy_dir(&exp, &elsewhere);
 	let taken = pack_cmd("lint", &s(&elsewhere), &[]);
 	assert_eq!(taken.status, 1, "{}", taken.stderr);
-	has(&taken.stderr, r#"pack id "polestar-experimental" is reserved for Polestar \("guides", .*"polestar-experimental" are\)"#);
-	std::fs::write(elsewhere.join("pack.json"), manifest.replace("polestar-experimental", "ann-experimental")).unwrap();
+	has(&taken.stderr, r#"pack id "polestarplus-experimental" is reserved for PolestarPlus \("guides", .*"polestarplus-experimental" are\)"#);
+	std::fs::write(elsewhere.join("pack.json"), manifest.replace("polestarplus-experimental", "ann-experimental")).unwrap();
 	std::fs::write(elsewhere.join("guides/elwynn.guide"), guide("ann-experimental/elwynn", &["", "step Kobold camp", "  goto 47.6,35.1 \"Kobold camp\""])).unwrap();
 	let community = pack_cmd("compile", &s(&elsewhere), &[]);
 	assert_eq!(community.status, 0, "{}", community.stderr);
-	let toc = std::fs::read_to_string(elsewhere.join("dist/PolestarPack_PolestarExperimental/PolestarPack_PolestarExperimental.toc")).unwrap();
-	has(&toc, r"(?m)^## Title: Polestar Community: Polestar Experimental$");
+	let toc = std::fs::read_to_string(elsewhere.join("dist/PolestarPlusPack_PolestarPlusExperimental/PolestarPlusPack_PolestarPlusExperimental.toc")).unwrap();
+	has(&toc, r"(?m)^## Title: PolestarPlus Community: PolestarPlus Experimental$");
 	assert!(!toc.contains("LoadOnDemand"), "{toc}");
 }

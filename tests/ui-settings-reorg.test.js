@@ -21,12 +21,12 @@ function survey() {
 	if (cached) return cached;
 	cached = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { PolestarPlus: 'PolestarPlusDB = { settings = {} }' },
+		addons: [{ name: 'PolestarPlus', files: ALL }],
+		script: `PolestarPlus.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = PolestarPlus.UI.Options
 			local K = O.Kit
 			local rows, home, keys, seen = {}, {}, {}, {}
 			for _, p in ipairs(K.pages) do
@@ -168,12 +168,12 @@ function places() {
 	if (placesCached) return placesCached;
 	placesCached = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { PolestarPlus: 'PolestarPlusDB = { settings = {} }' },
+		addons: [{ name: 'PolestarPlus', files: ALL }],
+		script: `PolestarPlus.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local UI, O, K = Polestar.UI, Polestar.UI.Options, Polestar.UI.Options.Kit
+			local UI, O, K = PolestarPlus.UI, PolestarPlus.UI.Options, PolestarPlus.UI.Options.Kit
 			UI.ShowOptions()
 			local refs, any = {}, {}
 			local function note(c, where)
@@ -233,12 +233,12 @@ function journey() {
 	if (journeyCached) return journeyCached;
 	journeyCached = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { PolestarPlus: 'PolestarPlusDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'PolestarPlus', files: ALL }],
+		script: `PolestarPlus.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = PolestarPlus.UI.Options
 			local K, G = O.Kit, O.Grouped
 			local SEP = " \\226\\128\\186 "
 			local tree = {}
@@ -263,7 +263,7 @@ function journey() {
 							if c.key and not home[c.key] then
 								home[c.key] = p.key .. SEP .. (t.name or "") .. SEP .. (s.name or "")
 								sectionOf[c.key] = s.name
-								if p.key == "questing" and t.name == Polestar.L["Quests"] then questsTabKeys = questsTabKeys + 1 end
+								if p.key == "questing" and t.name == PolestarPlus.L["Quests"] then questsTabKeys = questsTabKeys + 1 end
 							end
 						end
 						for _, c in ipairs(s.controls) do
@@ -277,23 +277,23 @@ function journey() {
 			end
 			local installHome
 			for _, c in ipairs(O.AllControls()) do
-				if c.label == Polestar.L["Set Polestar up again"] then installHome = c.page.key .. SEP .. tostring(c.tab) .. SEP .. tostring(c.section) end
+				if c.label == PolestarPlus.L["Set PolestarPlus up again"] then installHome = c.page.key .. SEP .. tostring(c.tab) .. SEP .. tostring(c.section) end
 			end
 			local questingTabs = {}
 			for _, t in ipairs(G.Tabs(K.pageByKey("questing"))) do questingTabs[#questingTabs + 1] = t.name end
 			-- Route lines › Essentials › Style: its line style's home is a child of
 			-- Route lines on Guide; with route lines off, the card says so.
-			Polestar.Set("nav.routeLines", false)
-			Polestar.UI.ShowOptions()
-			O.Select("routelines", Polestar.L["Essentials"])
-			local text = string.format(Polestar.L["Turn on %s first."], K.labelOf(O.HomeControl("nav.routeLines")))
+			PolestarPlus.Set("nav.routeLines", false)
+			PolestarPlus.UI.ShowOptions()
+			O.Select("routelines", PolestarPlus.L["Essentials"])
+			local text = string.format(PolestarPlus.L["Turn on %s first."], K.labelOf(O.HomeControl("nav.routeLines")))
 			local styleLine
 			for c, w in pairs(O.view.cache) do
 				if w:IsShown() and c.kind == "button" and c.label == text then styleLine = c.button end
 			end
 			emit({ tree = tree, home = home, sectionOf = sectionOf, sectionToggle = sectionToggle, refToggle = refToggle,
 				parentOf = parentOf, layout = layout, questsTabKeys = questsTabKeys, questingTabs = questingTabs,
-				installHome = installHome, styleLine = styleLine or false, journal = ENCOUNTER_JOURNAL or Polestar.L["Dungeons"] })`,
+				installHome = installHome, styleLine = styleLine or false, journal = ENCOUNTER_JOURNAL or PolestarPlus.L["Dungeons"] })`,
 	}).emitted[0];
 	return journeyCached;
 }
@@ -399,14 +399,14 @@ function labels() {
 	if (labelsCached) return labelsCached;
 	labelsCached = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {} }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { PolestarPlus: 'PolestarPlusDB = { settings = {} }' },
+		addons: [{ name: 'PolestarPlus', files: ALL }],
+		script: `PolestarPlus.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local L, O = Polestar.L, Polestar.UI.Options
+			local L, O = PolestarPlus.L, PolestarPlus.UI.Options
 			local K = O.Kit
-			Polestar.UI.ShowOptions()
+			PolestarPlus.UI.ShowOptions()
 			local label, inCard, refAt = {}, {}, {}
 			local function note(c, where, row)
 				if not c.key then return end
@@ -453,7 +453,7 @@ function labels() {
 			local unitTexts = {}
 			for _, ch in ipairs(units and K.choicesOf(units) or {}) do unitTexts[#unitTexts + 1] = ch.text end
 			-- Quest items rows say why they are grey with Quest data off.
-			Polestar.Set("qol.questDB", false)
+			PolestarPlus.Set("qol.questDB", false)
 			local why = {}
 			for _, k in ipairs({ "qol.questBagMarks", "qol.questSellWarning", "qol.auctionBuys" }) do
 				why[k] = K.whyOff(O.HomeControl(k)) or false
@@ -479,7 +479,7 @@ test('the renamed labels read in plain words', () => {
 		'qol.boostedRest': 'Boosted Rest timer',
 		'toasts.headsup.seconds': 'Stays for',
 		'toasts.whilehere.seconds': 'Suggestion stays for',
-		'update.probe': "Check my party's Polestar version",
+		'update.probe': "Check my party's PolestarPlus version",
 		'ui.compact': 'Compact window',
 		'toasts.headsup.compact': 'Compact card',
 		'guideWindow.leftOut': 'Skipped quests line',
@@ -516,14 +516,14 @@ test('Quest items rows that read the quest data say why they are grey', () => {
 function soundKitLine(settings) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		saved: { Polestar: 'PolestarDB = { settings = {}, optionsLayout = "grouped" }' },
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		saved: { PolestarPlus: 'PolestarPlusDB = { settings = {}, optionsLayout = "grouped" }' },
+		addons: [{ name: 'PolestarPlus', files: ALL }],
+		script: `PolestarPlus.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = PolestarPlus.UI.Options
 			local K, G = O.Kit, O.Grouped
-			for k, v in pairs(${luaTable(settings)}) do Polestar.Set(k, v) end
+			for k, v in pairs(${luaTable(settings)}) do PolestarPlus.Set(k, v) end
 			local ref
 			for _, s in ipairs(K.pageByKey("alerts").tabs) do
 				for _, sec in ipairs(s.sections) do

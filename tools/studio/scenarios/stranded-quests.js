@@ -13,31 +13,31 @@ const skins = require('./skins');
 
 const SCALES = { '064': 0.64, 100: 1, 150: 1.5 };
 
-const CARRIED = `local P = Polestar.RoutePlan
+const CARRIED = `local P = PolestarPlus.RoutePlan
 P.Carried = function()
 	return { { quest = 869, title = "Raptor Thieves", status = "unplanned", xp = 540 }, { quest = 855, title = "Centaur Bracers", status = "skipped", xp = 360 } }
 end
-Polestar.UI.GuideFrame.Render()
+PolestarPlus.UI.GuideFrame.Render()
 stub.advance(0.5)
-Polestar.UI.GuideFrame.Layout()
+PolestarPlus.UI.GuideFrame.Layout()
 stub.advance(0.5)
-local GF, shown = Polestar.UI.GuideFrame, {}
+local GF, shown = PolestarPlus.UI.GuideFrame, {}
 for _, r in ipairs(GF.alongRows) do if r:IsShown() then shown[#shown + 1] = r.Text:GetText() end end
 return { along = GF.parts.along:IsShown(), rows = table.concat(shown, " | ") }`;
 
-const BANNER = `local P, E = Polestar.RoutePlan, Polestar.Engine
+const BANNER = `local P, E = PolestarPlus.RoutePlan, PolestarPlus.Engine
 P.LeftBehind = function() return { n = 2, xp = 900, quests = {} } end
 local g = E.GetGuide()
-Polestar.Fire("GUIDE_OUTLEVELED", g.id, g.next or g.id)
+PolestarPlus.Fire("GUIDE_OUTLEVELED", g.id, g.next or g.id)
 stub.advance(0.5)
-Polestar.UI.GuideFrame.parts.banner.Jump:Click()
+PolestarPlus.UI.GuideFrame.parts.banner.Jump:Click()
 stub.advance(0.5)
-Polestar.UI.GuideFrame.Layout()
+PolestarPlus.UI.GuideFrame.Layout()
 stub.advance(0.5)`;
 
 // The window keeps its top-left corner on screen when the scale changes: at
 // 1.5 it starts further left, so all of it stays on the 1920-wide screen.
-const scaled = (s) => `${s > 1 ? 'Polestar.Set("ui.pos", { 1100, 690 })\nstub.advance(0.5)\n' : ''}Polestar.Set("ui.scale", ${s})
+const scaled = (s) => `${s > 1 ? 'PolestarPlus.Set("ui.pos", { 1100, 690 })\nstub.advance(0.5)\n' : ''}PolestarPlus.Set("ui.scale", ${s})
 stub.advance(0.5)`;
 
 const shots = {};
@@ -57,6 +57,6 @@ module.exports = {
 	settings: skins.settings,
 	window: skins.window,
 	art: skins.art,
-	capture: ['PolestarGuideFrame'],
+	capture: ['PolestarPlusGuideFrame'],
 	shots,
 };

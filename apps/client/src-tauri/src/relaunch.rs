@@ -1,5 +1,5 @@
 //! A start that finds an older copy of the client still running (Linux). A package upgrade
-//! (`apt install ./Polestar.Client_<version>_amd64.deb`, or rpm) puts the new binary in place of
+//! (`apt install ./PolestarPlus.Client_<version>_amd64.deb`, or rpm) puts the new binary in place of
 //! the old one, but a client running in the tray keeps running the old one, and starting the
 //! client again hands over to it (the single-instance check): the player installs 0.1.3 and still
 //! sees 0.1.2. So a running client whose own file was replaced does not take that hand-over: it
@@ -42,7 +42,7 @@ pub fn on_exit(app: &AppHandle) {
 	let Some(args) = state.0.lock().unwrap().take() else { return };
 	let started = tauri::process::current_binary(&app.env()).and_then(|exe| std::process::Command::new(exe).args(args.iter().skip(1)).spawn());
 	if let Err(e) = started {
-		eprintln!("could not start the updated Polestar Client: {e}");
+		eprintln!("could not start the updated PolestarPlus Client: {e}");
 	}
 }
 
@@ -61,7 +61,7 @@ mod tests {
 	/// What dpkg does to a running client: the new file is written beside it and renamed over it.
 	#[test]
 	fn sees_its_file_replaced_by_an_upgrade() {
-		let dir = std::env::temp_dir().join(format!("polestar-relaunch-{}", std::process::id()));
+		let dir = std::env::temp_dir().join(format!("polestarplus-relaunch-{}", std::process::id()));
 		let _ = fs::remove_dir_all(&dir);
 		fs::create_dir_all(&dir).unwrap();
 		let exe = dir.join("sleep");

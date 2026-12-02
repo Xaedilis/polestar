@@ -12,11 +12,11 @@ const { svg, measure, TextureCache } = require('../tools/preview/render');
 
 const fonts = P.loadFonts();
 const prelude = P.metricsLua(fonts);
-const textures = new TextureCache(path.join(__dirname, '..', 'addon', 'Polestar', 'Media', 'UI'));
+const textures = new TextureCache(path.join(__dirname, '..', 'addon', 'PolestarPlus', 'Media', 'UI'));
 const scene = P.SCENES.find((s) => s.file === 'free-mode.svg');
 // Panel 3: Your quests with Free mode on.
 const ON = scene.panels[3];
-const NARROW = 'function UIParent:GetWidth() return 892 end\nPolestar.UI.ShowPicker()';
+const NARROW = 'function UIParent:GetWidth() return 892 end\nPolestarPlus.UI.ShowPicker()';
 const TITLES = ['Gnoll Trouble', 'Gnoll Bounty', 'Boar Hunt', 'Lurkers in the Marsh', "Merrow's Errand"];
 
 function layout(panel) {
@@ -37,7 +37,7 @@ function strings(dump, pic) {
 }
 
 test('Your quests at the narrowest window: no title runs under its progress, the zone moves to the why line', () => {
-	const { dump, pic } = layout({ ...ON, script: ON.script.replace('Polestar.UI.ShowPicker()', NARROW) });
+	const { dump, pic } = layout({ ...ON, script: ON.script.replace('PolestarPlus.UI.ShowPicker()', NARROW) });
 	const all = strings(dump, pic);
 	const over = [];
 	let rows = 0;

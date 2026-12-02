@@ -39,7 +39,7 @@
   choose Reset guide progress in the guide window's menu (thanks CwH).
 - Looting, selling and moving items no longer refresh the guide window again
   and again while the quest auction buys have nothing new to show: the work
-  Polestar does on a burst of bag and quest-log updates is back to half of
+  PolestarPlus does on a burst of bag and quest-log updates is back to half of
   what 0.4.4 spent.
 - Settings search: "ping" finds "Ping what they target" and the two key
   bindings "Target and ping" and "Step button and ping", now listed under it.
@@ -59,7 +59,7 @@
 ### For players
 
 - Entering some dungeons no longer shows a blocked-action warning about
-  Polestar.
+  PolestarPlus.
 
 ## 0.4.4 (2026-11-30)
 
@@ -77,12 +77,12 @@
   when the route would take the teleport once a rune is bought. A click points
   the arrow there; you do the buying. It shows with Sell and repair reminders
   on, and that setting's tooltip now says so (thanks dbeattie71, #3554).
-- Polestar Client's Update all says what it installed in one sentence and asks
+- PolestarPlus Client's Update all says what it installed in one sentence and asks
   to restart the game once, not once per addon (thanks Slugstur).
-- Polestar Client's update to Polestar 0.4.3 removes every addon folder 0.4.3
+- PolestarPlus Client's update to PolestarPlus 0.4.3 removes every addon folder 0.4.3
   folded into another one, the Atlas skin and layout included, and never
   touches the example skin or skins and layouts by other authors.
-- Polestar Client puts the update badge for a community guide on Community
+- PolestarPlus Client puts the update badge for a community guide on Community
   Guides instead of Addons, so it shows where the update is, and the Addons
   page's Update all says in its tooltip that it installs community guide
   updates too (thanks Slugstur).
@@ -94,8 +94,8 @@
   guessed, the way is planned again with its real length: from Moonglade to
   Mourning's Rest the arrow now sends you to Faustron's flight to the Tainted
   Foothills instead of a 24-minute walk (thanks xaring).
-- A saved tab of a guide that was renamed or taken out of Polestar no longer
-  loads the other faction's guides at every login: Polestar loads them only
+- A saved tab of a guide that was renamed or taken out of PolestarPlus no longer
+  loads the other faction's guides at every login: PolestarPlus loads them only
   for a tab of one of that faction's own guides. Tabs of 20 old guides open
   the guide that replaced them, such as Stalk With The Earthmother under
   Miscellaneous, or your leveling guide (thanks Weissrolf, #3924).
@@ -112,7 +112,7 @@
   (thanks EmberVixen).
 - Russian client: the dots between counts on nameplates, in the guide window's
   notes, tooltips and chat no longer show as empty squares when the text is
-  in a font without that sign (a font you picked, or EllesmereUI's): Polestar
+  in a font without that sign (a font you picked, or EllesmereUI's): PolestarPlus
   draws a dash there instead (thanks Rivolf, #4015).
 - Blackmaw Hold (Azshara): the arrow to the dungeon now leads to the cave's
   mouth at 39,33.7 and through the cave to the portal at its far end
@@ -160,7 +160,7 @@
   Moonglade, it no longer points back to the Felwood entrance; it leads on
   through the tunnel (thanks Meta, #4186).
 - With OpenMap's map on a controller (its "OpenMap's map with the Gamepad UI"
-  option), the route line and Polestar's map pins now show on it, and the
+  option), the route line and PolestarPlus's map pins now show on it, and the
   controller's cursor and A work on those pins. They also stay on OpenMap's
   map when you open it in a fight.
 - Arrow: the trip time under the arrow is calm while you walk. It counts down
@@ -192,10 +192,10 @@
   the Thondroril River instead of going through the Terrorweb Tunnel, with its
   crypt fiends (53-59) and the Nerubian Overseer (60, elite), where many
   players walking through on their own have died (thanks JoffeLaiNeN, #4239).
-- With the game's gamepad interface on, Polestar's commands have a place to
+- With the game's gamepad interface on, PolestarPlus's commands have a place to
   be typed again: Run a command, in the minimap button's menu and on the
-  Gamepad page of the settings, opens a small box of Polestar's own. Type
-  `next`, `options` or `way 52 40`, with or without `/polestar` in front,
+  Gamepad page of the settings, opens a small box of PolestarPlus's own. Type
+  `next`, `options` or `way 52 40`, with or without `/polestarplus` in front,
   and press Enter; Escape, or B on the gamepad, closes it. It works with the
   keyboard while the gamepad interface is on, and it never uses the game's
   chat box, which is why the slash commands stay off there (thanks
@@ -336,7 +336,7 @@
   Tabetha for Tiara of the Deep (thanks Pooker).
 - Zul'Farrak pick-up guide (Alliance): Tabetha's Task stays on Tiara of the
   Deep's way; the Horde's Stinglasher, which closes it, no longer made
-  Polestar take it for a Horde quest.
+  PolestarPlus take it for a Horde quest.
 - Atlas: switching Journey style from Under the window, folded to Under the
   step or On the timeline clears the folded step header cleanly, and switching
   back after In the foot shows the panel without requiring a pre-show
@@ -351,7 +351,7 @@
   waits for six Corrupted Soul Shards, which drop only while you carry a
   Cenarion Beacon; its tip says Maybess Riverbreeze gives one on request once
   Cleansing Felwood is done (thanks Scarylucky, #4551).
-- Text in Polestar's own fonts no longer stays blank on the first login of a
+- Text in PolestarPlus's own fonts no longer stays blank on the first login of a
   session until you /reload: the guide window's steps, the settings previews
   and the look cards (Aurora's Inter, Halo's Fira Sans, Open Sans and the
   skins' own fonts) are drawn again a frame after a font first shows, once
@@ -389,7 +389,7 @@
 - The arrow no longer says "The last steps here aren't mapped". It shows the
   normal target line and distance; the spot is kept in the report's debug log.
 - Atlas: in compact mode, finished goals fold into the done line, as in
-  Polestar's own layout. A click on a card's heading above the window (While
+  PolestarPlus's own layout. A click on a card's heading above the window (While
   you're here, Along the way, Optional, Party) folds the card to its heading
   and count; a click opens it again, and the fold is kept. The × still closes
   a card for the step (thanks gidi_).
@@ -404,10 +404,10 @@
   #4107).
 - Auction House: the shopping list's Search no longer leaves the game's window
   stuck on "Searching..." when its buy view is already open on another item.
-  Polestar sends one search at a time, and only when the Auction House is
+  PolestarPlus sends one search at a time, and only when the Auction House is
   ready for it: meanwhile every Search reads "Wait…", and a click on one is
   kept and goes next. A search the server turns away is tried once more, then
-  its row says "Auction House busy, try again". Polestar still never searches
+  its row says "Auction House busy, try again". PolestarPlus still never searches
   on its own.
 - A gathering guide open in another tab no longer causes a Lua error ("attempt
   to index field '?'") when its area changes, and no longer mixes its step
@@ -581,12 +581,12 @@
   no longer sends you back into the Spire for it.
 - Spanish (Spain): the remaining First Aid guide tips now read in Spanish,
   including both factions’ Triage missions (thanks toniles, #4097).
-- On a Mexican Spanish client, 915 quests, NPCs and objects that Polestar
+- On a Mexican Spanish client, 915 quests, NPCs and objects that PolestarPlus
   showed in English read in Spanish, with the names the game client itself
   shows players, and 78 names that differed from the client's are corrected,
   such as Stormwind City Guard (Guardia de la ciudad de Ventormenta) (thanks
   kinyenzm, #3459).
-- On a Mexican Spanish client, 1,603 more NPCs that Polestar showed in English
+- On a Mexican Spanish client, 1,603 more NPCs that PolestarPlus showed in English
   read in Spanish, with the names the game client itself shows players (thanks
   kinyenzm, #4675).
 - Latin American Spanish: 75 guide texts that were still in English outside
@@ -635,7 +635,7 @@
   flight to Gadgetzan and back (#4651).
 - A new character made with the name of one you deleted no longer starts out
   knowing the old character's flight paths, so the route no longer flies it
-  from flight masters it never met (#4647). Polestar now keeps its record of
+  from flight masters it never met (#4647). PolestarPlus now keeps its record of
   each character's flight paths with that character alone.
 - Profession data: ten skill-300 enchantments Forever teaches with formulas of
   its own (Enchant Gloves - Holy Power, Enchant Cloak - Agility and the
@@ -648,8 +648,8 @@
   your quest while you walk instead of jumping to whichever is a few yards
   nearer. The step says why the arrow chose its quest ("3 of your quests here
   · started · hand-in on the way"). Nearest first and Most XP a minute first
-  are still in Settings, the Free mode page, the window's menu and `/polestar
-  free nearest` or `xp`; `/polestar free balanced` goes back. The work a quest
+  are still in Settings, the Free mode page, the window's menu and `/polestarplus
+  free nearest` or `xp`; `/polestarplus free balanced` goes back. The work a quest
   takes is now counted from how long kills and drops take players at your
   level.
 - Free mode plans again with far less work when your quest log changes: a
@@ -659,7 +659,7 @@
 - Free mode has its own place in the main window, right under Guides, with
   three pages in its sidebar, the same whether it's on or off. Main page is
   where you turn it on and off: your own quests drawn as a constellation (the
-  Polestar star leads a dotted path through a star for each of the first three
+  PolestarPlus star leads a dotted path through a star for each of the first three
   quests in Free mode's order, each named with why it comes there) over one
   big "Activate Free mode"; while it's on, the same page says "Free mode is on
   · following N quests" over one "Turn off Free mode", with the guide it takes
@@ -686,8 +686,8 @@
   takes you back to) and the order.
 - Import moved into Settings, Community guides, and the guide menu's Community
   guides list ends with "+ Import a guide". The Import page in the main
-  window is gone; `/polestar import` opens the new place.
-- Free mode: Polestar without a guide. Pick up your own quests and Free mode
+  window is gone; `/polestarplus import` opens the new place.
+- Free mode: PolestarPlus without a guide. Pick up your own quests and Free mode
   lists them in a tab of its own, each with its objectives and counts, where
   it's handed in and the XP it pays; the arrow leads to the nearest one, then
   the next once it's done. Choose "Most XP a minute first" instead, pin a
@@ -696,7 +696,7 @@
   While you're here, the target button and auto hand-in work as on any guide,
   and turning it off takes you back to the guide you came from. Turn it on
   from the guide window's menu, its page in the main window or
-  `/polestar free`; a short rising sound plays as it turns on and a softer one
+  `/polestarplus free`; a short rising sound plays as it turns on and a softer one
   as it turns off.
   Based on ideas and tests from AreChen's prototype (#4104).
 - Herbalism, Mining and Skinning: every gathering step now lists the areas to
@@ -761,7 +761,7 @@
   ("Skip3/10"); it stands left of the count column.
 - With routing handed to Shortest Path Forever, a "Fly to" step to a flight
   path you haven't learned yet now reads "Go to" and leads there, as it
-  already did with Polestar's own arrow. Before, "Fly to Nethergarde Keep"
+  already did with PolestarPlus's own arrow. Before, "Fly to Nethergarde Keep"
   sent you to Morgan's Vigil's flight master. (thanks Bang)
 - Guide window: choose which actions sit in the header and which in the guide
   menu. Lookup, Nearby services, Report, All steps and Skip each have a
@@ -844,7 +844,7 @@
   build left them out; the release's data rebuild brings them in (thanks
   Delphaeus, #4567).
 - Nearby services has a Riding trainer entry that points the arrow at your
-  race's trainer. It also works with `/polestar near riding` (thanks RikyZ90).
+  race's trainer. It also works with `/polestarplus near riding` (thanks RikyZ90).
 - The leveling routes (the Horde and Alliance routes and the starting zones)
   no longer show the Group tag in the guide list or on the details card.
   Dungeon guides, class quests and the other categories keep it.
@@ -886,7 +886,7 @@
 - While the party window is open, the guide window no longer repeats who is
   where in a Party line, in any look: the window already shows it. The line
   stays only while the group waits on someone, with "Go on without them".
-- The "Polestar is paused" notice shows the clean Polestar star instead of a
+- The "PolestarPlus is paused" notice shows the clean PolestarPlus star instead of a
   scaled-down tile, and Pause in the guide window's menu and the minimap
   button's menu has its own pause icon (two bars) instead of the dungeon arch.
 - Smoother play: switching guide tabs no longer rebuilds every open route's
@@ -895,8 +895,8 @@
   searching the same walk again every two seconds while you stand still off
   its path, and the walking router keeps each frame's share closer to its
   budget. The game's addon profiler now counts the walking router's work to
-  Polestar_Nav instead of whichever Polestar part (or skin) first asked for a
-  walk. `/polestar perf` names the scripts it used to list as "timer ?" and
+  PolestarPlus_Nav instead of whichever PolestarPlus part (or skin) first asked for a
+  walk. `/polestarplus perf` names the scripts it used to list as "timer ?" and
   says when a slow frame grew Lua memory.
 - Flights no longer cause short freezes as you cross zones; switching between
   dungeon pick-up tabs is quicker.
@@ -913,18 +913,18 @@
   "Target and ping" and "Step button and ping" do the same from the
   keyboard. It works in a fight too. It replaces the "Ping what they target"
   setting, which is gone (thanks uNBEx for the idea).
-- Pressing the game's ping key no longer makes Polestar "blocked from an
+- Pressing the game's ping key no longer makes PolestarPlus "blocked from an
   action only available to the Blizzard UI": its secure buttons now answer
   the left and the right mouse button only, so the ping key on another mouse
   button no longer fires them or the code behind them (thanks Dizzm, #4252).
 - The target button, the step key and the target list no longer draw
-  "Polestar has been blocked from an action only available to the Blizzard UI:
-  SetRaidTarget()" on a click: Polestar no longer puts a raid icon back itself
+  "PolestarPlus has been blocked from an action only available to the Blizzard UI:
+  SetRaidTarget()" on a click: PolestarPlus no longer puts a raid icon back itself
   after a press (the game refused that call even when you were not in a
   fight). The icon comes from the button's own secure macro, as before; when
   the press finds none of its names in a fight, the icon it puts on the target
   you already had stays (thanks Drasi, #4449).
-- Click the round Polestar icon in the quest details header to open the same
+- Click the round PolestarPlus icon in the quest details header to open the same
   actions available when right-clicking a quest in the quest list
   (#2878, thanks JohnCBurden).
 - Settings: in the guide window's preview the Journey answers the pointer
@@ -956,7 +956,7 @@
   their ore's veins.
 - Profession guides no longer ask how to get their materials up front: the
   "How do you want to get them?" card, the Materials window
-  (`/polestar materials`), the guide window's Gather materials, Buy materials
+  (`/polestarplus materials`), the guide window's Gather materials, Buy materials
   and Mix menu rows, and the Options default are gone. Each Get it step
   already offers its ways ("Pick one way"), so you pick there, per material,
   and the guide remembers it. Until you pick, a material you can gather at
@@ -1079,7 +1079,7 @@
 - Child of Nature (Skyborne Druids) shows only Alfina Nightgaze as its giver,
   not Archmage Ansirem Runeweaver beside her, and each side's A Thief's Reward
   (Midsummer) shows only that side's festival NPC.
-- Quests: see which Polestar guides use a quest. Its tooltip in the quest log
+- Quests: see which PolestarPlus guides use a quest. Its tooltip in the quest log
   and the tracker, its details and a quest giver's list name each guide for
   your character that picks it up, works it or hands it in, with the guide's
   levels; a small guide mark after the title in the quest log, the tracker
@@ -1110,7 +1110,7 @@
   moved.
 - Settings: the Setup group is split in two. Setup keeps General, Profiles and
   Gamepad; a new Add-ons group holds Integrations, Community guides and the
-  Recorder, the pages about what Polestar works with from outside it.
+  Recorder, the pages about what PolestarPlus works with from outside it.
 - Settings, new window: the row of section links under the tabs is gone, so a
   long tab starts with its first setting instead of an index that duplicated
   the tabs and the search. The slot under the tabs stays empty when the
@@ -1118,7 +1118,7 @@
 - Gathering spawns are smaller on zone maps and no longer grow as you zoom in,
   where they covered each other and the map's names; "World map size" in
   Settings > Map pins > Icons now sizes them too, as it does the guide's pins.
-- Start a Polestar guide directly from a quest's right-click menu in the
+- Start a PolestarPlus guide directly from a quest's right-click menu in the
   quest log or objective tracker (#2873, thanks JohnCBurden).
 - Stranglethorn Vale: the Alliance route no longer rebinds your Hearthstone at
   Nijel's Point in Desolace, so the Booty Bay bind from the first loop takes
@@ -1229,7 +1229,7 @@
   and rare notes (thanks nepyanbin, #4071).
 - Traditional Chinese: show the game's names for 2,004 NPCs in the guides and
   Lookup, including 256 Riverglades NPCs (thanks AreChen, #3474).
-- The continent and world maps no longer fill up with Polestar's pins: rares,
+- The continent and world maps no longer fill up with PolestarPlus's pins: rares,
   treasures, the spawn markers for your quests (and their legend) and a
   target's other spawn spots now show on zone maps and the minimap only, so
   zone names and levels stay readable. The route, the target and the zone
@@ -1240,7 +1240,7 @@
 ### For guide authors
 
 - Writing guides for 0.4.4, in one place: docs/GUIDE_PACKS.md, "Writing
-  guides for Polestar 0.4.4" and "Moving a pack to 0.4.4", with a whole
+  guides for PolestarPlus 0.4.4" and "Moving a pack to 0.4.4", with a whole
   profession guide and a dungeon guide in GUIDE_FORMAT.md's Cookbook.
 - Leveling guides: a step of only `goto`s, a `fly` or an `enter` is now a
   hidden hint for the step after it. The arrow goes by it only while it is
@@ -1248,36 +1248,36 @@
   to the work. A run of them at the end of a guide stays visible. To keep
   one a step, add `keep <kind> <reason>` (`door`, `instance`, `boarding`,
   `phasing` or `safety`). Check your leveling guides for steps that must
-  stay; nothing else needs changing, and an older Polestar shows them as
+  stay; nothing else needs changing, and an older PolestarPlus shows them as
   written.
 - Actions are rows, tips say why: `use <item> quest N.M` for an item an
   objective needs (the quest item button shows it), `use <item> anywhere`
   for one used where you stand, and the same rows with `optional` for an
-  action only some players take. Lint now stops Polestar's own guides on a
+  action only some players take. Lint now stops PolestarPlus's own guides on a
   tip that orders an action no row of its step does; `# tip-ok: <why>` on
   the line above marks a tip that is right as written. Community packs
   aren't checked, but the same rule makes them easier to follow.
 - Profession guides (`category Professions`) show the skill instead of XP
   and read best one action a step: Learn, Buy the tool, Get N (a `collect …
   gather` and an `auction` together, which the player picks between), Go to
-  the station (`goto … nearest`, which needs Polestar 0.4.4), Craft until N,
+  the station (`goto … nearest`, which needs PolestarPlus 0.4.4), Craft until N,
   Train. Dungeon guides (`category Dungeons`, titled as the Dungeons page
   names the dungeon) show the dungeon itself; end the way there with `enter`
   at its entrance.
 - Gone, so drop any README or tip text that mentions them: the "How do you
-  want to get them?" materials card, the Materials window (`/polestar
+  want to get them?" materials card, the Materials window (`/polestarplus
   materials`) and the Gather, Buy and Mix choice. No guide line named them,
   and `collect … gather` with `auction` keeps working: players pick on each
   Get step.
 - A large community pack can load on demand: `"load": "on-demand"` in
   `pack.json` writes each faction's guides into a part of their own
-  (`<folder>_Alliance`, `<folder>_Horde`) that Polestar loads for a character
+  (`<folder>_Alliance`, `<folder>_Horde`) that PolestarPlus loads for a character
   of that faction, and every guide's steps to be read when the guide is
-  opened and given back when no tab shows it, as Polestar's own side shelves
+  opened and given back when no tab shows it, as PolestarPlus's own side shelves
   are. A pack of 1,261 guides goes from one 43 MB file loaded whole to a 1 MB
   core and a 17 to 20 MB part for the faction. Without the key a pack is
   built as before. (thanks neopterygii)
-- `polestar draft` writes a quest's vendor item as `buy <item> xN nearest`
+- `polestarplus draft` writes a quest's vendor item as `buy <item> xN nearest`
   instead of naming one vendor, so the arrow leads to the closest vendor of
   the player's faction. The route plans the stop at the vendor nearest the
   quest giver, not at the first one the data lists; the step is titled for the
@@ -1306,7 +1306,7 @@
 - The tip rule of `forge guide lint` counts a `collect` row as the click
   that loots an object (an ash pile, a chest), so "Click the ash piles" beside
   the ash's collect row is no longer flagged.
-- `forge guide lint` flags a tip in Polestar's own guides that tells the
+- `forge guide lint` flags a tip in PolestarPlus's own guides that tells the
   player to do something (use, right-click or read an item, click or open an
   object, wear something, talk to someone, an emote) that no goal row of the
   step does. Give the action its own row; a real false positive takes
@@ -1329,7 +1329,7 @@
   (docs/CI.md, "Memory budgets"; #4143).
 - The Atlas look's own texts (the off-guide count, Training due, Get ahead, if
   possible, and the other card headings) can now be translated: `forge i18n`
-  reads Polestar_Skins, and the Simplified Chinese file has the first four
+  reads PolestarPlus_Skins, and the Simplified Chinese file has the first four
   (thanks YamanNekon, #4347).
 - The Discord bug bot copies every author's images and videos in a #bugs
   thread to the issue, not only the reporter's, as it does in the suggestions
@@ -1349,7 +1349,7 @@
   reply as a comment in order, each with its author. The post is then followed
   like a #bugs post (new replies copied, "Tracked as #N" and the Tracked tag),
   and closes, pull requests, questions and releases are told in the post as an
-  idea's ("This idea is planned", "This idea has shipped in Polestar X", "Not
+  idea's ("This idea is planned", "This idea has shipped in PolestarPlus X", "Not
   planned for now"). Set `SUGGESTIONS_FORUM_ID` on the bot and as a repository
   variable.
 - In a Discord suggestions post filed with `!suggest`, every author's images
@@ -1374,8 +1374,8 @@
   older file leaves the crafting Lookup without the trainers who teach each
   recipe.
 - The update scenes install only the folders the previous release has, so a
-  folder added since (Polestar_FreeMode after 0.4.3) no longer stops them; the
-  translation leak scenes install Polestar_FreeMode as the release does, so
+  folder added since (PolestarPlus_FreeMode after 0.4.3) no longer stops them; the
+  translation leak scenes install PolestarPlus_FreeMode as the release does, so
   the login's install check no longer shows an English line there.
 - The playground and the studio's renders draw the pictures on the
   Attunements and Dungeons cards (`ZoneArt.Picture`): a frame with no area, as
@@ -1414,7 +1414,7 @@
 - Stranglethorn Vale, Mok'thardin's Enchantment: the arrow to the Holy Spring
   now leads up the hill the way players walk, instead of a straight line at
   the cliff from the beach (thanks gidi_, #3868).
-- With ElvUI, the Polestar button in the game menu (Esc) gets a row of its own
+- With ElvUI, the PolestarPlus button in the game menu (Esc) gets a row of its own
   right under ElvUI's button and ElvUI's look, instead of sitting on top of
   AddOns in plain red. (thanks Commando for the report and toniles for the
   fix, #3942, #4086)
@@ -1459,7 +1459,7 @@
   talk to each tamed one at Smeed's camp, not to kill Aged Kodos (thanks
   Moduki).
 - The target button and step key no longer try to take a raid icon off in a
-  fight, which the game forbids: no more "Polestar tried to call the protected
+  fight, which the game forbids: no more "PolestarPlus tried to call the protected
   function SetRaidTarget()" error (thanks RoadBlock).
 - Bags: the highlight on the step's item no longer hides its stack count in
   Baganator, where it showed as a small empty square over the number until
@@ -1469,10 +1469,10 @@
   card (new spells, old ranks on your bars, class quests) goes under the
   window instead of landing on it, where its buttons couldn't be clicked
   (thanks KiloEagle, #4212).
-- With the game's gamepad interface and Polestar hidden, What's new opening
+- With the game's gamepad interface and PolestarPlus hidden, What's new opening
   after an update no longer takes A, B, X, Y and the D-pad from the game out
-  of sight: a Polestar window holds the gamepad only while it is on screen,
-  and What's new takes it once you show Polestar (thanks Bruatel, #4240).
+  of sight: a PolestarPlus window holds the gamepad only while it is on screen,
+  and What's new takes it once you show PolestarPlus (thanks Bruatel, #4240).
 - Dungeon set quests: Bodley shows only your class group's Components of
   Importance, More Components of Importance and Lord Valthalak's Amulet
   quests, instead of all four versions at a step that then waited on the three
@@ -1810,15 +1810,15 @@
 - After a "go to" the guide sends you through (a door, a cave mouth), the
   arrow points straight at the next NPC only while nothing stands in the way;
   behind a wall or a house it walks you round. (#3488)
-- Polestar comes in 22 folders instead of 45. The game looks, Hearth, the Skin
+- PolestarPlus comes in 22 folders instead of 45. The game looks, Hearth, the Skin
   API's checks, the tab styles and the experimental guides are now inside
-  Polestar; the ten skins and the Atlas layout share one folder,
-  Polestar_Skins; each race's guides and walks are inside its faction's
-  Polestar_Guides_Alliance or Polestar_Guides_Horde. The nine language folders
-  stay. Updating by hand from an older version: Polestar names the old folders
-  it no longer uses at login (Polestar_Looks, Polestar_SkinAPI,
-  Polestar_TabStyles, Polestar_Experimental, Polestar_Layout_Atlas, our
-  Polestar_Skin_ skins and the race parts such as Polestar_Guides_Orc); close
+  PolestarPlus; the ten skins and the Atlas layout share one folder,
+  PolestarPlus_Skins; each race's guides and walks are inside its faction's
+  PolestarPlus_Guides_Alliance or PolestarPlus_Guides_Horde. The nine language folders
+  stay. Updating by hand from an older version: PolestarPlus names the old folders
+  it no longer uses at login (PolestarPlus_Looks, PolestarPlus_SkinAPI,
+  PolestarPlus_TabStyles, PolestarPlus_Experimental, PolestarPlus_Layout_Atlas, our
+  PolestarPlus_Skin_ skins and the race parts such as PolestarPlus_Guides_Orc); close
   the game and delete them. (#3507)
 - Around the Undercity and Thunder Bluff the route knows which side of the
   lifts a goal or a stop is on by its height, not by the map's name for the
@@ -1861,10 +1861,10 @@
   puts everything back as it was. Picking a preset card over your own look now
   saves that look in Presets too, so you can always go back. Atlas layout and
   tab styles by TTik3r. (#3629, #3876)
-- Polestar can show another language than your game's: Settings > General >
-  Language (Follow the game, English, or any language Polestar ships), or
-  `/polestar language enUS` for English on a German (or any other) game,
-  `/polestar language deDE` for German on an English one, `/polestar language
+- PolestarPlus can show another language than your game's: Settings > General >
+  Language (Follow the game, English, or any language PolestarPlus ships), or
+  `/polestarplus language enUS` for English on a German (or any other) game,
+  `/polestarplus language deDE` for German on an English one, `/polestarplus language
   game` to follow the game again. It takes effect after a `/reload`, which the
   setting offers; key binding names and the settings' labels stay in your
   game's language. Turning a language folder off in the AddOns list no longer
@@ -1905,7 +1905,7 @@
   Loremaster Dibbs and Magistrate Maleb upstairs in Southshore's town hall,
   instead of turning them away as "another floor" (thanks Lamonk for the
   report, #3751, and PRDesrochers for the fix, #3864).
-- Gear upgrades read an item's "Classes:" line when Polestar's item list has
+- Gear upgrades read an item's "Classes:" line when PolestarPlus's item list has
   no entry for it, so a Paladin-only belt such as Vindicator's Belt is no
   longer an upgrade for a Warrior (thanks imp, #3785).
 - The Settings window keeps the size you chose: a Settings scale you had set
@@ -1913,7 +1913,7 @@
   the largest size there is now, a little smaller). The Guides window's own
   scale is unchanged. (#3789)
 - A mage with Reagent Economy is offered city teleports with no Rune of
-  Teleportation in the bags: without a rune, Polestar asks the game whether
+  Teleportation in the bags: without a rune, PolestarPlus asks the game whether
   the teleport can be cast (thanks Aireil, #3815).
 - The guide menu no longer fails with a Lua error when a community pack has
   guides at the same level that hand over to each other (a pack's starting
@@ -1975,13 +1975,13 @@
   outlevelled offer) keeps the card's full width and puts its link on its own
   line under the text at the right, instead of squeezing the text into a
   narrow column beside it. (#3878)
-- Polestar does less every frame: standing still, the arrow checks your
+- PolestarPlus does less every frame: standing still, the arrow checks your
   position half as often, and walking, the minimap's pins and route line move
   when they would move a visible amount, not every frame (in our testing,
-  about 80% less work for the minimap while walking). /polestar perf report
+  about 80% less work for the minimap while walking). /polestarplus perf report
   now keeps its five largest frames for the report. (thanks Fitz, #3881)
 - Picking a skin, or the Atlas layout, no longer freezes the game for about a
-  second: Polestar builds only the skin you use, not all ten at once. (#3881)
+  second: PolestarPlus builds only the skin you use, not all ten at once. (#3881)
 - A walk to a portal passes once the portal has taken you through: in
   Darnassus, "Portal to Darnassus" no longer waits for you to stand in the
   portal's middle in Rut'theran Village, and the same holds for the walks to
@@ -2029,8 +2029,8 @@
   and the list is kept a second time account-wide, so a lost or reset
   character save no longer loses it. A flight master you may have costs the
   plan seconds, not a minute, and its leg says "(assumed)". When a long walk
-  would be a flight with a flight path Polestar doesn't know you have,
-  `/polestar route` and the report say which one. `/polestar flights` lists
+  would be a flight with a flight path PolestarPlus doesn't know you have,
+  `/polestarplus route` and the report say which one. `/polestarplus flights` lists
   them (`reset` forgets them). Thanks to the reporters of #3632, #3062 and
   #3290.
 - While you're here and the arrow no longer place an item's drop where a few
@@ -2042,7 +2042,7 @@
   turns a full frame into a dropped one (with the game at 15 ms a frame, the
   search pushed every frame it ran in past 16.7 ms; now, in our testing,
   about 1 in 100). A new goal still gets its route in a few seconds.
-  `/polestar perf` now names the timers and calls it showed as "?", and says
+  `/polestarplus perf` now names the timers and calls it showed as "?", and says
   what else happened in a slow frame no handler accounts for (thanks Fitz,
   #3640).
 - Walks are drawn straighter round buildings, fences and orchards: the line
@@ -2059,7 +2059,7 @@
   it finds go through the gaps you have just walked through (an orchard, a
   fence's opening), so after you walk round the other side of a farmhouse the
   line follows you instead of sending you back round. A wall between you and
-  the line now counts as off the route even close to it. `/polestar report`
+  the line now counts as off the route even close to it. `/polestarplus report`
   lists where you walked through what the maps close, so the maps can be
   fixed (thanks Fitz, #3641).
 - Atlas layout: in a narrow guide window the guide's title stays in the
@@ -2073,7 +2073,7 @@
   columns, and While you're here, Still to do, Optional and Training due as
   cards above the window. The row the arrow points at is lit by a soft wash
   in your target bar colour, on the step and on the cards alike. Picking the
-  Atlas card chooses the layout only: your skin stays yours. Polestar's own
+  Atlas card chooses the layout only: your skin stays yours. PolestarPlus's own
   layout stays the default. The Atlas colours are a skin of their own too.
 - Guide window: settings the Atlas layout starts from, each off or as before
   by default: Steps before (0 to 5 dimmed lines over the step, marked done or
@@ -2140,7 +2140,7 @@
   while only that dungeon's pick-up guide is open in a tab: the pick-up guide
   hands nothing in, so these quests showed nowhere. The dungeon's hand-in
   guide, open in a tab, still hands them in (thanks TTik3r, #3374).
-- Settings > Guide > Window > Show and hide has Chat messages: off, Polestar
+- Settings > Guide > Window > Show and hide has Chat messages: off, PolestarPlus
   no longer writes in chat about what it did for you, such as "Choose a reward
   to finish the turn-in" or upgraded action buttons. Errors and command
   replies still show (#2527) (thanks TTik3r, #3060).
@@ -2253,7 +2253,7 @@
 - Tetris joins Freedoom Arcade and Sky Jewels on flights: pick it on the card
   under the flight timer, and it becomes the game the card offers. Tetris
   saves its board and best score when a flight ends or a fight starts, and
-  resumes with the active piece back at the top. `/polestar tetris` opens it
+  resumes with the active piece back at the top. `/polestarplus tetris` opens it
   any time (thanks beemerwt, #3485).
 - The line at the foot of the guide window says "Next step:" when it names
   the next step, so it no longer reads like the "Then:" rows of the step
@@ -2323,10 +2323,10 @@
   and Merkanex, #2542)
 - Guide window: the menu is shorter and in groups. Compact mode, Transparent,
   Lock window and Pause are a row of icons at its top, lit while on; pointing
-  at one names it and says On or Off in a tooltip. While Polestar is paused, a
-  line under the row says "Polestar is paused" and shows the name and state
+  at one names it and says On or Off in a tooltip. While PolestarPlus is paused, a
+  line under the row says "PolestarPlus is paused" and shows the name and state
   there instead. Hide window leaves the menu: hidden from there, the window
-  had no way back but `/polestar show`. Then come the guide and its tabs, the
+  had no way back but `/polestarplus show`. Then come the guide and its tabs, the
   step, the quest log, settings and tools, each group under a thin line, and
   Reset guide progress alone at the foot, in red (it still asks twice). Every
   entry is in view, never a list to filter. Skip this step, Report a problem
@@ -2335,7 +2335,7 @@
   group, "Hand in finished quests" and "Clean up quest log" are always there:
   greyed out as "None to hand in" and "Quest log is clean" when there is
   nothing to do (thanks TTik3r, #3073).
-- Polestar's guides take less memory: class, profession, reputation,
+- PolestarPlus's guides take less memory: class, profession, reputation,
   collectible and exploration guides now load their steps only when you open
   one, and let them go again when you close its tab. The guide menu still
   lists them all, with their facts.
@@ -2474,7 +2474,7 @@
   Settings → Look → Map pins → Spawn markers: on for new installs, off until
   you turn it on if you played before (thanks rohkin, #1129).
 - Nearest class trainer: where a town has several trainers of your class side
-  by side, Polestar picks the one most players train with, so in Darnassus a
+  by side, PolestarPlus picks the one most players train with, so in Darnassus a
   Hunter is sent to Jocaste in the Cenarion Enclave, not up the tower to
   Jeen'ra Nightrunner (thanks nes).
 - Guides: an escort or a taming now has a step of its own, so skipping it no
@@ -2555,9 +2555,9 @@
   known spot is no longer counted (#3424).
 - A quest counts as ready to hand in only when every line in its quest log is
   done: the game sometimes marks one ready with a line still at 0/1 (The Witch
-  Doctor's Head), and Polestar then counted it among the finished quests to
+  Doctor's Head), and PolestarPlus then counted it among the finished quests to
   hand in elsewhere (thanks imp, #3639).
-- `/polestar report` lists the flight paths Polestar thinks you know on your
+- `/polestarplus report` lists the flight paths PolestarPlus thinks you know on your
   continent, and whether you have opened a flight map there yet, so a report
   of a flight you can't take shows where the route got it from (thanks
   大地瓜, #3290).
@@ -2597,8 +2597,8 @@
   leave the inline switches for rows under them. Keys and saved values are
   unchanged (thanks TTik3r, #3178).
 - The settings window's header no longer has an Install button, which read
-  as installing the addon: About's "Set Polestar up again", the search and
-  /polestar install still open it (thanks TTik3r, #3177).
+  as installing the addon: About's "Set PolestarPlus up again", the search and
+  /polestarplus install still open it (thanks TTik3r, #3177).
 - Settings: pages and sections follow the order you play in. Quest data is a
   module switch with the rows that need it under it, guiding-only
   conveniences sit on the Guide page, and Quality of Life is cut into Quests,
@@ -2613,7 +2613,7 @@
   on every side, so a look's own card border (Classic's, Blizzard's) no
   longer crowds the rows and the legend (thanks TTik3r, #3181).
 - "Mark quests new in Forever" moved to Questing, with the quest log and
-  tooltips it marks, and "Tell me when a newer Polestar is out" to About,
+  tooltips it marks, and "Tell me when a newer PolestarPlus is out" to About,
   under Install; neither is about the guide window (thanks TTik3r, #3175).
 - In the settings window a setting's name sits right beside its switch,
   slider or menu instead of across the row from it, and "Move" is a small
@@ -2641,7 +2641,7 @@
 - Every setting of the guide window now lives in one place, Look > Guide
   window: showing it, compact mode, its height, tips, Up next, combat,
   dungeons, growing upward, the lock and Reset position. Guiding > Guide
-  opens on While you play (Dynamic Questing, showing and hiding Polestar,
+  opens on While you play (Dynamic Questing, showing and hiding PolestarPlus,
   pause and Move frames), and a line at the top of each page leads to the
   other (thanks TTik3r, #3175).
 - Settings: a setting that only matters while another is on can open under
@@ -2696,7 +2696,7 @@
   saved progress, joins Freedoom Arcade on flights: the card under the flight
   timer has a button for each game, and the one you play becomes the one it
   offers (Settings → Integrations → Flight arcade picks it, or none). Open it
-  any time from the guide menu or with `/polestar jewels` (thanks RikyZ90,
+  any time from the guide menu or with `/polestarplus jewels` (thanks RikyZ90,
   #3119).
 - Settings > Map pins > Pins > Spawn spots hides the small marks at the
   target's other spawn places on the world map (#2034) (thanks TTik3r, #3094).
@@ -2865,12 +2865,12 @@
   from `data/recorded/escorts.json`); GUIDE_FORMAT.md, "Escort quests"
   (#3439).
 - `forge data build` no longer stops when your QuestieDB is newer than
-  Polestar's corrections and gives a quest objective a placeholder name
+  PolestarPlus's corrections and gives a quest objective a placeholder name
   ("Credit"): it names each such quest as a warning and builds on, and
   `--strict-placeholders` keeps the stop. The six The Battle for Darkspear
   Islands! quests, which QuestieDB 1.1.3 and newer name so, have their quest
   log's words, "Win in Darkspear Islands" (thanks Catagris, #3797).
-- A community pack's CI workflow (the one `polestar new` writes) lints and
+- A community pack's CI workflow (the one `polestarplus new` writes) lints and
   playtests on a fresh runner again: `forge data build` now fetches the
   client's SkillLineAbility table with SpellName, which the guide lint reads
   beside the data (thanks creazy231 for the report, #3572).
@@ -2906,7 +2906,7 @@
   `--check` repacks and checks the shipped maps byte for byte
   (docs/nav/REPACK.md, #3812).
 - The weekly route-health run plays the last release's guides on the data
-  that release shipped with (`polestar flow-diff --base-data`, the runner's
+  that release shipped with (`polestarplus flow-diff --base-data`, the runner's
   `releases/<tag>/` folder: RELEASING.md step 11), so quests the newer data
   dropped no longer stop the flow check; when the check cannot run, the
   summary says so instead of "no flow diff" (#3826).
@@ -2962,7 +2962,7 @@
 - The post-merge gates run `tests/perf.test.js` on its own with its timing
   budgets enforced, so a step change, guide open or catch-up over budget turns
   `next` red instead of leaving a warning nobody reads.
-  `POLESTAR_PERF_WARN` lets a figure that is known to be over only warn while
+  `POLESTARPLUS_PERF_WARN` lets a figure that is known to be over only warn while
   its issue is open (`burst`, #4066).
 - The release gates' pin coverage guard no longer asks the coming release to
   pin a report closed as already fixed: an issue labelled `released:<tag>`
@@ -2977,16 +2977,16 @@
   `guideRender`, `guidePlace`, `guideAnchor`, `guideTakes`, `guidePerson`,
   `guideInset`, `guideUpRow`, `guideShows`, `guideSpace`, and `guideTitle`,
   `guideRow` and `guideProgress`) and sits under any skin: the layout's hook
-  answers first, then the skin's, then Polestar's own. The choice is
-  `ui.layout` (`Theme.SetLayout(id)`; unset is Polestar's own layout). A
-  `Polestar_Layout_<Name>` addon names its layouts with
-  `## X-Polestar-Layout`, may load on demand, and is left out of the install
+  answers first, then the skin's, then PolestarPlus's own. The choice is
+  `ui.layout` (`Theme.SetLayout(id)`; unset is PolestarPlus's own layout). A
+  `PolestarPlus_Layout_<Name>` addon names its layouts with
+  `## X-PolestarPlus-Layout`, may load on demand, and is left out of the install
   check's version warning. Capability `layouts`. No layout is in use until a
   player picks one.
-- Skin API 2: a layout gives defaults for any of Polestar's settings but
+- Skin API 2: a layout gives defaults for any of PolestarPlus's settings but
   `ui.layout` and `ui.skin` (`defaults = { ["guideWindow.tabs"] = false, ...
   }`) instead of hiding parts the player can set. A setting reads the player's
-  value, then the layout's default, then Polestar's; a reset goes back to the
+  value, then the layout's default, then PolestarPlus's; a reset goes back to the
   layout's default.
 - Skin API 2: a layout can put its own card in the guide window's Presets
   (`preset = { label, help, set }`, capability `layouts.preset`). Picking it
@@ -3003,7 +3003,7 @@
   heading, a goals area that never scrolls, the class quest card on the
   chain's first step only, a notice without its ×, Along the way, the XP row
   and the Journey in compact mode, and `markWash`: the row the arrow points at
-  lit by a wash instead of the bar). `Polestar.UI.GuideFrame.MarkRow(row, on)`
+  lit by a wash instead of the bar). `PolestarPlus.UI.GuideFrame.MarkRow(row, on)`
   marks a row a layout draws itself; `guidePlace "classCard"` places the class
   quest card. A skin or layout addon that loads on demand loads when picked
   (thanks TTik3r, #2442).
@@ -3023,7 +3023,7 @@
   them.
 - `forge data gear` builds from release-safe sources only: Forever's item
   stats from the Forever client's tables (`--build`, the client tables
-  Polestar already caches, with the rows the server pushed, exported by
+  PolestarPlus already caches, with the rows the server pushed, exported by
   `forge gamedata hotfix` into `data/sources/hotfix/<build>/`), racial traits
   from the client's racial spells, and which quests reward which gear from
   the Codex
@@ -3117,9 +3117,9 @@
   their last logout") reads in your language again on German, Spanish,
   French, Korean, Portuguese, Russian and Chinese clients. Since Forever's
   client stopped giving addons the realm name it showed in English.
-- Polestar Client clears the 127 `Polestar_Nav_R…` walking-map folders
-  Polestar 0.4.2 installed once Polestar no longer ships them, so they leave
-  your AddOns folder and the in-game AddOns list when Polestar is updated or
+- PolestarPlus Client clears the 127 `PolestarPlus_Nav_R…` walking-map folders
+  PolestarPlus 0.4.2 installed once PolestarPlus no longer ships them, so they leave
+  your AddOns folder and the in-game AddOns list when PolestarPlus is updated or
   repaired. A folder of that name you made yourself, with another title in
   its .toc, is never touched (#3396).
 - The Dungeons page no longer reads "Speak with Speak with …" for a quest
@@ -3190,13 +3190,13 @@
 - A long menu's filter box no longer takes the keyboard as the menu opens,
   so the keys you move with keep moving you; click the box to type in it
   (thanks Soggy, #3371).
-- The AddOns list is back to a handful of Polestar entries: the 127 "Polestar
-  Nav [..]" walking map folders 0.4.2 added are inside Polestar Nav (Eastern
-  Kingdoms) and Polestar Nav (Kalimdor) again, and the arrow walks exactly the
+- The AddOns list is back to a handful of PolestarPlus entries: the 127 "PolestarPlus
+  Nav [..]" walking map folders 0.4.2 added are inside PolestarPlus Nav (Eastern
+  Kingdoms) and PolestarPlus Nav (Kalimdor) again, and the arrow walks exactly the
   same routes as in 0.4.2. If you install by hand, delete the old
-  Polestar_Nav_R folders from Interface/AddOns; Polestar says so at login
+  PolestarPlus_Nav_R folders from Interface/AddOns; PolestarPlus says so at login
   while any are left (#3396).
-- At level 60 Polestar no longer opens a leveling guide by itself at login
+- At level 60 PolestarPlus no longer opens a leveling guide by itself at login
   when you have none open; Start guide still opens one when you want it
   (thanks Fyurie, #3395).
 - The guide window no longer labels steps with a quest level ("Level 38
@@ -3222,7 +3222,7 @@
   Hillsbrad Foothills, whose beasts all need 105 or more. Every gathering
   guide now picks only zones with something to gather from the first point of
   each range (thanks Svenssonraze, #3355).
-- Updating Polestar in the middle of a guide opens it on the step you were
+- Updating PolestarPlus in the middle of a guide opens it on the step you were
   on again, not up to 88 steps back at a quest the update added behind you:
   steps the guide had trimmed for your character (quests you could not take
   yet) are recognised after the update too. A guide the update reworked no
@@ -3379,7 +3379,7 @@
   and Unholy, #2923, #3167, #2714).
 - "Show in quest log" now opens the map at the quest's zone with the quest
   selected in the log (its details are one click away there). Opening the
-  quest's details page from Polestar left the map's quest markers blocked in
+  quest's details page from PolestarPlus left the map's quest markers blocked in
   combat while that page stayed open, with "action blocked" errors in the bug
   report (#2924, thanks Soggy).
 - Riverglades: Helping Hands is marked as an escort, so While you're here no
@@ -3392,9 +3392,9 @@
   Western Plaguelands' map and sent the arrow the long way round to his hut
   (thanks Mokii, #2943).
 - Pause: with "No quest automation while paused" on, the flight master waits
-  too while Polestar is paused. It no longer opens the flight map from the
+  too while PolestarPlus is paused. It no longer opens the flight map from the
   gossip or takes the marked flight by itself; you pick both, and both come
-  back when Polestar resumes (thanks Schtenk).
+  back when PolestarPlus resumes (thanks Schtenk).
 - Shen'dralas: While you're here no longer sends the Partially Digested
   Collar to Liranne before Mordent Evenshade's pylons quests are done, when
   she isn't there yet (thanks Sekyno, #2946).
@@ -3685,7 +3685,7 @@
 - A Matter of Time now lists all fifteen Temporal Parasites needed at the
   Andorhal grain silos (thanks Nostaroi).
 - A "Go to" step with a known height (a cellar's stairs, an upper floor)
-  counts as reached only on its floor when the game tells Polestar how high
+  counts as reached only on its floor when the game tells PolestarPlus how high
   you stand. When it doesn't (no height, a height of 0, or the same height
   wherever you walk), the step counts as reached within its radius on the
   map as in 0.4.1, and the arrow shows no "up" or "down" for it, so no step
@@ -3786,7 +3786,7 @@
   are about three levels over you when the guide gets there; Winterfall
   Spirit Beads goes with Winterfall Activity.
 - The arrow keeps planning walks after a client patch. On a game build
-  newer than Polestar's enemy-town data, every walk was refused: the arrow
+  newer than PolestarPlus's enemy-town data, every walk was refused: the arrow
   found no way on foot, and travel times and route choices fell back to
   rough guesses. Walks are now checked against the other faction's towns
   and guarded hubs on any game build.
@@ -3845,7 +3845,7 @@
   carry over to the new realm-less entries the first time each character logs
   in, and the Characters page reads "3 characters" instead of "3 characters
   on " with nothing after it. If two saved characters share a name (one name
-  on two realms), Polestar can't tell which one you are, so it keeps both and
+  on two realms), PolestarPlus can't tell which one you are, so it keeps both and
   says so under the list rather than merging them.
 - The instance counter no longer trusts the scrambled parts of creature IDs
   across a reload or relog, or when two creatures of one visit disagree, so a
@@ -4042,7 +4042,7 @@
   Duskwood visits' way, and Velinde Starsong and Velinde's Effects are done on
   a short Darnassus hop at the end of the second Ashenvale visit, where
   Thyn'tel Bladeweaver also gives The Barrens Port for Ratchet.
-- Moving on to the next step no longer stutters while Polestar weighs the
+- Moving on to the next step no longer stutters while PolestarPlus weighs the
   nearest trainer, vendor or hand-in by travel time. Each walk on the way is
   checked against the other faction's towns once and remembered, instead of
   again for every choice it compares, so a step change takes about half as
@@ -4070,7 +4070,7 @@
 - Stranglethorn Vale: The arrow leads to where Young Panthers gather across
   the river on both routes, and to the eastern Stranglethorn Tiger group
   on the Horde route (thanks cameronmoten, #2706).
-- Fights cost Polestar less: it now listens only to your own auras and
+- Fights cost PolestarPlus less: it now listens only to your own auras and
   spell casts instead of every nameplate's, so its saved answers (quest
   objectives, bags, the step's view) last through a fight instead of being
   worked out again dozens of times a second. Quest objective lines are
@@ -4082,7 +4082,7 @@
   bar counts the guide in a fraction of the work, which mattered most on
   long guides.
 - Less hitching when you talk to an NPC: a gossip window at an NPC your
-  current step has nothing to do with no longer makes Polestar work out the
+  current step has nothing to do with no longer makes PolestarPlus work out the
   whole step first.
 - Sunken Temple pick-up guide: The Ancient Egg's egg is shown in The
   Hinterlands, where it lies, and no longer near Hammerfall in Arathi
@@ -4173,7 +4173,7 @@
   Missing faction ownership alone no longer blocks a mapped walk.
   Guard checks are available immediately, even when logging in during combat,
   without loading a continent's walking maps.
-- If a waypoint arrow would point straight through an enemy town, Polestar
+- If a waypoint arrow would point straight through an enemy town, PolestarPlus
   keeps its own guidance instead. Boarding a flight no longer hands the
   destination to another arrow as if you were meant to walk there.
 - The arrow waits for a walking route instead of pointing straight at the
@@ -4268,7 +4268,7 @@
   layers: a correction of a step only those layers have is left out instead of
   stopping the build (thanks AbaddonAbatu, #3029).
 - Walks in the six capitals can now be scored against players' recorded walks:
-  `node tools/polestar.js nav city gate` (private recordings stay outside the
+  `node tools/polestarplus.js nav city gate` (private recordings stay outside the
   repository).
   A replay that would load shipped trails now requires the training-only
   layer, so walkers held out for scoring do not influence the result.
@@ -4286,7 +4286,7 @@
   each city. `questdb_memory` builds the quest id list before the collector
   stops, so `read` no longer counts a doubling of Lua's string table
   (256 KiB) that the list's throwaway strings set off.
-- `polestar playtest --persona update` plays the update as a client sees
+- `polestarplus playtest --persona update` plays the update as a client sees
   it: every quest in the log carries the lines the game gives it on accept,
   not only the ones the old guide worked (a quest the last release took
   for a later guide, such as Crocs of the Sky in the Wetlands or Tiger
@@ -4378,10 +4378,10 @@
 - The guide window's "quests aren't part of your route" line closes with its
   ×: it stays away until more quests are off your route. A click on the line
   still opens them to clean up (thanks TTik3r, #2829).
-- New `/polestar perf` helps find what makes the game stutter: while it is on,
-  Polestar times its own work and notes every slow moment, which event caused
-  it and what the game's addon profiler saw, and `/polestar report` (or
-  `/polestar perf report`) then includes it for you to paste. It is off unless
+- New `/polestarplus perf` helps find what makes the game stutter: while it is on,
+  PolestarPlus times its own work and notes every slow moment, which event caused
+  it and what the game's addon profiler saw, and `/polestarplus report` (or
+  `/polestarplus perf report`) then includes it for you to paste. It is off unless
   you turn it on, and off again after a reload.
 - Brazilian Portuguese: the 83 interface texts still in English are
   translated: riding directions, the target list's looks, quest XP on the XP
@@ -4411,14 +4411,14 @@
   the Corrupted Kor Gem the arrow now leads to the north end of the Zoram
   Strand, where you swim into the flooded ruins, instead of up onto the ridge
   over Blackfathom Deeps (#2203, thanks Mîku).
-- Freedoom Arcade by petllama comes with Polestar: on a flight with a minute
+- Freedoom Arcade by petllama comes with PolestarPlus: on a flight with a minute
   or more to go, a small card under the flight timer asks "Do you want to play
   Doom while waiting?". Play opens three levels of Freedoom in a window in
-  your Polestar look, loaded only then. 10 seconds before you land (and on
+  your PolestarPlus look, loaded only then. 10 seconds before you land (and on
   the landing, or if a fight starts) the game is saved, paused and closed so
   your keys steer again, and /doom carries on where you were. With
-  petllama's own Freedoom Arcade addon installed, Polestar opens that one,
-  all 36 levels. /polestar arcade and the guide window's menu open it any
+  petllama's own Freedoom Arcade addon installed, PolestarPlus opens that one,
+  all 36 levels. /polestarplus arcade and the guide window's menu open it any
   time. Integrations > Freedoom Arcade turns the offer off: then nothing of
   it is made or loaded on a flight (thanks petllama, #2228).
 - Lookup and the dungeon pick-up guides: a quest target that an item calls
@@ -4624,7 +4624,7 @@
 - A quest's tooltip lists every follow-up on a line of its own: with three
   or more after "Leads to", the later ones were drawn over each other
   (thanks troders).
-- In a group, Polestar no longer accepts an escort quest for you: the
+- In a group, PolestarPlus no longer accepts an escort quest for you: the
   escort starts the moment it is taken, so you take it yourself once the
   group is ready. Alone it is taken as before (thanks DexeeXI).
 - The Hinterlands & Blasted Lands (Alliance): Facing Negolash gets his
@@ -4742,7 +4742,7 @@
   down to them, hiding Choose guide above (#2647, thanks Alaira).
 - The guide window has its own Text size now, on its page in the settings
   (Guide window > Window, beside Scale), so you can make the guide's text
-  bigger or smaller without changing the rest of Polestar's. The Text size
+  bigger or smaller without changing the rest of PolestarPlus's. The Text size
   under Theme > Text sizes everything else, the class quest card included.
   Your guide window keeps the size it had (thanks tbasten, #1777).
 - The guide no longer sends you to hand in a quest whose work it never
@@ -4756,7 +4756,7 @@
 - The Guides window's sidebar no longer keeps an old search's counts when
   you switch sections: Lookup's kinds count what the empty search box shows
   as soon as you come back (#2769, reported by Liquidor).
-- A Hunter's melee weapon says, under Polestar's score on a quest reward
+- A Hunter's melee weapon says, under PolestarPlus's score on a quest reward
   choice or while its weapon skill is low, that a Hunter's ranged damage uses
   its stats, not its damage (thanks Colored McLovin).
 - An import string whose guide has a long note that names someone in the
@@ -4789,7 +4789,7 @@
   the guide window's XP line once instead of twice. Crossing into a subzone or
   a building on the way no longer redraws the whole route when the way stays
   the same.
-- Polestar_Nav holds less memory after a walk: about 12 MB less on the
+- PolestarPlus_Nav holds less memory after a walk: about 12 MB less on the
   Eastern Kingdoms while it rests between searches, and its search trees
   are smaller (#2531).
 - No more stutter on every kill while a "pick up the quests" guide (or another
@@ -4801,7 +4801,7 @@
   EllesmereUI. Active, repeatable, and upcoming guide quests are excluded from
   the red border. Hover a red item to see why it was marked (thanks RikyZ90,
   #2528).
-- Polestar makes much less garbage while you stand, walk and loot: it reads a
+- PolestarPlus makes much less garbage while you stand, walk and loot: it reads a
   quest's objectives from the game once per update instead of once per guide
   line that counts them, so the game's memory cleanup runs less often.
 - Quest tooltips can say how often a mob drops the quest item you still
@@ -4815,9 +4815,9 @@
   Questing > Quests > Quest log and tooltips > "Quest givers and turn-ins";
   off by default (thanks lichuu, #2233).
 - Quest tooltips can show each quest once. The game names a mob's or
-  object's quests itself, so with Polestar's quest lines every objective read
+  object's quests itself, so with PolestarPlus's quest lines every objective read
   twice. With Options > Questing > Quests > Quest log and tooltips > "Replace
-  the game's quest lines" on, the game's own lines for the quests Polestar
+  the game's quest lines" on, the game's own lines for the quests PolestarPlus
   names are left out. The lines of other quests stay, and all of them in a
   group, where they show your party's progress. Off by default (thanks
   lichuu, #2233).
@@ -4846,7 +4846,7 @@
   the portal instead of sending you down the Undervator into the Undercity and
   back up the south lift (#2516).
 - When the route comes back to a zone and its quests there need one you
-  missed on the earlier visit (you started Polestar in between, or skipped
+  missed on the earlier visit (you started PolestarPlus in between, or skipped
   that guide), the guide now brings that quest back first, shown only if you
   don't have it: Test of Faith in Thousand Needles, Welcome to the Jungle in
   Stranglethorn, Scarlet Diversions at the Bulwark, Gadgetzan Water Survey in
@@ -4854,8 +4854,8 @@
   Horde; Washed Ashore in Darkshore, Worgen in the Woods in Duskwood, Scaring
   Shaky in Booty Bay, The Thirsty Goblin in Gadgetzan and The Wildlife Suffers
   Too for the Alliance. Characters who did the earlier visit see no change.
-- When an update leaves Polestar Settings or Polestar Looks switched off in
-  the AddOns list, Polestar now asks at login to turn them back on and
+- When an update leaves PolestarPlus Settings or PolestarPlus Looks switched off in
+  the AddOns list, PolestarPlus now asks at login to turn them back on and
   reload, and asks again when you open Options, instead of only printing a
   chat line (#2594).
 - Shamans looking up an Earth, Fire, Water or Air Totem now open the existing
@@ -4864,7 +4864,7 @@
   of a generated quest guide (thanks Logan for the report, #2331, and
   shacklef00rd, #2429).
 - With Shortest Path Forever installed, a spot you Shift- or Alt-click on the
-  world map that it finds no way to is now guided by Polestar's arrow, instead
+  world map that it finds no way to is now guided by PolestarPlus's arrow, instead
   of the arrow staying on the guide's objective with nothing leading to the
   spot (#2028).
 - Skip grey quests now goes by the XP Forever pays: a quest still paying full
@@ -4880,7 +4880,7 @@
 - The target button and the step key give a fallback enemy its enemy icon
   instead of the NPC's star, and a fallback NPC its own icon. Cycling icons
   follow the target actually found (thanks swork1, and shacklef00rd, #2176).
-- In a fight, drag the Polestar mark beside the target list to pick a new
+- In a fight, drag the PolestarPlus mark beside the target list to pick a new
   spot for the buttons: an outline shows where, and they move there when the
   fight ends (thanks cameronmoten, #2581).
 - The target list can be smaller: Settings > Questing > Buttons > Targeting >
@@ -4905,7 +4905,7 @@
   boss, with its four tablets and the barrier, then every hand-in (thanks
   creazy231, #2453).
 - Expanded Traditional Chinese guide translations, thanks to the
-  Polestar Chinese community.
+  PolestarPlus Chinese community.
 - Transmogrifiers appear in Nearby Services and the opt-in service POI layer
   on the world map and minimap.
 - The travel arrow no longer calls Grenka Bloodscreech's mesa in western
@@ -4931,19 +4931,19 @@
 - A `buff <spell> ["Name"]` goal is done while that aura is on the character
   and kept once its step had it; `buff … off` waits until it is gone. `when
   buff <spell>` and `when !buff <spell>` make a step depend on an aura: ask
-  for the blessing only while it is not on. Pack format 11, Polestar 0.4.1.
+  for the blessing only while it is not on. Pack format 11, PolestarPlus 0.4.1.
   (thanks DomGrieco, #2501)
 - Two goals: `deposit <item> [xN]` (put an item in the bank: done once the
   bags hold none, or the bank holds N) and `equip <item>` (wear it; `off`
   to take it off). And two conditions: `when equipped <item>` and `when
-  indoors`. Polestar only looks and counts: the player moves and equips.
-  Pack format 11, Polestar 0.4.1. (thanks DomGrieco, #2502)
+  indoors`. PolestarPlus only looks and counts: the player moves and equips.
+  Pack format 11, PolestarPlus 0.4.1. (thanks DomGrieco, #2502)
 - `either` after two or more goals of a step makes them alternatives: the
   step is done when any one of them is (one of two quests a giver offers,
   any one of several items, the boat or the tunnel). A quest taken as one of
   such a set holds its later steps only for the players who took it, and
   quests that close each other no longer draw a lint warning as one set.
-  Pack format 11, Polestar 0.4.1. (thanks DomGrieco, #2500)
+  Pack format 11, PolestarPlus 0.4.1. (thanks DomGrieco, #2500)
 - `loop` now places a `skill` goal on the step's `goto` points too, so a
   gathering round is searched point by point as a kill or collect is. In a
   step with no kill, collect, interact or skill goal it places the `accept`,
@@ -4956,17 +4956,17 @@
 - `when rep <Faction> <Standing>` makes a step, a `skipto` or a `next` option
   depend on a standing, and `<Standing>+<points>` (`Revered+12000`) asks for
   points inside it, on the predicate and on the `rep` goal, which counts
-  toward them. Pack format 11, Polestar 0.4.1. (thanks DomGrieco, #2501)
+  toward them. Pack format 11, PolestarPlus 0.4.1. (thanks DomGrieco, #2501)
 - `upto <N>` after a goal with `quest Q.O` ends the goal at N of the
   objective's count, so an objective worked in several places can have a
   step for each (`kill 6 quest 7.1 upto 4` at the first camp, the rest at
-  the second). Pack format 11, Polestar 0.4.1. (thanks DomGrieco, #2503)
+  the second). Pack format 11, PolestarPlus 0.4.1. (thanks DomGrieco, #2503)
 - Honest playtests and Forge judge respect the named hearth binding in
   step conditions. After setting home, `when bound` and `when !bound` no
   longer take or skip a step regardless of the place it names (thanks
   shacklef00rd, #2209).
 - `forge guide lint` checks the kinds of step players kept getting stuck on,
-  as errors in Polestar's guides (warnings in other packs and in `compile`):
+  as errors in PolestarPlus's guides (warnings in other packs and in `compile`):
   a required hand-in taken straight from the bags with no `when has` for its
   item, a gated step that hands its item over before its other goals, a
   `kill` on a talk objective, a hand-in no earlier goal works, an accept the
@@ -4997,7 +4997,7 @@
   route plans only warn when a figure is over budget; everything else they
   check still fails. The release gate enforces the budgets on a quiet machine
   (`rust/scripts/timing-budgets.sh`, docs/RELEASING.md step 3).
-- `node tools/polestar.js flow-diff --base <ref>` plays the leveling route
+- `node tools/polestarplus.js flow-diff --base <ref>` plays the leveling route
   before and after a change, each tree through its own engine, and shows
   what the change does to the route's flow: the zones each guide walks, new
   trips back into a zone the route had left, steps that send the player far
@@ -5032,10 +5032,10 @@
   CONTRIBUTING.md, "Merge conflicts", says how to settle each shared file.
 - `broad.js run --spf <checkout>` runs the broad walk sample on Shortest Path
   Forever's own router and walking maps from a local checkout, measured the
-  same way, and `compare` lists the walks it finds that Polestar's do not. The
+  same way, and `compare` lists the walks it finds that PolestarPlus's do not. The
   table splits steep stretches into climbs (up over 50 degrees for 4+ yards)
   and ledge drops.
-- `polestar playtest --persona` plays the guides as imperfect players: one
+- `polestarplus playtest --persona` plays the guides as imperfect players: one
   who skips a step, loses a quest item, did a quest before the guide offers
   it, updates mid-guide from the last release, or starts the route at a
   guide with nothing from the guides before it. A play is stuck when the
@@ -5076,7 +5076,7 @@
   level, just as the simulator does, instead of reporting every recorded
   goal and including later travel in its findings (thanks shacklef00rd,
   #2177).
-- `forge guide lint` flags an accept in Polestar's leveling guides whose
+- `forge guide lint` flags an accept in PolestarPlus's leveling guides whose
   prerequisite only an earlier guide's visit to the same zone brings, unless
   the guide brings the prerequisite back itself before it (steps
   `when !turnedin`) or data/route-fixes.json records why it stays out
@@ -5139,14 +5139,14 @@
   worked out the whole route again on every quest update; it now keeps it
   until the guides you have open change. The bag glow and the item buttons
   also share one look at the step after a quest update instead of each
-  building their own. A kill costs Polestar less time than it did before
+  building their own. A kill costs PolestarPlus less time than it did before
   0.4.0.
 - From level 40 until you learn to ride, looting coins no longer redraws the
   guide window each time: the riding reminder's balance is redrawn only when
   your gold figure changes.
 - The travel planner and the map position no longer work on a run speed or a
   position the game keeps secret (in some fights and places): the game blocked
-  those reads and logged them against Polestar (#2533).
+  those reads and logged them against PolestarPlus (#2533).
 
 ### For contributors
 
@@ -5163,7 +5163,7 @@
 ### For players
 
 - On a Simplified Chinese client, Forever's own quests, NPCs and objects that
-  Polestar showed in English read in Chinese, with the names the game client
+  PolestarPlus showed in English read in Chinese, with the names the game client
   itself shows players, and seven names that differed from the client's are
   corrected, such as Chastise (惩击) (thanks nepyanbin, #1448).
 - The arrow now treats Alterac Mountains as dangerous up to level 26 and
@@ -5175,8 +5175,8 @@
   leads out of Stonesplinter Valley to the door of his bunker at the tunnel
   post, then straight to him inside, instead of drawing a straight line
   across the hills (#1506).
-- Adjust Polestar's stat weights for your spec: Options > Questing > Rewards &
-  gear > Adjust weights (or `/polestar gear adjust`) lists every weight.
+- Adjust PolestarPlus's stat weights for your spec: Options > Questing > Rewards &
+  gear > Adjust weights (or `/polestarplus gear adjust`) lists every weight.
   Change one, or add a stat; a changed weight is marked with a dot and goes
   back on its own (its reset button names the default), and Revert to default puts them all back. An adjusted spec reads
   "(adjusted)" in the menu and on tooltips (#1529).
@@ -5218,14 +5218,14 @@
   Alliance tip that put the chest among the Shadowforge dwarves is corrected
   (#1791).
 - While you're here no longer asks you to learn a flight path you may already
-  have. Polestar knows your flight paths from the flight map, so on a
+  have. PolestarPlus knows your flight paths from the flight map, so on a
   continent where you haven't opened a flight map since installing it, it
   doesn't suggest flight paths to learn, and the map's flight master
   tooltips don't call them undiscovered. Open the flight map once at any
   flight master there: from then on it suggests only the ones you really
   don't have. (#1795)
-- The arrow takes the flights you probably have, even before Polestar has
-  seen them. Polestar learns your flight paths from the flight map, so on a
+- The arrow takes the flights you probably have, even before PolestarPlus has
+  seen them. PolestarPlus learns your flight paths from the flight map, so on a
   continent where you haven't opened one since installing it, it used to
   walk you a long way (Darkshore to Ashenvale on foot instead of the flight
   from Auberdine to Astranaar). It now plans flights to the flight masters
@@ -5446,7 +5446,7 @@
   German), money with its own coin symbols, and class names in capitals with
   their accents on the level-up and class quest cards ("JÄGER", "PRÊTRE").
 - Dead in a dungeon or raid, the death helper never sends you to the Spirit
-  Healer: it leads you back to the entrance, however far, and where Polestar
+  Healer: it leads you back to the entrance, however far, and where PolestarPlus
   doesn't know the entrance (some of Forever's own dungeons, or Lookup turned
   off) it says your corpse is inside and to run back in, without pointing the
   arrow anywhere.
@@ -5458,7 +5458,7 @@
   profile's picture so its name stays whole, and the settings' previews show
   their sample names in your client's language.
 - One kill and one quest read in the singular in the XP tracker and in
-  /polestar xp, and syncing your party again too soon says to wait 1 second.
+  /polestarplus xp, and syncing your party again too soon says to wait 1 second.
 - Make room in your quest log and Finished quests you're still carrying keep
   to the screen with a full or messy quest log: the quests scroll inside the
   window, its close button and buttons stay in reach, and a quest whose name
@@ -5487,19 +5487,19 @@
   spec group your talent frame shows as active, counting the points in each
   column's talents, so a Mage with 25 Arcane points and 2 in Frost is scored
   for Arcane, not for the Mage default, Frost. It also reads them again when
-  they load after you log in. `/polestar gear spec` shows how it read them,
+  they load after you log in. `/polestarplus gear spec` shows how it read them,
   for a bug report. (#2086)
 - Gear advice for Enhancement Shamans counts Mental Dexterity: with points in
   it, Intellect is worth the attack power it gives you (a third, two thirds or
   all of it, as the 12 November patch notes set the talent), so mana gear with
-  Intellect scores higher for your melee. `/polestar gear spec` shows what the
+  Intellect scores higher for your melee. `/polestarplus gear spec` shows what the
   talent added. (#2090, thanks k-dannemand)
 - Uldaman's pick-up guide leaves out Indurium Ore, which pays a few silver and
   no experience, and with it the Mirage Raceway quests it was reached through,
   such as Keeping Pace (thanks Fyurie, #2092, #2091).
 - A bug report now lists the settings you changed from their defaults, so a
   setting you turned can be told from a bug: each by its key, the ones that
-  change what Polestar does first, your looks summed up in one line, and
+  change what PolestarPlus does first, your looks summed up in one line, and
   "all defaults" when you changed nothing. A long list stays short in the
   report and comes in full on the issue the Discord bot files. Settings only:
   no character names, chat, account or realm (#2093).
@@ -5510,7 +5510,7 @@
 - The way back to your corpse now ends on the floor you died on: a corpse in a
   basement or a cave leads you in through its entrance instead of over the
   hill above it (thanks Agentringmuskel, #2106).
-- With ClassicUI Forever, the game menu's Polestar button takes ClassicUI's
+- With ClassicUI Forever, the game menu's PolestarPlus button takes ClassicUI's
   red button and its size the first time you open the menu, not a wide dark
   box (thanks Rovouko, #2109).
 - Dungeon hand-in and pick-up guides no longer send you to take a quest that
@@ -5528,9 +5528,9 @@
   poison vendor) and back to Master Apothecary Faranell, and such a quest
   already in your log gets the same steps (thanks TrustmeXD, #2173).
 - On a continent where you haven't opened a flight map since installing
-  Polestar, the guide window now asks you to, once the route takes a flight
+  PolestarPlus, the guide window now asks you to, once the route takes a flight
   from or to a flight master you may have there: open any flight master's
-  map on that continent once, and Polestar knows which flight paths you have.
+  map on that continent once, and PolestarPlus knows which flight paths you have.
   The notice goes as soon as you do; closed, it stays closed on that
   continent. (#2189, thanks punkp)
 - Searing Gorge: the spiders Fiery Menace! counts are called Searing Lava
@@ -5542,9 +5542,9 @@
   Virulent Blood of Agamaggan from inside the dungeon (thanks gabriel
   pasternak, #2204).
 - Searching the game's Options (Esc, Options) no longer makes the game block
-  its Discord sign-in row and blame Polestar or the Polestar Recorder, which
-  bug reports listed as "blocked in Polestar: IsUserOAuthed()". Polestar's
-  key bindings keep their own Polestar section in Options, Keybindings, and
+  its Discord sign-in row and blame PolestarPlus or the PolestarPlus Recorder, which
+  bug reports listed as "blocked in PolestarPlus: IsUserOAuthed()". PolestarPlus's
+  key bindings keep their own PolestarPlus section in Options, Keybindings, and
   the search finds them by their names (thanks swork1 and Bennistrov, #1996,
   #2207).
 - Stranglethorn Vale (Horde 40-50): the Wild Shore step says the Bloodsail
@@ -5627,8 +5627,8 @@
   Guide > Window > Dynamic Questing > Sell and repair reminders (on by
   default) sets when it counts your bags as nearly full and your gear as
   worn (#2344, thanks Caliber for the idea).
-- Updating Polestar in the middle of a guide no longer hides steps you have
-  not done: a changed step Polestar could not match to the old guide was
+- Updating PolestarPlus in the middle of a guide no longer hides steps you have
+  not done: a changed step PolestarPlus could not match to the old guide was
   taken for a new one and passed, with every quest in it, and the route
   jumped ahead (Redridge's Lakeshire pick-ups). Steps you have done show as
   done, not as gone. A hand-in waiting for a quest you carry, such as
@@ -5754,7 +5754,7 @@
   the scorpid and Dredge work, Radley and Durgen, Gahrron's cauldron and
   Redpath's Shield where their work is; many camps get a Careful tip.
 - Every Alliance guide's level range is the level the route arrives at and
-  leaves at, so Polestar suggests the right guide when you start part-way.
+  leaves at, so PolestarPlus suggests the right guide when you start part-way.
 - Tanaris and the Hinterlands (Alliance 45-48): Darnassus comes straight after
   Tanaris, by the gryphon to Auberdine, before the boat to Menethil Harbor and
   the Hinterlands. Favored of Elune?'s Wildkin Feathers are picked up in the
@@ -5957,9 +5957,9 @@
   with an auction house, once per visit, a reminder lists what the quests
   ahead in your guide and in your quest log still need, with a button that
   points the arrow at the auctioneer. The guide window's menu and
-  `/polestar ah` show the list any time. Turn it off under Options >
+  `/polestarplus ah` show the list any time. Turn it off under Options >
   Questing > Quests > Auction house buys.
-- BagSmith's Icons and List views show Polestar's gear upgrade arrows, quest
+- BagSmith's Icons and List views show PolestarPlus's gear upgrade arrows, quest
   item marks, current-step item glows and locks for items kept for later steps.
   Arrange the marks in BagSmith's Settings > Item Icons > Icon Corners (thanks Jeor, #2183).
 - The Barrens (Horde): Harpy Raiders now points you at the Witchwing Harpies
@@ -5975,7 +5975,7 @@
   sits beside General Twinbraid (30) and his Officers, two levels over you on
   the road to the Great Lift.
 - Problem reports: when the game blocks something its own code did after
-  Polestar touched it, the report names the blocked function and the game's
+  PolestarPlus touched it, the report names the blocked function and the game's
   line, so even an "UNKNOWN()" can be traced (thanks Xaden Ryan).
 - Guides hand a breadcrumb quest in before taking the quest it leads to. The
   game does not offer that quest while its breadcrumb is still in your log,
@@ -6000,26 +6000,26 @@
   carries you without a flight path, the arrow no longer looks for a new walk
   every few seconds; it looks once you're off. On the way in to Dalaran those
   searches started from the air, found walks nobody could take, and made
-  Polestar's memory climb.
+  PolestarPlus's memory climb.
 - City dungeons are their faction's only: Ragefire Chasm and the Ruins of
   Lordaeron for the Horde, The Hall of Thanes and the Stockade for the
   Alliance. The other faction is never shown one under For your level or
   told by the dungeon heads-up that it is open.
 - The class quest card shows the quest's own level: The Horn of Xelthos read
   "ROGUE · LEVEL 1" because any level may take it, and now reads "LEVEL 23".
-- Polestar Client's Activity page no longer marks a failed upload as sent
+- PolestarPlus Client's Activity page no longer marks a failed upload as sent
   again when only a different account has uploaded. Retry times now follow
   the same account (thanks shacklef00rd, #2185).
-- Polestar Client's Update all count and Addons sidebar badge include only
+- PolestarPlus Client's Update all count and Addons sidebar badge include only
   updates it can install together. Community guides with changed publishers
   or folders still wait for separate confirmation on Community Guides, and
   no longer advertise an empty bulk update (thanks shacklef00rd and PRDesrochers, #2182).
-- Polestar Client says why when it can't reach the community site or GitHub
+- PolestarPlus Client says why when it can't reach the community site or GitHub
   (checking for community guide, addon or client updates, and downloads): a
   DNS failure, a refused or reset connection, a certificate it can't check,
   or a timeout, plus what to try, instead of only "error sending request".
   A wrong clock on your PC is named.
-- Polestar Client no longer keeps your GPU busy beside the game: minimized,
+- PolestarPlus Client no longer keeps your GPU busy beside the game: minimized,
   closed to the tray, or left unfocused for 20 seconds, it stops every
   animation, and on an open page the band's stars and the status light
   settle within half a minute instead of animating forever. Only work in
@@ -6230,8 +6230,8 @@
 - Eastern Plaguelands (Alliance 59-60): the last top-up is in Terrordale right
   after Egan, while you stand there, instead of a ride back north from Caer
   Darrow at the very end.
-- Changing Polestar's Text size no longer changes the text you're typing in
-  the chat box: Polestar's text fields (search, copy, import, report, gear
+- Changing PolestarPlus's Text size no longer changes the text you're typing in
+  the chat box: PolestarPlus's text fields (search, copy, import, report, gear
   scales and profile fields) now draw with a font of their own (#1896,
   thanks dogacaral).
 - Horde 50-60 (Silithus guide's Plaguelands stop): Alas, Andorhal is now asked
@@ -6245,7 +6245,7 @@
   Miners and Prowlers above it, the level 9-10 Prowlers wait for the walk back
   to Guard Thomas, and the Eastvale Logging Camp warns about Elmpaw, a level
   12 elite.
-- With ErgoBars installed, Polestar can follow its look: its accent by
+- With ErgoBars installed, PolestarPlus can follow its look: its accent by
   default, and its panel color (the ErgoBars color scheme) and font when you
   choose them (thanks AlverezYari).
 - On an escort the arrow no longer suggests the Hearthstone, a class teleport, a flight or a boat, which leave the escorted NPC behind and fail the quest: from the accept until the escort is done, the route walks. Barrens: on Free From the Hold, out of Northwatch Hold, it said to hearth.
@@ -6265,20 +6265,20 @@
   the collectibles guides and the miscellaneous, exploration and legacy
   guides are translated (thanks Reaperwest, #2237, #2240, #2245, #2247,
   #2248, #2249 and #2250).
-- Polestar Experimental now has Mount Hyjal (levels 57-60) for the
+- PolestarPlus Experimental now has Mount Hyjal (levels 57-60) for the
   Alliance, as one guide: the Tainted Foothills and Felblood Scar; Barkskin
   Burrow, Elderwild and the Cradle of Tranquility; then the Shrine of
   Aviana, Dae'gun and the Summit of Eternity. The zone's elite quests are a
   choice you make (do them with a group or skip them). It is written from
   Forever's quest data and the first recording of the zone, so some steps
   are not checked in game yet: the guide says so where it matters, and
-  Polestar's Discord and GitHub take your corrections.
-- Polestar Experimental comes with Polestar: guides for Forever's new zones
+  PolestarPlus's Discord and GitHub take your corrections.
+- PolestarPlus Experimental comes with PolestarPlus: guides for Forever's new zones
   while they are still being written and tested (alpha), for now Mount Hyjal
   for the Alliance. They are on for everyone and show in the guide menu with
   our own guides, under Leveling in their level band. In the list each
   carries a small Forever mark (hover it for what the guide is); its details
-  show a purple Experimental chip. Polestar never suggests them, never picks
+  show a purple Experimental chip. PolestarPlus never suggests them, never picks
   them for you and never puts them in your route: you open one from the
   guide menu or choose its zone where a route offers it. Options > Guide >
   Show experimental guides takes them out of the guide menu.
@@ -6347,7 +6347,7 @@
   (thanks MrM00se).
 - Quality of Life has a Game tab. Its first row, "Increase game image
   quality", turns on the game's own sharpening of its image, most noticeable
-  when Render Scale is below 100%. It is a game setting, not a Polestar one:
+  when Render Scale is below 100%. It is a game setting, not a PolestarPlus one:
   it changes only when you click it (in combat, once the fight ends), stays
   until you turn it off here or in the console, and profiles, resets and
   imports leave it alone. Instant quest text, Hide combat errors and Hide
@@ -6360,7 +6360,7 @@
 - WoW Forever and Blizzard: a slider's step arrows sit inside its row's
   control, so the right one no longer covers the value box beside it and
   the left one no longer covers a colour swatch at UI scale 1.5.
-- A button bound on Polestar's Gamepad page while the game's gamepad interface
+- A button bound on PolestarPlus's Gamepad page while the game's gamepad interface
   is on (the quest buttons, Next step and the rest) now works in play: it is
   saved with the gamepad interface's own button bindings, in your account's or
   your character's set, and the bindings you use with the keyboard and mouse
@@ -6380,10 +6380,10 @@
   the advice ("Scored by Forever Leveling BiS (Arms)"); an item it is still
   loading gets its answer once loaded. With its versions before, its upgrade
   arrows in your bags. A spec or custom weights chosen in Stat weights keep
-  Polestar's own, and "Use Forever Leveling BiS when installed" under Gear
+  PolestarPlus's own, and "Use Forever Leveling BiS when installed" under Gear
   advice turns it off. Gear scores from Forever Leveling BiS by Timearc when
   it is installed, through its public API (#2035).
-- Polestar's own stat weights work out health, mana, haste, expertise and
+- PolestarPlus's own stat weights work out health, mana, haste, expertise and
   armor penetration from the game's formulas at your level, and a
   dual-wielder's off hand counts at a Pawn scale's OffHandDps when it has
   one. How each weight is made, and every spec's weights at levels 10 to 60:
@@ -6445,7 +6445,7 @@
   tab, the search button, the "Then:" line for the step's next person and the
   XP pace line included, and it can't drift from the real window again.
 - Guiding Stars (in the options) now thanks the translators, each beside
-  the language they brought Polestar to, and the people whose idea shipped
+  the language they brought PolestarPlus to, and the people whose idea shipped
   though someone else built it, each with the pull request or issue it came
   from: PRDesrochers (#293), aronjanosch (#954), CDVolvik (#1012) and
   IgorMagals (#724).
@@ -6464,10 +6464,10 @@
   with Move frames), and a compact style shows them on one line, the rest
   on hover. Nothing changes until you pick one: they look and sit as
   before.
-- The Hearth skin is an inn by the fire now: every Polestar window a walnut
+- The Hearth skin is an inn by the fire now: every PolestarPlus window a walnut
   board lit from above by an ember light, parchment text, copper hairlines
   and an ember accent on buttons, switches, the lit goal and the progress
-  bar, all in Polestar's own art (no more of the game's red buttons, check
+  bar, all in PolestarPlus's own art (no more of the game's red buttons, check
   boxes and status bar). The guide window's tabs stand as planks on a lit
   mantel band; menus, cards, toasts and the hub follow. Your own accent,
   border and arrow colours still win.
@@ -6596,7 +6596,7 @@
 - The Horn of Xelthos (Rogues): C's payment is handed in at the Dead Drop with
   nothing to accept first, and the last step says so, with how long players
   waited for it to appear.
-- Polestar's own look is more polished. In the guide window, While you're
+- PolestarPlus's own look is more polished. In the guide window, While you're
   here is now a raised card with a hairline edge, and its lines sit one size
   below the step's goals so the step stays in front. The goal the arrow
   points at is lit with a soft wash of its bar's colour, the sections of a
@@ -6610,25 +6610,25 @@
   being cut. Windows keep a crisp edge over bright ground such as sky, snow
   and sand, the rare button wears the rare alert's ember colour, and where
   an item or a mount comes from stands out in its tooltip, its source in
-  Polestar's accent. Skins built on Polestar's look, Halo, Hearth and the
+  PolestarPlus's accent. Skins built on PolestarPlus's look, Halo, Hearth and the
   game's looks are unchanged.
 - The welcome a new character gets is now Install: a few short pages that set
-  Polestar up for how you play, each choice working the moment you make it,
+  PolestarPlus up for how you play, each choice working the moment you make it,
   with no reload. Questing (quest automation, grey quests, the guide at login
   and the stat weights gear advice scores rewards with), Targeting (the
   target button, which lists your step's mobs and NPCs so a click targets one,
   shown with a preview; the list goes with the button and has no switch of its
   own; Simple target button brings back the single square button and who it
   targets; then its mark and its ping), Groups (group quests), Your route (the
-  route style and the route line) and Your look (Polestar's looks, the game's
+  route style and the route line) and Your look (PolestarPlus's looks, the game's
   and the skins, with a preview, and the colour scheme). "Install · Step 2 of
   7" shows where you are, Skip install keeps everything as it is, and Enter,
   Backspace and Escape work as well as the gamepad. A later character gets
   only its own choice, its class's stat weights. Open it again with the
   Install button in the settings window's header, About's Install, the
-  settings search ("install", "setup", "wizard") or `/polestar install`.
+  settings search ("install", "setup", "wizard") or `/polestarplus install`.
 - Install: every page starts right under its title, with no empty band.
-  Targeting shows the real target list centred in its box (the Polestar
+  Targeting shows the real target list centred in its box (the PolestarPlus
   mark, a row per name with its face, count and drop, the skull it marks
   with) or the single button with its key, and says in one line what a
   click and the key do; it follows every switch at once. Groups shows the
@@ -6638,7 +6638,7 @@
   look as a picture card, the built-in ones and the concept looks apart,
   under a large live preview. The window is no longer see-through, so
   names over heads in the world stop showing through it.
-- Dragging a Polestar window (Install, the guide window, the settings and
+- Dragging a PolestarPlus window (Install, the guide window, the settings and
   guide menu, the route choice, the guide end and the other dialogs) now
   follows the pointer from the first pixel, and a plain click never moves
   it. The flight timer, the instance tracker, the party panel, the arrow,
@@ -6670,7 +6670,7 @@
   chimaeras and Roogug in Razorfen Kraul wait for 28 (thanks Kapu). Quests
   far above a chain's opening level wait at their giver the same way.
 - Halo, Hearth, WoW Forever, Blizzard and Classic: the settings window's
-  sidebar is as wide as in Polestar's own look, so the pages' names sit on
+  sidebar is as wide as in PolestarPlus's own look, so the pages' names sit on
   one line beside their counts, and the counts keep clear of the scroll bar.
 - A sidebar row with nothing in it (Favourites before you pick one) fades
   its icon a step further, so it reads as empty in every look.
@@ -6711,7 +6711,7 @@
 - The Maraudon dungeon journal includes Rot and Regret, with its pick-up
   and prerequisites from the quest data (thanks Piispa, #2430).
 - Junk and keep marks: two keys of your own, Mark as junk and Mark to keep
-  (Key Bindings, Polestar; unbound until you bind them), mark the item under
+  (Key Bindings, PolestarPlus; unbound until you bind them), mark the item under
   the cursor, and pressed again take that mark off. Ctrl+Alt-click still
   cycles junk, keep and none; a new switch under the marks, Ctrl+Alt-click
   cycles (on), turns the click off for players who only use the keys. A
@@ -6726,7 +6726,7 @@
 - A crafting, Cooking or First Aid guide asks once how to get its
   materials: a card on the guide window says what the rest of the guide
   takes and what Mix would gather and buy for your character, with Mix,
-  Gather, Buy and Later. Mix opens the Materials window (`/polestar
+  Gather, Buy and Later. Mix opens the Materials window (`/polestarplus
   materials`, or the guide window's menu): every material of the ranges
   ahead with what is still to get, what you hold toward it and why it is
   gathered or bought; pick Gather or Buy for any of them, right-click to go
@@ -6757,7 +6757,7 @@
   where the arrow points when you are far off the walk (more than 60 yards),
   instead of starting back where you left it, so the line and the arrow agree
   while you stray.
-- Polestar's marks and route line on the minimap move smoothly with the map
+- PolestarPlus's marks and route line on the minimap move smoothly with the map
   while you walk, turn or zoom, instead of jittering behind it at high frame
   rates (thanks tbasten).
 - Route lines: each line style has its own Minimap size row, shown while that
@@ -6769,7 +6769,7 @@
   then "Decline to keep it, or click Accept to skip it." A breadcrumb that
   only leads to the NPC you are talking to, or a quest worth no XP, no longer
   stops the accept and gets no line (thanks doctor-house).
-- With Polestar's travel arrow, a flight followed by training or other work
+- With PolestarPlus's travel arrow, a flight followed by training or other work
   in the same step now leads to its destination. Landing keeps that work active,
   including the Druid visit to Turak in Horde Stranglethorn Vale
   (thanks fekz, #1853).
@@ -6781,7 +6781,7 @@
   services' "Flight master" no longer sends other classes to them either: in
   Nighthaven it points at Sindrayl or Faustron. The Skyborne Druids' Bear Form
   guide now points each side at its own flight master.
-- Mount Hyjal (Polestar Experimental, Alliance): the Blackthorne camps'
+- Mount Hyjal (PolestarPlus Experimental, Alliance): the Blackthorne camps'
   quests, whose camps hold level 60 elites, are a choice for a group, taken
   together at the Summit; Careful tips name the zone's elites and rares
   where the quests send you (the Fel Ash Slimes, the Death Wailers and
@@ -6800,12 +6800,12 @@
   names pack: the name from the next source, or the English one, shows.
 - On a client in another language, the materials card lists the items in your
   language, and the setup's group quest example names the quest in it too.
-- Another addon can now show Polestar's guide target itself, for example
-  Naowh Forever's Waypoint Pin with its Follow Polestar switch: a pin in the
+- Another addon can now show PolestarPlus's guide target itself, for example
+  Naowh Forever's Waypoint Pin with its Follow PolestarPlus switch: a pin in the
   world named after the step, at the stop the arrow is on (the flight master,
-  then the landing). While one does, Polestar's Blizzard waypoint steps
+  then the landing). While one does, PolestarPlus's Blizzard waypoint steps
   aside, and Options > Guide > Arrow & routes > "Let a following addon show
-  the way" hides the arrow too. For addon authors: `Polestar.Nav.API` minor 1
+  the way" hides the arrow too. For addon authors: `PolestarPlus.Nav.API` minor 1
   adds `Target`, `Follow`, `Unfollow` and `Dismiss` (docs/ARCHITECTURE.md,
   "Nav API") (thanks neopterygii).
 - Alliance route: the Riverglades and Shen'dralas are now part of it, no
@@ -6829,8 +6829,8 @@
   is not offered any more (#2390).
 - When another addon keeps the guide window or the arrow out of sight (some
   UI addons show the guide's steps in their own quest tracker and route and
-  hide Polestar's), Polestar says so once, with a notice and a chat line.
-  `/polestar`, the key binding and the minimap button's Guide window no longer
+  hide PolestarPlus's), PolestarPlus says so once, with a notice and a chat line.
+  `/polestarplus`, the key binding and the minimap button's Guide window no longer
   turn that unseen window off, and the action buttons with it: they say how
   to get it back. The arrow's commands do the same, and unlock mode and the
   window's scale keep the window's place (#1805, thanks Yuikase).
@@ -6844,17 +6844,17 @@
   trainer of your class you can reach, not to the town the step names. The
   Protection Paladin pack trains in Dun Morogh and Ironforge, and the arrow
   sent Human paladins in Elwynn Forest to the Dwarf trainers at every training
-  level. Polestar's own guides still train in each step's town.
+  level. PolestarPlus's own guides still train in each step's town.
 - A quest its giver offers only while you carry another one (Henchman Valik's
   errand while you have Krusk's Infiltration) says so on its tooltip ("Needs:
   Infiltration in your quest log"), and when that giver leaves it out because
   you don't carry the other quest, the step says "Only with … in your quest
   log" and moves on, then comes back once you take that quest. Pick-up guides
   from Lookup know these quests too.
-- Pause (guide window menu, minimap button menu, a key binding or /polestar
+- Pause (guide window menu, minimap button menu, a key binding or /polestarplus
   pause): the arrow, guide window and its nudges step aside on the way to a
-  dungeon and inside, and Polestar resumes by itself when you leave alive.
-  Quest progress keeps following your log. /polestar resume ends it early.
+  dungeon and inside, and PolestarPlus resumes by itself when you leave alive.
+  Quest progress keeps following your log. /polestarplus resume ends it early.
   Map pins and quest auto-accept can pause too, under Options, Guide, Window
   (thanks Davidbergkvist).
 - The guide menu's Leveling list starts with "Other starting zones". Every
@@ -6897,7 +6897,7 @@
 - WoW Forever and Blizzard: the rare alert's close is the size of the cards'
   close, no longer a size larger.
 - Rare alerts: a rare first seen before the game knows its name (one
-  Polestar's lookup data doesn't have yet, such as Bjorn in Dun Morogh) no
+  PolestarPlus's lookup data doesn't have yet, such as Bjorn in Dun Morogh) no
   longer gets a Target button that tries to target "Unknown" or "Unknown
   rare". The card takes the rare's name as soon as you see it again, Target
   included, and later alerts and the rare button use that name (#2254,
@@ -6974,21 +6974,21 @@
 - Darkshore and Ashenvale (Alliance): the tips about Sentinel Selarin (Trek to
   Ashenvale), who is beside Terenthis only for a few minutes at a time, add
   that changing layer can also find her.
-- Polestar makes less garbage as you play: the Dungeons hub works out a
+- PolestarPlus makes less garbage as you play: the Dungeons hub works out a
   page's plans once instead of on every tab, and the route planner keeps its
-  working tables from one route to the next. New `/polestar memory` shows
-  each Polestar addon's memory before and after a full garbage collection,
+  working tables from one route to the next. New `/polestarplus memory` shows
+  each PolestarPlus addon's memory before and after a full garbage collection,
   for a report. Thanks to Fitz for the report.
 - Ask the settings a question. Type "how do I hide the arrow?", "where is the
   arrow size" or "can I turn off sounds" in the settings search and the
   setting you mean comes first: question words in English and in every
-  language Polestar is translated into are understood, and a colour, size or
+  language PolestarPlus is translated into are understood, and a colour, size or
   switch on a row is listed by its own name. The box now says "Ask or
-  search", and /polestar ask (or /ps ask) followed by your question opens the
+  search", and /polestarplus ask (or /ps ask) followed by your question opens the
   settings with it already searched.
 - Every Look page opens on Essentials: the few settings most players
   change, with presets drawn as picture cards (Standard, Compact,
-  Transparent and Large text for the guide window; Polestar, Large, Subtle
+  Transparent and Large text for the guide window; PolestarPlus, Large, Subtle
   and Colour per step for the map pins; and so on). Pick one and the page
   shows it at once. "More" links take you to every setting of a section,
   and the window remembers the tab you were on for each page.
@@ -7024,7 +7024,7 @@
   without stutter. A click on the Theme page redraws less too: what is out of
   sight (other pages, closed windows) repaints when it next shows. Thanks to
   Fitz for the report.
-- Polestar holds less memory while you play: the settings window, its pages
+- PolestarPlus holds less memory while you play: the settings window, its pages
   and previews, Move frames and the profile strings load the first time you
   open the settings, and the Skin API's checks only when another addon
   brings a skin.
@@ -7075,7 +7075,7 @@
   instead. Escape, Tab or a click elsewhere closes the list, and it works in
   every look and with a gamepad.
 - Settings search: when a question names a setting several pages share, such
-  as Text size, the one for all of Polestar on the Theme page comes first,
+  as Text size, the one for all of PolestarPlus on the Theme page comes first,
   also on a translated client.
 - Settings window: the sidebar's rows no longer lie over its scroll bar, so
   the bar can be dragged, and in WoW Forever, Blizzard and Classic its arrow
@@ -7155,20 +7155,20 @@
   smaller, and says so. Click a part of it to find its setting.
 - Quick settings in the guide window's menu: the window's lock and
   opacity, the arrow, auto-accept, auto turn-in and the route lines, without
-  opening the settings. Right-click the Polestar button in the game menu
+  opening the settings. Right-click the PolestarPlus button in the game menu
   (Esc) to open the settings.
-- Make Polestar yours: eight Look pages (Theme, Guide window, Arrow, Map
+- Make PolestarPlus yours: eight Look pages (Theme, Guide window, Arrow, Map
   pins, Route lines, Buttons, Alerts & toasts, Trackers) let you change the
   size, colours, opacity, fonts and outline, backing and borders, spacing,
-  visibility and animations of nearly everything Polestar draws.
+  visibility and animations of nearly everything PolestarPlus draws.
 - Bigger numbered map pins: the numbered pins for the steps ahead have
   their own size, number size and colour, pin colour and fading, and every
-  Polestar mark on the world map has an icon size. (thanks Silverina)
+  PolestarPlus mark on the world map has an icon size. (thanks Silverina)
 - Profiles: named sets of settings for the account, a class or one
   character, with copy, rename and a string to share your setup (or only
   its look). Your current settings become the profile "Default".
-- Move frames: `/polestar unlock` (or Move frames in the settings) shows
-  every Polestar frame with a grid and snapping; drag, nudge with the arrow
+- Move frames: `/polestarplus unlock` (or Move frames in the settings) shows
+  every PolestarPlus frame with a grid and snapping; drag, nudge with the arrow
   keys, right-click to reset one.
 - The route line style window is now the Route lines settings page.
 - Horde: Shen'dralas is now part of your leveling route, right after
@@ -7182,7 +7182,7 @@
 - On a route that runs through Shen'dralas, the end of a guide lists "Not part
   of your route" again. Skip grey quests also leaves out grey quests that
   later guides don't need. Shen'dralas hands each faction on to its own
-  Feralas, and Polestar had taken the other faction's Feralas, which your
+  Feralas, and PolestarPlus had taken the other faction's Feralas, which your
   character never loads, for a guide that wasn't loaded.
 - Show in quest log: right-click a quest's line in the guide window, or a
   While you're here line, and pick Show in quest log to open the game's quest
@@ -7195,11 +7195,11 @@
   instead of at 14 among the Dalaran Mages, their Serpents and the level 17-18
   Conjurors.
 - Skins from other addons: a skin or colour scheme another addon brings
-  shows under Settings > Look > Theme beside Polestar's own, with a preview
+  shows under Settings > Look > Theme beside PolestarPlus's own, with a preview
   card and the addon's name, and a skin made in several versions shows a
   card for each under its own. A skin addon that loads on demand costs
   nothing until you pick one of its skins. If a skin you chose can't be
-  added or runs into an error, Polestar's own look stands in, your choice is
+  added or runs into an error, PolestarPlus's own look stands in, your choice is
   kept, and one chat line names the addon so you can tell its author.
 - The Blizzard skin is now the game's own damage meter, so it no longer
   looks like WoW Forever in grey: the guide window wears the meter's window
@@ -7230,23 +7230,23 @@
   between a window and its contents. A guide tab's red close button shows at
   full strength, as the game draws it, rather than faded.
 - The WoW Forever, Blizzard and Classic skins each draw their own waypoint
-  arrow and map pins, in place of Polestar's gold dart and medallions, at the
+  arrow and map pins, in place of PolestarPlus's gold dart and medallions, at the
   same size: WoW Forever its quest arrow and the campaign quest's shield,
   Classic the world map's silver arrow and the minimap's dark disc, Blizzard
   a clean light grey arrow in the damage meter's greys and the quest marker.
   The arrow keeps its own colours until you are close, then takes the arrival
   colour as before; an arrow colour you picked still applies.
 - The WoW Forever, Blizzard, Classic and Hearth skins now live in their own
-  folder, Polestar_Looks, loaded the first time you pick one of them. On the
-  default look Polestar loads none of it, so it takes less memory at login.
+  folder, PolestarPlus_Looks, loaded the first time you pick one of them. On the
+  default look PolestarPlus loads none of it, so it takes less memory at login.
   Install the new folder with the others: a release zip carries it, and
-  Polestar names it at login when it is missing.
+  PolestarPlus names it at login when it is missing.
 - Five more skins under Settings > Theme, each a small addon of its own in
   the download that loads only when you pick it. Hairline (the lightest
   touch: frames of single hairlines, outlined buttons, light condensed type
   with room round it, an open chevron arrow, square map pins), Umbra (dark
   mode: charcoal windows in a soft vignette with a steel glow on their
-  edges and a deep shadow, on Polestar's frames or on WoW Forever, Blizzard
+  edges and a deep shadow, on PolestarPlus's frames or on WoW Forever, Blizzard
   or Classic with their art dimmed), Waymark (the land you're levelling in:
   dark chart paper with a compass rose and a dashed route, the continent's
   own loading screen behind the header, a compass-needle arrow), Lanterns
@@ -7258,7 +7258,7 @@
   banner (a closed tab's Reopen, the update line) is the size of the card's
   above the window, no longer larger than anything round it.
 - WoW Forever, Blizzard and Classic: the guide window no longer gets a
-  "Polestar" title bar along its top after a login or /reload. The bar lay
+  "PolestarPlus" title bar along its top after a login or /reload. The bar lay
   over the bottom row of the card above the window (Later and Turn these off,
   Upgrade on the action bars card, Got it on the update card), hiding those
   buttons and taking their clicks (thanks Emil).
@@ -7274,26 +7274,26 @@
 - Dungeons: the Scarlet Monastery's page and pick-up guide now list Rituals of
   Power, the Mage quest whose book lies inside the monastery.
 - Every look: menus, dropdown lists, a setting's cog, Quick settings and
-  Polestar's tooltips are solid, so the text under them no longer shows
+  PolestarPlus's tooltips are solid, so the text under them no longer shows
   through (it did in WoW Forever, Blizzard, Classic, Lumen, Hairline,
   Lanterns and Sheen). Your own panel opacity still applies to the panels
   inside windows.
 - With Shortest Path Forever 1.34.0 or later installed, "Hand guiding to
   Shortest Path Forever" (Options, Integrations) shows and works again, and
-  Polestar's arrow steps aside again while a journey you started in Shortest
+  PolestarPlus's arrow steps aside again while a journey you started in Shortest
   Path Forever runs, so the two no longer guide at once (thanks petllama,
   #1988).
 - With Shortest Path Forever installed, a Shift- or Alt-click on the map that
-  it plans a journey for is its journey alone: Polestar's arrow no longer
+  it plans a journey for is its journey alone: PolestarPlus's arrow no longer
   moves to the clicked spot too, and once that journey ends it points at the
   guide's target again.
 - Handing guiding to Shortest Path Forever: when a journey you started there
-  (or another addon's) replaced Polestar's target, the target goes back to it
+  (or another addon's) replaced PolestarPlus's target, the target goes back to it
   once that journey ends, so something always guides you.
-- With "Blizzard waypoint" on, Polestar no longer clears the game's map pin
+- With "Blizzard waypoint" on, PolestarPlus no longer clears the game's map pin
   when it steps aside for Shortest Path Forever, which had stopped its
-  guidance at once; and a map pin you or another addon set over Polestar's is
-  never cleared with Polestar's target.
+  guidance at once; and a map pin you or another addon set over PolestarPlus's is
+  never cleared with PolestarPlus's target.
 - Opening the step browser keeps the guide window's current height, with
   the list scrolling inside it, instead of resizing the window to fit the
   guide's steps. (thanks TTik3r and shacklef00rd, #2112)
@@ -7373,7 +7373,7 @@
   you turn it on, on the Install's Targeting page or under Settings >
   Questing > Buttons > Targeting. The list stands beside the target button,
   or under it when the buttons line up in a row, and takes the Buttons page's
-  border, background, hover, opacity and skin. A small Polestar mark in the
+  border, background, hover, opacity and skin. A small PolestarPlus mark in the
   button's place moves the buttons; a left-click on it folds the list to one
   row showing the one that is close, and a right-click opens the settings;
   the target button's key binding targets the first name in the list that is
@@ -7430,8 +7430,8 @@
   Stormwind, the Dwarf's tip no longer names Kogan Forgestone as a dropper,
   and Runecloth goals no longer name General Marcus Jonathan (thanks
   Almighty972, and UnknownBaronX, #2167).
-- In the Vellum look, Polestar's lines on the game's tooltip read again: the
-  hint under each Polestar button and the gear advice on item tooltips (the
+- In the Vellum look, PolestarPlus's lines on the game's tooltip read again: the
+  hint under each PolestarPlus button and the gear advice on item tooltips (the
   upgrade line, the reward pick) were dark ink on the tooltip's dark ground,
   and now take the look's paper colour where its ink would not read, as the
   arrow's text does. (#2032)
@@ -7507,7 +7507,7 @@
 - Zephras Isle (Alliance): on a translated client, the note for a warlock
   names Briarthorn, the warlock trainer in Ironforge, no longer the herb of
   that name.
-- Simplified Chinese: the About page's "Why Polestar" wording has a
+- Simplified Chinese: the About page's "Why PolestarPlus" wording has a
   native speaker's polish; the meanings are unchanged (thanks 山猫).
 - Simplified Chinese: the Duskwood guide (27-28) is fully translated —
   its last six texts are filled in, checked by playing the route
@@ -7524,7 +7524,7 @@
 - `forge guide compile` writes a `fresh` header on a leveling guide that
   other leveling guides lead to, when 10% or more of its quest XP hinges on
   quests an earlier guide takes: the share, the guide's quest XP, the earlier
-  guide holding most of it and up to eight of those quests. Polestar reads
+  guide holding most of it and up to eight of those quests. PolestarPlus reads
   it for the fresh-start note and "Suggested for you"; there is nothing to
   write in the guide (docs/GUIDE_FORMAT.md, "Fresh starts"; #1562).
 - A kill, collect or interact goal bound to a quest objective takes its spawn
@@ -7547,11 +7547,11 @@
   as stale and tests failed for the wrong reason (docs/TRANSLATING.md, "Guide
   texts").
 - Addons that build guides of their own have a supported API: docs/API.md
-  lists the calls they may rely on (`Polestar.Lookup.RegisterPlanner`,
-  `Lookup.BuildGuide`, `Polestar.RegisterGuide`, `Engine.SetGuide`, the quest
-  state in `Polestar.Compat`, the `GUIDE_CHANGED` message) with what each
-  takes, returns and fires, and `Polestar.API.version` goes up by one whenever
-  a release breaks one of them. `Polestar.API.ReplaceSteps(guideId, steps)`
+  lists the calls they may rely on (`PolestarPlus.Lookup.RegisterPlanner`,
+  `Lookup.BuildGuide`, `PolestarPlus.RegisterGuide`, `Engine.SetGuide`, the quest
+  state in `PolestarPlus.Compat`, the `GUIDE_CHANGED` message) with what each
+  takes, returns and fires, and `PolestarPlus.API.version` goes up by one whenever
+  a release breaks one of them. `PolestarPlus.API.ReplaceSteps(guideId, steps)`
   gives a guide new steps in its own tab, keeping the player's place, done
   steps, ticks and skips (matched by the steps' goals), so a guide that plans
   its own route no longer needs a new guide id each time its plan changes.
@@ -7560,7 +7560,7 @@
   window lets it go when the player skipped the guide's accept of that quest.
 - A guide both factions play can give each side its own levels:
   `levels 45-46 Alliance` and `levels 47-48 Horde`, a line each, where the
-  two routes bring characters there at different levels. Polestar uses the
+  two routes bring characters there at different levels. PolestarPlus uses the
   player's side's range in the guide menu, the tabs, Lookup, the
   suggestions and the "outgrown" notice; a plain `levels` line still works,
   and beside one faction's line it is the other faction's range
@@ -7583,7 +7583,7 @@
   gather way in a profession guide. A material with both is gathered or bought,
   one way at a time, as the player chooses; lint warns about a `gather` with no
   `auction` goal for its item in the same section. A pack using either is
-  written in pack format 10 (Polestar 0.4.0). GUIDE_FORMAT.md, "Materials".
+  written in pack format 10 (PolestarPlus 0.4.0). GUIDE_FORMAT.md, "Materials".
 - A community addon whose TOC has `## LoadOnDemand: 1` is listed switched off
   on the Community guides page and loads when the player switches it on, then
   at every login while it stays on; its row shows no guide count until it has
@@ -7607,30 +7607,30 @@
 - Recording reports assign movement before a step or guide-tab change to
   the step that was active during the walk, keeping travel totals and
   detour rankings on the right step (thanks shacklef00rd, #2188).
-- The pack id `polestar-experimental` is reserved for Polestar's experimental
-  guides: lint refuses it in a community pack's `pack.json`, and Polestar
+- The pack id `polestarplus-experimental` is reserved for PolestarPlus's experimental
+  guides: lint refuses it in a community pack's `pack.json`, and PolestarPlus
   refuses an addon or an import string that uses it.
-- Skins as addons, Skin API 2: `Polestar.Theme.RegisterScheme` and
-  `Polestar.Theme.RegisterSkin` let another addon add a colour scheme or a
-  whole skin without touching Polestar: tokens, fonts, media (the band, the
+- Skins as addons, Skin API 2: `PolestarPlus.Theme.RegisterScheme` and
+  `PolestarPlus.Theme.RegisterSkin` let another addon add a colour scheme or a
+  whole skin without touching PolestarPlus: tokens, fonts, media (the band, the
   medallion, the arrow's dart, the map pin's disc and rim), painters for
   every kind of frame with a paint kit (fills, gradients, borders, glows, a
   picture of the game behind a frame, a tint over the game's art), the
   windows' shadow, variants the player picks under the skin's card, a
   resolver that answers colours from the player's zone, faction and class,
   and presets applied only when the player asks.
-- Skin hooks reach what Polestar's modules draw, with their parts by name:
+- Skin hooks reach what PolestarPlus's modules draw, with their parts by name:
   the arrow, the map pins, the guide window (each goal's row, its layout and
   room of the skin's own, every render, the progress, each tab, a part the
   skin places itself, its menu, the heads-up card's edge), the cards, the
   toasts and the buttons.
-- A skin addon that names its skins in its TOC (`## X-Polestar-Skin`) may
-  load on demand: Polestar loads it for a saved choice, the player's pick or
+- A skin addon that names its skins in its TOC (`## X-PolestarPlus-Skin`) may
+  load on demand: PolestarPlus loads it for a saved choice, the player's pick or
   the settings' list. Specs are checked (required tokens, legible text) and
   a refusal says why; an API version and capabilities let a skin use newer
-  features where they exist; any error falls back to Polestar's own look for
+  features where they exist; any error falls back to PolestarPlus's own look for
   the session. docs/SKINS-API.md and docs/skins document it all, and
-  addon/Polestar_Skin_Example (Moonlit) is a working skin to start from.
+  addon/PolestarPlus_Skin_Example (Moonlit) is a working skin to start from.
 - Skins reach the guide window's title: a `guideTitle` hook shows a title
   bar and a close square in place of the starlit band (tokens `closeFill`,
   `closeEdge`, `closeGlyph`; capability `surfaces.guideTitle`), and a skin's
@@ -7650,9 +7650,9 @@
 - `when taxi "<Flight point>"`: a step for characters who know that flight
   path, and `when !taxi` for those who don't, so a guide can send the ones
   with the path onto the flight and walk the others, whatever their race. The
-  flight point is named as for `getfp`. Polestar counts a path as known once
+  flight point is named as for `getfp`. PolestarPlus counts a path as known once
   it has seen it learnt or on a flight map, so the `!taxi` way should work for
-  everyone. A pack that uses it needs Polestar 0.4.0 (pack format 10).
+  everyone. A pack that uses it needs PolestarPlus 0.4.0 (pack format 10).
 
 ### For contributors
 
@@ -7691,8 +7691,8 @@
   of the Ancients, #225, #1004, #1792); Old Habits (#1705) and the Barrens'
   one bind have seeds of their own, and the Scrawny Ursera seed skips without
   the private corrections overlay, as its case does (#2042).
-- `polestar studio --locale <code>` plays a shot in another client language
-  (its `Polestar_<code>` folder loads as the client loads it) and `--fit`
+- `polestarplus studio --locale <code>` plays a shot in another client language
+  (its `PolestarPlus_<code>` folder loads as the client loads it) and `--fit`
   lists the text a shot's windows cut; the `worst-case` scenario plays a
   messy or full quest log, the longest names the guides show, deaths in caves
   and dungeons and small and huge screens through the stub world.
@@ -7720,14 +7720,14 @@
   preview at CurseForge's width): an evergreen overview of the whole addon in
   short sections, each led by a GIF or picture of the real addon at the
   column's width, a feature table for the rest, and fifteen new 1920x1080
-  gallery pictures, all from the 0.3.7 code in Polestar's default look. The
+  gallery pictures, all from the 0.3.7 code in PolestarPlus's default look. The
   README opens with the same GIFs and pictures, keeps its feature reference in
   folded sections, and describes the whole addon rather than one release.
-- `forge release pack` builds Polestar's experimental pack from
-  `experimental/` into `Polestar_Experimental` (Polestar's TOC, loaded on
+- `forge release pack` builds PolestarPlus's experimental pack from
+  `experimental/` into `PolestarPlus_Experimental` (PolestarPlus's TOC, loaded on
   demand) and ships it in the zip; `forge guide compile experimental` builds
   it alone, `forge release version` sets its `pack.json` too. Community packs
-  still may not use a `Polestar_` folder.
+  still may not use a `PolestarPlus_` folder.
 - A route-feel check for route changes: node tools/flow-audit.js plays every
   start and class through the compiled guides, on the default route and with
   each route choice the guides offer (with dungeons in the route too, when
@@ -7750,8 +7750,8 @@
 - Queued playtests continue on a replacement Lua worker after one exits
   unexpectedly; closing the pool still prevents replacement work (thanks
   PRDesrochers, and shacklef00rd, #2216).
-- `Polestar.MapCanvas.Add(map)` lets another addon that shows the world map
-  in a canvas of its own (Polestar: UI's world map) have Polestar draw on it:
+- `PolestarPlus.MapCanvas.Add(map)` lets another addon that shows the world map
+  in a canvas of its own (PolestarPlus: UI's world map) have PolestarPlus draw on it:
   its pins, trail, route lines, zone levels, info bar, unexplored areas and
   dungeon, rare and service pins show there as on the world map.
 - `playtest --honest --kb` reports a missing named database as an error
@@ -7762,7 +7762,7 @@
   removes their temporary programs while running plays finish (thanks shacklef00rd, #2165).
 - Playtests reject invalid worker counts instead of silently leaving guides
   unplayed. Explicit worker settings must be positive whole numbers, including
-  `POLESTAR_PLAY_WORKERS`: empty, whitespace-only, zero, nonnumeric, negative,
+  `POLESTARPLUS_PLAY_WORKERS`: empty, whitespace-only, zero, nonnumeric, negative,
   fractional and infinite values now fail instead of using a default or an
   invalid pool size. Leave the variable unset to use the default. Honest
   playtests use no workers and ignore this setting (thanks PRDesrochers, and shacklef00rd, #2146).
@@ -7777,9 +7777,9 @@
 - The guides and the fix records' own words (a route fix's `why`, a
   correction's `note`) are held to the full list, like messages, and no line
   is let off any more.
-- `Polestar.QoL.Restock.Plan()` / `Run()` and `QoL.Rewards.ReadChoices()` /
+- `PolestarPlus.QoL.Restock.Plan()` / `Run()` and `QoL.Rewards.ReadChoices()` /
   `Rank()` are documented for another addon's merchant and quest windows
-  (Polestar: UI's): they restock and rank as Restock and the reward marks
+  (PolestarPlus: UI's): they restock and rank as Restock and the reward marks
   do, with the stock frames never shown. (thanks rohkin)
 - `record report` stops a completed guide's time, XP and step statistics at
   completion instead of including later play. Reloading or revisiting its
@@ -7837,7 +7837,7 @@
   again.
 - The skin audit checks every bundled skin on every surface. A skin whose
   layout preset named a setting the audit's slimmer addon did not load was
-  refused there and the surface was checked in Polestar's own look; the
+  refused there and the surface was checked in PolestarPlus's own look; the
   audit now loads what the presets need, and a look that does not apply is
   a finding of its own.
 - The preview harness's overlap check leaves out text that a scroll area
@@ -7853,7 +7853,7 @@
   window's frame on the guide window or a toast, and Lua errors. A probe
   for each check proves it still fires; the breakages known today are
   listed in the test, each with its owner.
-- `polestar studio` now builds every zone painting from the client's own map
+- `polestarplus studio` now builds every zone painting from the client's own map
   tables and fetches its tiles once. A shot used to paint a zone only if
   someone had already put it in the local art cache by hand, so the guide
   end's next guide (Wetlands) could show an empty night sky where the game
@@ -7931,7 +7931,7 @@
   the quest is done before that visit. It used to take the accept along and
   leave an objective ahead of it (Mazzranache's Plainstrider Scales in
   Mulgore), which the pack check refuses.
-- `forge nav pack --leffe` puts listed walks from Polestar's walking grid
+- `forge nav pack --leffe` puts listed walks from PolestarPlus's walking grid
   into Leffe's maps where his maps cut them off (grid joins,
   `rust/crates/forge-nav/src/pack/joins.json`: two places and why, per
   join). Each join is routed on the grid both ways (one it walks one way
@@ -8055,9 +8055,9 @@
   minimum level is refused, as the game refuses it, and reported as a guide
   bug instead of ground for. Before, the model ground 189 minutes before
   Carved Centaur Totems and 178 before The Apes of Un'Goro.
-- `forge data names` loads Polestar's guides again now that they carry the
-  experimental index (it stopped on `Polestar.RegisterExperimental`), and
-  keeps the names of Polestar Experimental's guides too, so the new zones'
+- `forge data names` loads PolestarPlus's guides again now that they carry the
+  experimental index (it stopped on `PolestarPlus.RegisterExperimental`), and
+  keeps the names of PolestarPlus Experimental's guides too, so the new zones'
   quests, NPCs and objects get their names in each client language.
 - The data build drops NPC records that are only a city's or a faction's
   name, with no spawn, no role and nothing that refers to them: QuestieDB
@@ -8160,7 +8160,7 @@
 - Loch Modan (Alliance): A Hunter's Challenge goes straight back to Daryl the
   Youngling after the boars, before the crocolisks and Daggerfang, so its
   12-minute timer no longer runs out on the shore (thanks Ami2).
-- With "Use TomTom's arrow" on, TomTom's arrow now follows Polestar's route
+- With "Use TomTom's arrow" on, TomTom's arrow now follows PolestarPlus's route
   leg by leg: it points at the flight master, dock or portal the route takes
   next, then at the target once you're on the last stretch. Before, TomTom
   only got the final target, so its arrow pointed straight there: from Booty
@@ -8205,7 +8205,7 @@
 - Hillsbrad Foothills (Horde 30-40): if you bring Dangerous! from the 22-25
   guide without Farmer Kalaba or Citizen Wilkes, the catch-up steps now list
   them with the peasants and at the smithy (#1776, thanks Kolbi).
-- Make room in your quest log (`/polestar questlog`) and the full-log notice
+- Make room in your quest log (`/polestarplus questlog`) and the full-log notice
   now count every open tab: with a dungeon's pick-up guide open, the dungeon's
   quests and the quests your leveling guide in another tab still hands in are
   no longer listed as not handed in (thanks Mongo).
@@ -8220,7 +8220,7 @@
 - The arrow's target goes to TomTom as a waypoint only when TomTom itself is
   installed. Another addon that answers TomTom's calls in its place (some
   waypoint addons do) no longer gets it, so that addon's own arrow no longer
-  points at Polestar's target beside Polestar's arrow.
+  points at PolestarPlus's target beside PolestarPlus's arrow.
 - With TomTom's arrow, a "Fly to" step no longer sends you across the map to
   the flight master the route expected you at: when you know the flight's
   landing and another flight master you know is much nearer, the arrow leads
@@ -8307,7 +8307,7 @@
   never have to turn back to unstick it, and when you leave the path it
   finds the new way sooner. (thanks Megabite and Paolo)
 - "Set your home at the guide's inn" binds your Hearthstone on the first
-  visit. Before, the game ignored Polestar's answer the first time, so only a
+  visit. Before, the game ignored PolestarPlus's answer the first time, so only a
   second talk to the innkeeper bound it, and chat said "Bound your
   Hearthstone" even when it wasn't (#1652, first reported by Emil in #1298;
   thanks muffe and Emil, #1654).
@@ -8344,7 +8344,7 @@
   come at 31 (thanks, devanpy, #1667).
 - A short line under the guide window's XP line says how long your campfire
   Boosted Rest lasts ("Boosted Rest: 42m") and, when you carry the Cozy
-  Sleeping Bag, whether it is ready or how long until it is. Party members who run Polestar show their
+  Sleeping Bag, whether it is ready or how long until it is. Party members who run PolestarPlus show their
   Boosted Rest in the party panel. Turn it off under Options > Quality of
   Life > Trackers > Boosted Rest status.
 - A quest you work in one guide but hand in only in a later one (the Sceptre
@@ -8432,7 +8432,7 @@
   each with what to do until it's fixed, and says when a fix is on its way
   or out. The bot keeps it up to date.
 - A bug report fixed in an update that's already out now says so in its
-  Discord thread ("the fix is out in Polestar X") instead of "will ship in the
+  Discord thread ("the fix is out in PolestarPlus X") instead of "will ship in the
   next update", and isn't announced a second time with the next update.
 - A buy or collect line that is ticked off without the items in your bags (the
   route moved past it, or you ticked it yourself) now says how many to get:
@@ -8520,7 +8520,7 @@
 - The arrow no longer picks a walk along a road over a flight, boat or
   Hearthstone that gets you there sooner, and it no longer sends you to a
   flight master to save a couple of seconds (#1603).
-- The card that says the Polestar founder is nearby now comes at most once a
+- The card that says the PolestarPlus founder is nearby now comes at most once a
   day per account, and a /reload or relog no longer resets it (it was once
   every half hour per session). Still never in combat or instances. The card
   now shows the founder's own emblem instead of the gold star.
@@ -8546,10 +8546,10 @@
   the Hillsbrad Foothills & Arathi Highlands guide said +12 levels from
   120,188 kills, and the Dustwallow Marsh, Desolace and Badlands guides
   over 3,000 kills each. Thanks to Mateo for the report (#1697).
-- Polestar Guides unticked in the AddOns list (it sits indented under Polestar
-  there, and ticking Polestar alone leaves it off): Polestar now says so
+- PolestarPlus Guides unticked in the AddOns list (it sits indented under PolestarPlus
+  there, and ticking PolestarPlus alone leaves it off): PolestarPlus now says so
   instead of "No guides installed", asks once at login (never in combat), and
-  the guide window and the guide menu have a Turn on Polestar Guides and
+  the guide window and the guide menu have a Turn on PolestarPlus Guides and
   reload button that turns it and its race, faction and walking parts back on
   for all your characters.
 - A click on the step's header in the guide window, or on one of the step's
@@ -8564,21 +8564,21 @@
   hearth's town instead completes the step when you land there. Flying over
   a hearth town or an "enter" place on the way somewhere else no longer
   counts as being there.
-- A click on the minimap button now hides everything Polestar shows: the
+- A click on the minimap button now hides everything PolestarPlus shows: the
   guide window, the arrow, the buttons, alerts and toasts, the lines and pins
   on the map and minimap, the marks on your bags, quest windows, nameplates
   and tooltips, and its sounds. Click again and it all comes back as it was;
   your guide keeps up with what you do meanwhile. The button dims while
-  Polestar is hidden, and Polestar stays hidden after a /reload. The floating
-  button, Polestar's entry in the addon list on the minimap, a new "Hide/show
-  Polestar" key binding and /polestar hide do the same. In a fight the action
+  PolestarPlus is hidden, and PolestarPlus stays hidden after a /reload. The floating
+  button, PolestarPlus's entry in the addon list on the minimap, a new "Hide/show
+  PolestarPlus" key binding and /polestarplus hide do the same. In a fight the action
   buttons go or come back when it ends.
 - The minimap button's right-click menu now has the guide window, the arrow,
-  "Hide Polestar" and, right under it, "Keep the arrow when hidden": with it
+  "Hide PolestarPlus" and, right under it, "Keep the arrow when hidden": with it
   ticked, hiding leaves the arrow, its travel button and its arrival sound.
   It is set per character, and also under Options, Guide, Window, Show and
-  hide, and with /polestar hide arrow. Opening the guides, Lookup or the
-  options brings a hidden Polestar back.
+  hide, and with /polestarplus hide arrow. Opening the guides, Lookup or the
+  options brings a hidden PolestarPlus back.
 - Hillsbrad Foothills & Arathi Highlands (Horde, 29-33): if you skipped the
   22-25 Hillsbrad guide, the guide now starts with Darthalia's first Battle of
   Hillsbrad quests and Krusk's The Rescue from Tarren Mill, so the rest of the
@@ -8603,7 +8603,7 @@
   quests are level 32-34: on purpose, for their experience, with a reminder
   to pull the Syndicate, Dalaran's guards and the ogres one at a time.
 - Horde Skyborne Shamans now get Storm, Earth, and Fire (Call of Air) among
-  the quests Polestar shows as available and as follow-ups: the quest data had
+  the quests PolestarPlus shows as available and as follow-ups: the quest data had
   it closed to them. The data also keeps Forever's own race limits on the
   Zephras Isle quests both Skyborne starts share and on other quests a newer
   version of the community quest database narrows, so updating it later won't
@@ -8628,7 +8628,7 @@
   your route, with a button for the arrow. It goes by itself, and stays away in combat, in
   dungeons and on levels with nothing new.
 - Your action bars keep the exact rank you put on them, so after training
-  (and at login) Polestar now lists the spells on your bars that are a lower
+  (and at login) PolestarPlus now lists the spells on your bars that are a lower
   rank than your spellbook's, and Upgrade puts the highest rank in those same
   buttons, out of combat. Macros and items are never touched. Right-click a
   spell on the card to keep it at its rank; a lower rank you put on a bar
@@ -8650,8 +8650,8 @@
   top of the lifts, over Thomas Mordan's spot, instead of down to him in the
   Trade Quarter. Every service NPC and mailbox with a known height is now
   sought on its own floor (#1639).
-- Playing together: a party member on another Polestar version gets one line
-  in chat per session ("Ana is on Polestar 0.3.6: your guides can differ."),
+- Playing together: a party member on another PolestarPlus version gets one line
+  in chat per session ("Ana is on PolestarPlus 0.3.6: your guides can differ."),
   since guides change between versions. Under a quest goal, a member who
   already handed the quest in now reads "already done" instead of just lacking
   it, and a member whose class or race can't take the quest is no longer
@@ -8713,7 +8713,7 @@
   first. Items for another race or class, or above your level, never show.
   Option: Show quest-starting loot (on by default).
 - Inside a dungeon or raid, the quest tracker shows only that instance's
-  quests, and Polestar's quest markers follow. The quests you were tracking
+  quests, and PolestarPlus's quest markers follow. The quests you were tracking
   come back when you leave, in the same order, even after a reload inside.
   Option: Track only dungeon quests in dungeons (on by default).
 - Added /rl as a shorthand for reloading the UI (thanks RikyZ90, #1503).
@@ -8726,13 +8726,13 @@
   from players' recorded hand-ins (Good Steel, Baited for Success, Expanding
   Horizons and others), so the level estimates along the guides are closer.
   Call of Fire also lists Teo Hammerstorm in Dun Morogh as a giver.
-- Polestar's Target, quest item, Hearthstone, rare, bag and travel buttons can
+- PolestarPlus's Target, quest item, Hearthstone, rare, bag and travel buttons can
   now be bound from the game's Quick Keybind Mode (Options > Keybindings, or
   an action bar addon's /kb): hover one and press a key. While that window is
   open, the buttons the guide doesn't need right now show dimmed in their
-  places so you can bind them too. Polestar's key bindings, the Recorder's
-  included, now have their own Polestar section in Options > Keybindings with
-  shorter names that fit the list, and searching "polestar" there finds them
+  places so you can bind them too. PolestarPlus's key bindings, the Recorder's
+  included, now have their own PolestarPlus section in Options > Keybindings with
+  shorter names that fit the list, and searching "polestarplus" there finds them
   all.
 - The report box takes up to 1,000 characters, so you can say everything
   that went wrong; it grows as you type, then scrolls. Copy report always
@@ -8745,7 +8745,7 @@
   itself after you change the UI scale or window size, and a long report
   (many addons, a repeating error) now scrolls inside its box under Copy
   report instead of making the window taller than the screen; Copy report
-  still selects all of it, and in any of Polestar's copy boxes Ctrl+A
+  still selects all of it, and in any of PolestarPlus's copy boxes Ctrl+A
   (Cmd+A on a Mac) selects everything again. The dungeon
   page's title also stays hidden over the dungeon's picture after such a
   change (#1753).
@@ -8830,23 +8830,23 @@
   when its hand-in is still ahead in the guide. After 0.3.6, The Sacred
   Flame's phial steps in Ashenvale went missing this way for players already
   past Raynewood Retreat (thanks creazy231, #1595).
-- Polestar now tells you when a newer version is out. At login, a card on
+- PolestarPlus now tells you when a newer version is out. At login, a card on
   the guide window says which version is out, which one you're on and how to
-  update (Polestar Client can do it for you); What's new gives you the
+  update (PolestarPlus Client can do it for you); What's new gives you the
   release notes' link and Got it keeps the card away for a day. A line in the
   guide window stays until you update. Two or more updates behind, the card
   says so and still shows (once a day) with its option off. The newest
-  version comes from Polestar Client when you have it, else from party and
-  guild members running Polestar, and from players of your faction you
+  version comes from PolestarPlus Client when you have it, else from party and
+  guild members running PolestarPlus, and from players of your faction you
   target or mouse over outside cities (one hidden version check each, at
   most once a week per player and 10 a session; off with party sharing or
   its own option). Never in combat, in dungeons or in the
   first minutes of a fresh install; the option is under Options > Guide >
   Window.
-- When you report a problem from an older Polestar, the report window asks
+- When you report a problem from an older PolestarPlus, the report window asks
   you to update first (your problem may be fixed already), and the report
   says which version is the newest.
-- Polestar Client tells the addon the newest Polestar release after each
+- PolestarPlus Client tells the addon the newest PolestarPlus release after each
   check for updates.
 - Updating mid-guide keeps your place when the new version changes a step
   you'd already passed. Updating again in the middle of a guide no longer
@@ -8895,7 +8895,7 @@
   (GUIDE_FORMAT.md, "Quests carried to a later guide"). Nothing to write in
   the guide; recompile to get it.
 - An `accept` of a child quest compiles its `parent` (the quest it is offered
-  under) from the quest data; Polestar passes the accept once the parent is
+  under) from the quest data; PolestarPlus passes the accept once the parent is
   handed in, or while the parent is not in the log and the guide no longer
   brings it (docs/PACK_FORMAT.md).
 - New goal modifier `collect <item> xN anywhere`: a bag count with no place,
@@ -8910,9 +8910,9 @@
   spawn at each spot (docs/PACK_FORMAT.md). The target button reads both.
 - New guide keyword `section <Profession> <from>-<to>` (GUIDE_FORMAT.md
   "Sections"): a profession guide's skill range as a heading over the steps
-  that follow it. Polestar marks a range's steps done once the player's skill
+  that follow it. PolestarPlus marks a range's steps done once the player's skill
   has passed it (a rank its steps train still holds them) and asks only for
-  the materials the range still needs. Older Polestar versions ignore it.
+  the materials the range still needs. Older PolestarPlus versions ignore it.
 
 ### For contributors
 
@@ -8933,7 +8933,7 @@
   tagged In progress is filed instead of skipped. Pins and renames are no
   longer copied as comments. Screenshots over 5 MiB (full-size PNGs) are now
   copied to GitHub as WebP instead of left as a Discord link.
-- `polestar studio` renders a feature as it looks in game without logging
+- `polestarplus studio` renders a feature as it looks in game without logging
   in: scripted scenarios (a character, a place, a guide some steps in, the
   bags, bars and party, then a ding, a hover or a party member's message) run
   the real addon on the test client, with spells, items and tooltips from the
@@ -9072,7 +9072,7 @@
   collect a quest's starting item from the mobs outside whenever nothing in
   the dungeon drops it, however rare the drop. (thanks SumnDaiy)
 - A "Train at ..." step now ticks when you train with any trainer of your
-  class that was missing from Polestar's list, such as Dargh Trueaim at the
+  class that was missing from PolestarPlus's list, such as Dargh Trueaim at the
   Farstrider Lodge in Loch Modan (#1507, thanks doctor-house). Sixteen class
   trainers were added; portal trainers still don't count as class training.
 - Loch Modan, Redridge Mountains & Westfall: Dwarves and Gnomes, who have the
@@ -9108,7 +9108,7 @@
   Village when your goal is on Teldrassil: it leads you out through the city's
   gate. The portal only goes down to the village, and the planner had priced a
   walk from the village's boat pier straight up the tree. (thanks Phear)
-- Logging in and /reload are a little faster: Polestar now loads only the
+- Logging in and /reload are a little faster: PolestarPlus now loads only the
   translation for your client's language, not all nine (#919, thanks dhaern
   for the report and muffe for the change).
 - Arathi Highlands and Stranglethorn Vale (Alliance): A Meal Served Cold is
@@ -9301,7 +9301,7 @@
 - In a class quest (or another guide that isn't a leveling guide), skipping
   a step the rest of the guide follows from no longer says "Guide
   complete": the window says why nothing is left and offers to undo the
-  skip. The menu's Skip is off when there is no step, and `/polestar skip`
+  skip. The menu's Skip is off when there is no step, and `/polestarplus skip`
   says when there is nothing to skip (#1372).
 - A breadcrumb from another giver in your log (a Tauren Shaman's Call of
   Water from Thunder Bluff where the Barrens takes Orgrimmar's) no longer
@@ -9338,30 +9338,30 @@
   start now at their first level, so a level stated later in the line no
   longer reads as "you must be that level". Divine Storm also says that its
   mobs are 28-30, so it is easier nearer 30 or with a friend.
-- Polestar Client: when it can't reach the Polestar recording server the
+- PolestarPlus Client: when it can't reach the PolestarPlus recording server the
   normal way, it tries other ways before giving up: IPv4 only, its own list
   of certificate authorities added to your system's (only when your system
   doesn't know the one that signed the server's certificate; your system
-  still checks it), and its own DNS lookup of the Polestar server by DNS
+  still checks it), and its own DNS lookup of the PolestarPlus server by DNS
   over HTTPS to Cloudflare and Google. The first that works is used until
   the next start, and Status says which. If your proxy itself can't be
   reached, that one upload goes without it. A wrong clock on your PC is
   named as such, with the time it says. Uploads never follow redirects and
   use HTTPS only.
-- Polestar Client 0.1.6 sends what Polestar Recorder's explorer mode maps in
+- PolestarPlus Client 0.1.6 sends what PolestarPlus Recorder's explorer mode maps in
   Forever's new zones and dungeons, shows those records in plain words in
   What we send, and has an Explorer mode switch in Settings > Recording.
-- Polestar Client no longer says "World of Warcraft is running" (and holds
+- PolestarPlus Client no longer says "World of Warcraft is running" (and holds
   addon updates back) while only the World of Warcraft Launcher or
   Battle.net is open (#1484).
-- Polestar Client: when it can't reach the recording server it says why (a
+- PolestarPlus Client: when it can't reach the recording server it says why (a
   DNS failure, a refused or reset connection, a certificate it can't check)
-  and what to try (a firewall, antivirus, VPN or proxy blocking Polestar
+  and what to try (a firewall, antivirus, VPN or proxy blocking PolestarPlus
   Client while your browser gets through), instead of only "check your
   internet connection". An answer that didn't come from the server itself (a
   proxy's or network filter's 403, say) is named as such, and deleting your
   data says why nothing was deleted.
-- Polestar Client: when the server asks it to wait (too many new
+- PolestarPlus Client: when the server asks it to wait (too many new
   registrations from your network today, or a busy server), Status says so
   and that your play is kept on this PC and sent later, instead of "Can't
   reach the server".
@@ -9480,18 +9480,18 @@
   the late Feralas stop, from Rockbiter beside Gregan Brewspewer, where the
   harpies around Shay are well below you.
 - The arrow knows every flight path your character has, including ones learnt
-  while Polestar was off or not installed, without you having to open a
+  while PolestarPlus was off or not installed, without you having to open a
   flight map first. Before, it could tell you to walk somewhere you could fly
   to until a flight master's map showed it the flight path (#1308, thanks
   healies).
-- A floating Polestar button you can put anywhere on the screen (Options,
+- A floating PolestarPlus button you can put anywhere on the screen (Options,
   Guide, Window, Show and hide; off by default): click it to show or hide the
   guide window, right-click it for a short menu, drag it to move it. It hides
   with the window in combat and in dungeons and battlegrounds when those are
   set to hide. The minimap button's switch sits beside it.
 - The first time the guide window hides itself in a dungeon or battleground,
-  a note at the top of the screen says "Polestar is hidden here" and how to
-  bring it back: the minimap button, your key binding or /polestar.
+  a note at the top of the screen says "PolestarPlus is hidden here" and how to
+  bring it back: the minimap button, your key binding or /polestarplus.
 - A "Fly to" step whose flight path you haven't learned yet (after switching
   to a new guide mid-level, for example) now sends you there by road, boat or
   the flights you know, reads "Go to", and is done when you arrive or learn
@@ -9503,7 +9503,7 @@
   follow-ups in the Druid cat form, Paladin Cloak of the Divine Storm, Lumina
   Windsinger, Shaman Call of Air and Kirin Tor chains, and for Ward
   Restocking at Hammerfall: a skipped quest takes the one after it along.
-- Polestar now tells you when its founder is nearby. Walk past Fitz Polestar
+- PolestarPlus now tells you when its founder is nearby. Walk past Fitz PolestarPlus
   (Fitz plays on the EU PvP realms) and a card says so; the rare button then
   targets him and waves, if you click it. Horde or Alliance, everyone gets
   the card, so the other side knows where to find him. It shows at most once
@@ -9513,7 +9513,7 @@
   "|4personnage tué:personnages tués;" text in the step window and in
   party chat progress lines, and objectives written with a no-break space
   match their guide steps again.
-- The game menu (Esc) has a Polestar button that opens the guide menu, in a
+- The game menu (Esc) has a PolestarPlus button that opens the guide menu, in a
   small section of its own after Shop (right under another addon's button
   when one is there), looking like the menu's other buttons, restyled ones
   included. You can turn it off under Appearance, Windows, Menus.
@@ -9687,9 +9687,9 @@
 - Steps whose quest is done with an item now say so instead of "Kill": curing the Sickly Deer and Gazelles, waking
   the Lazy Peons, catching the Deeprun Rats, scaring Sprinkle, Quixxil and Legacki with Umi's Mechanical Yeti,
   marking Andorhal's towers, capturing a Rabid Thistle Bear and stabbing a Devilsaur.
-- If your language's Polestar folder (Polestar_deDE and the like) is missing
+- If your language's PolestarPlus folder (PolestarPlus_deDE and the like) is missing
   or turned off in the AddOns list, a line in chat at login now says so;
-  without it Polestar shows in English.
+  without it PolestarPlus shows in English.
 - Hillsbrad Foothills (Horde): Elixir of Agony takes a Lesser Troll's Blood
   Elixir, and the Undercity step now says so (it named a Strong Troll's Blood
   Potion). The quest's own text still says Strong; the Lesser one completes
@@ -9739,13 +9739,13 @@
   the group: in a party you don't lead it only marks a mob with no icon yet,
   so someone else's mark stays, and in a raid it marks only when you lead or
   assist. The target button's tooltip says what a press will mark.
-- The Polestar button on the minimap is now on by default: click it to show
+- The PolestarPlus button on the minimap is now on by default: click it to show
   or hide the guide window, right-click it for a short menu, drag it around
   the minimap's edge. Turn it off under Options, Map, Guide & quests,
   Minimap button, and it stays off. Minimap button collectors gather it like
   any other addon's button, and it now stays where they put it.
 - Minimap button: minimap tidiers (Leatrix Plus's Enhance minimap, button
-  bars) show Polestar's logo, not a plain beige circle, and its hover stays
+  bars) show PolestarPlus's logo, not a plain beige circle, and its hover stays
   a faint glow.
 - Minimap: the route line no longer has to blend in with your herb and ore
   dots. The Route lines gear (Options > Guide > Arrow & routes) adds a Dot
@@ -9786,7 +9786,7 @@
   Warrior and a Mage on the same step read as "on this step" even with a
   Warrior-only step before it, and "1 step ahead" counts only the steps you
   both have. A member on another version of the guide pack is placed too.
-- Sync to my guide: a button on the party panel (or /polestar party sync)
+- Sync to my guide: a button on the party panel (or /polestarplus party sync)
   asks your party to move to your step. Each member gets a prompt naming the
   quests the move passes that they haven't done, and the ones they did
   already; accepting opens your guide, in a new tab when needed, and moves
@@ -9839,7 +9839,7 @@
 - The rare alert card has a Target button that targets the rare. With "Mark
   what they target" on, it also puts your mob icon on it. During a fight the
   button is greyed out and its tooltip points you to the rare button and its
-  key. On the card for Polestar's founder the button waves.
+  key. On the card for PolestarPlus's founder the button waves.
 - The rare button and the card's Target button ping the rare after targeting
   it, so your group can see it behind rocks and buildings. A new option,
   "Ping what they target" (off by default), does the same for the mobs the
@@ -9859,26 +9859,26 @@
 - Recorder: a loot window is read before fast loot empties it, so shared
   recordings no longer miss the quest item a corpse dropped (and no longer
   credit a boar's Goretusk Liver to the Goretusk Snout lying beside it).
-  Polestar's quest data takes a recorded item for a quest's objective only
+  PolestarPlus's quest data takes a recorded item for a quest's objective only
   when the item is that quest's.
 - Recorder: `/psrec on` (and `/psrec` while play waits) says to type /reload
   or log out to send what's recorded: the game writes the recording, and
-  whether recording is on, to disk only then, so Polestar Client sees it only
+  whether recording is on, to disk only then, so PolestarPlus Client sees it only
   after that (#1453).
 - Shared recordings are no longer turned away by the recording server for a
   quest you paid to hand in (Grime-Encrusted Ring and the Sparklematic 5200
   cost 3 silver, for example), or, on a French game client, for accepting a
   quest with a kill objective. Both lost the whole five minutes of play
-  around them; Polestar Client's "Some data was skipped" note named the
+  around them; PolestarPlus Client's "Some data was skipped" note named the
   first (`bad value '-300'`).
 - Recorder: `/psrec on` (and `/psrec` while play waits) says to type /reload
   or log out to send what's recorded: the game writes the recording, and
-  whether recording is on, to disk only then. Polestar Client says its "Off
+  whether recording is on, to disk only then. PolestarPlus Client says its "Off
   in the game" is as of your last logout or /reload, and to /reload after
   turning it on.
 - A guide tab closed by accident comes back as you left it. For ten seconds
   the guide window offers "Closed <guide> · Reopen"; after that, the window
-  menu and the tab menu have "Reopen closed tab", `/polestar reopen` does the
+  menu and the tab menu have "Reopen closed tab", `/polestarplus reopen` does the
   same, and you can bind a key to it under Key Bindings. The guide list's
   Recent tab now starts with "Recently closed". Reopening a guide, or loading
   it again from the list, brings back the step you were looking at, as a
@@ -9912,13 +9912,13 @@
   look like one line.
 - Setting your Hearthstone at the guide's innkeeper ticks the step's "Set your
   home" goal even when the game names the bind location differently from the
-  guide. Before, Polestar could miss the bind and you had to tick it by hand
+  guide. Before, PolestarPlus could miss the bind and you had to tick it by hand
   (#1298, thanks Emil).
 - Stonetalon Mountains guide (Horde): the Beren's Peril step now says to pull
   the Ravenclaws away from the Offering Stone, where an elite spirit often
   stands.
 - The flight timer now follows Appearance > Windows > Skin like every other
-  Polestar window, and changes with it at once. So do the instance tracker,
+  PolestarPlus window, and changes with it at once. So do the instance tracker,
   the party panel and the confirm dialog, and the quest item and travel
   buttons' hover highlight now changes with the skin too (thanks Emil).
 - Looking ahead with the mouse wheel over the step number no longer jumps back to the guide's step while you are
@@ -9981,7 +9981,7 @@
   (Discord request)
 - With "Use TomTom's arrow" on, a goal on another continent no longer leaves
   you with no arrow at all: TomTom's arrow cannot point across the sea, so
-  Polestar's own arrow and its route (the zeppelin or boat) guide you there,
+  PolestarPlus's own arrow and its route (the zeppelin or boat) guide you there,
   and TomTom's takes over once you arrive (thanks Konky88).
 - A class training step no longer holds the guide when your trainer has
   nothing new for you: opening the trainer's window ticks it when the list
@@ -10001,7 +10001,7 @@
   and an edge so they show over the world, and "Keep the bar shown" keeps the
   tabs and the step bar on screen instead of only under the cursor. (thanks
   Saulo)
-- Updating Polestar in the middle of a guide no longer sends you back. The
+- Updating PolestarPlus in the middle of a guide no longer sends you back. The
   new quests an update puts behind where you are are passed for you, and so
   are new travel steps there. Your check-offs, skips and the step you were
   looking at stay on the same goals even when their step changed. A quest
@@ -10053,7 +10053,7 @@
   you among the elite Dragonmaw further east.
 - A What's new window after updating, so you know the routes changed. It
   opens once per account on the first login after an update (never in
-  combat, in an instance or over the welcome); `/polestar whatsnew` and
+  combat, in an instance or over the welcome); `/polestarplus whatsnew` and
   Options > About bring it back.
 - Dynamic Questing: a hand-in the "While you're here" panel shows is now
   handed in automatically at its NPC, the same way as the guide's own steps
@@ -10107,7 +10107,7 @@
   the route every player follows: a step with `when group <quest>` or `when
   dungeon "<Name>"`, the later goals of a quest accepted only in such a step,
   and a dungeon or raid quest's turn-in no longer flag the guide (#1358).
-- `polestar playtest --honest` no longer reports "nothing there drops it"
+- `polestarplus playtest --honest` no longer reports "nothing there drops it"
   for a `loop` step's `collect` whose source stands at a later spot of the
   loop than the first (Gordo's Report in Tirisfal Glades): it checks every
   spot, as `forge judge` does (thanks neopterygii).
@@ -10119,20 +10119,20 @@
 ### For contributors
 
 - The Codex build tests no longer fail now and then with "cannot open
-  /tmp/polestar-codex-pack-<pid>/…": measuring a pack's memory used one scratch
+  /tmp/polestarplus-codex-pack-<pid>/…": measuring a pack's memory used one scratch
   folder per process, and `cargo test` runs tests as threads of one process,
   so two tests building a pack at once deleted each other's files. Each
   measurement now gets a folder (and script) of its own (thanks soulrocha).
 - The recording server counts the chunks it turns away by reason (the rule,
   never what was sent or who sent it) for 30 days, public in `/v1/stats`
   `rejects`, so a rule that refuses real game data shows within minutes.
-  Polestar Client's upload preview no longer says a paid quest hand-in or a
+  PolestarPlus Client's upload preview no longer says a paid quest hand-in or a
   French kill objective "would be turned away".
 - The recording server registers the maintainer's test identities (smoke
   tests, end-to-end runs) without using the network's daily registrations,
   and keeps whatever they upload out of the export and the public totals, so
   our own tests no longer use up players' registrations.
-- French kill objectives in recordings from Polestar Recorder 0.3.5 keep
+- French kill objectives in recordings from PolestarPlus Recorder 0.3.5 keep
   their names: the recording library takes out the game's grammar code and
   the count before it instead of emptying the name.
 - The hostile-key Lua checks pass on Windows, whose Lua interpreter writes
@@ -10191,7 +10191,7 @@
   the Pools of Vision with the mage trainers, not on Spirit Rise. (thanks
   Pilk)
 - The guide window now stays out of the way in dungeons, raids, battlegrounds
-  and arenas by default, with its action buttons and alerts: /polestar or the
+  and arenas by default, with its action buttons and alerts: /polestarplus or the
   key binding shows it there until you leave. The first time it hides, one
   chat line says so. If you already picked "Hide" it stays as is; if you
   want it on screen, set Options > Guide > Window, "In dungeons and
@@ -10264,16 +10264,16 @@
   capital city's mailbox after the horn job; the guide and the class-quest
   heads-up offered it at 25, when the Dead Drop has nothing yet. (thanks Erá)
 - Travel: a flight master you haven't learnt yet now counts as a way to
-  fly out. Polestar walks you to it, you learn it there, and you fly on to
+  fly out. PolestarPlus walks you to it, you learn it there, and you fly on to
   a flight path you already have. Standing in Ironforge's Great Forge with
   Menethil Harbor learnt, the way to Dun Modr is now a flight to Menethil
   Harbor, no longer the long walk through Dun Morogh and Loch Modan.
   (thanks WHOLF)
-- The quest item button no longer causes "blocked in Polestar: UNKNOWN()"
+- The quest item button no longer causes "blocked in PolestarPlus: UNKNOWN()"
   errors in combat with a friendly target, such as a flight master. Its
   red out-of-range tint now waits until the fight ends, whatever you
   target. (thanks Konky88)
-- Polestar's buttons (target, quest item, Hearthstone, rare, bag) show a
+- PolestarPlus's buttons (target, quest item, Hearthstone, rare, bag) show a
   bound key the way the action bars do: M4 instead of "Mouse Button 4",
   MwU for the wheel, and modifiers as one letter (sM5 for Shift and mouse
   button 5). The label stays inside the button and no longer runs over the
@@ -10488,10 +10488,10 @@
   Walton's chain (The Hermit Tanner after both of Vrang's quests, then
   Trouble in the Valley, then Unwelcome Guests), as players' recordings show
   it, so lookups and pick-up guides no longer offer a step early.
-- Bug reports: an action the game blocked from Polestar now says which line
-  of Polestar made it, so "blocked in Polestar: UNKNOWN()" can be traced.
-  Another author's addon whose folder starts with "Polestar_" is no longer
-  counted as Polestar's.
+- Bug reports: an action the game blocked from PolestarPlus now says which line
+  of PolestarPlus made it, so "blocked in PolestarPlus: UNKNOWN()" can be traced.
+  Another author's addon whose folder starts with "PolestarPlus_" is no longer
+  counted as PolestarPlus's.
 - The arrow says Walk to the Brill Inn entrance (and the same at every inn's
   door) instead of naming only the town, and it leads to Deathguard
   Bartholomew where he waits beside Dillinger, not to the middle of his walk
@@ -10507,7 +10507,7 @@
   the start of the Hinterlands guide and ran out long before the keep.
 - Darkshore: Auberdine is walked in one direction on the first visit (from the pier up to Hollee and Thundris, then down the main street to Gwennyth and Gubber by the beach) and on the visit after Bashal'Aran (Thundris and the moonwell right after Terenthis, Gubber last on the way out). The two Beached Sea Creatures of the second loop are now taken on the fourth loop, with the remains by Murkdeep's camp and on the walk north from the Grove, instead of a walk down the coast and back.
 - Darkshore: Fruit of the Sea goes to Gubber Blump on the Auberdine visit right after Cliffspring Falls, where the crab chunks come from, instead of a whole loop later.
-- Druid Cat Form chain (Tauren and Skyborne): Polestar's quest data now
+- Druid Cat Form chain (Tauren and Skyborne): PolestarPlus's quest data now
   knows each step's quest needs the one before it, as the server's own
   quest records have it, so the quest lookup and pick-up guides show the
   chain in order and never suggest a later step early.
@@ -10870,11 +10870,11 @@
   which quest ahead will be too hard and how long to grind before it. A step
   whose quest is 3 or more levels above you says so under its title ("Level
   25 quest: you're 19.7"). Thanks to a player on Discord.
-- Polestar now tells you at login when its folders come from different
-  versions, naming each one, for example Polestar_Guides_Orc or
-  Polestar_Nav_EK left from an older zip, even folders it loads only for
-  another race or language. Delete every Polestar folder and install again
-  with the Polestar Client, the CurseForge app or the latest zip. The bug
+- PolestarPlus now tells you at login when its folders come from different
+  versions, naming each one, for example PolestarPlus_Guides_Orc or
+  PolestarPlus_Nav_EK left from an older zip, even folders it loads only for
+  another race or language. Delete every PolestarPlus folder and install again
+  with the PolestarPlus Client, the CurseForge app or the latest zip. The bug
   report shows it too.
 - Mulgore: Bloodhoof's finished quests are handed in on the visit that walks
   past them (Swoop Hunting and Rite of Vision with Poison Water, Mazzranache
@@ -10894,7 +10894,7 @@
   asks for the walk again less often, and near the target measures only your
   own walk again instead of every flight master's. A long walk off the line
   makes about a fifth of the garbage it did in 0.3.4, which is what pushed
-  Polestar_Nav's AddOn Memory figure up.
+  PolestarPlus_Nav's AddOn Memory figure up.
 - Night Elf Darkshore crosses the sea once: Bashal'Aran's last part (the
   Ancient Flame at Ameth'Aran, then Asterion) is done on the second loop,
   before the boat to Stormwind, instead of a trip back from Goldshire and a
@@ -10940,11 +10940,11 @@
   Lands] Plagued Hide 5/5, Rabid Wolves 8/8" and "[Plagued Lands] is ready to
   turn in". Objectives finished together go out as one line, and a new line
   tells your party when you loot an item that starts a quest. Party members
-  with Polestar see Polestar's own star on these lines, and your own lines
+  with PolestarPlus see PolestarPlus's own star on these lines, and your own lines
   stay out of your chat. Options > Questing > Quests > Group has the new
   switches: quest-starting loot, your own lines in your chat, hiding other
-  players' Polestar lines, and speaking only when someone in the party
-  doesn't have Polestar.
+  players' PolestarPlus lines, and speaking only when someone in the party
+  doesn't have PolestarPlus.
 - Hovering a quest in the guide window now shows what it leads to: the next
   part of its chain ("The Defias Brotherhood (part 2 of 7)") and where the
   chain ends, and quests other people give that need it ("Red Silk Bandanas,
@@ -10961,7 +10961,7 @@
   listed in the gnoll hills, where nothing drops them, and no step is an
   along-the-way list.
 - Russian and Simplified Chinese: the whole interface is translated again,
-  Polestar Recorder too, along with every guide's title and menu folder and
+  PolestarPlus Recorder too, along with every guide's title and menu folder and
   the step texts of Elwynn Forest, Westfall and First Aid.
 - Searing Gorge (Alliance, 48-49): the way in from Thelsamar (through the Badlands, past Kargath) is now described on
   the first stop, the Grimesilt outhouse, and Thorium Point's step tells you to ride north-west across the Cauldron
@@ -11266,12 +11266,12 @@
   objective in it needs a finish step before the step that hands its quest
   in, and the lint says so if it is missing. See docs/GUIDE_FORMAT.md,
   "Background goals".
-- `polestar playtest --honest` no longer crashes on a `when complete`,
+- `polestarplus playtest --honest` no longer crashes on a `when complete`,
   `when turnedin`, `when available` or `when group` line, and it opens a held
   container for the items in it (A Small Pack's compass, map and key in
   Un'Goro) instead of reporting them as having no source.
 - Lint: a flight to a stop where nothing is left to do, followed straight
-  away by another flight, is reported (an error in Polestar's own guides);
+  away by another flight, is reported (an error in PolestarPlus's own guides);
   fly to the second flight's end instead.
 - A `vendor` goal beside other goals of its step no longer holds the step:
   the step is done once those are, with or without the merchant window. It
@@ -11290,7 +11290,7 @@
 - CI no longer downloads the client tables from wago.tools on every run: a
   weekly workflow caches them, the texture and data-corrections checks read
   the cache offline, and the texture check runs only when a generator or its
-  inputs change. `polestar media --offline` reads the cached tables only, and
+  inputs change. `polestarplus media --offline` reads the cached tables only, and
   a wago.tools 429 or 5xx is retried before it fails a download.
 - The Discord bug bot takes 5 reports an hour from each player (was 3), and a
   report held past that now gets a reply in its thread saying when it will be
@@ -11401,12 +11401,12 @@
   second line instead of cutting names off with "…". Opened, a look-ahead
   line names only the place or the person, since its goals are listed right
   under it (thanks to a player on Discord).
-- Party play works on Forever: Polestar now recognises party members by
+- Party play works on Forever: PolestarPlus now recognises party members by
   their full first and last name, so party sync, the party line and the
   party panel see each other. In a group with someone else running
-  Polestar, nothing needs turning on: sync starts by itself and the party
-  panel opens the first time their Polestar is heard (close it and it stays
-  closed; `/polestar party` brings it back and says why when nothing can
+  PolestarPlus, nothing needs turning on: sync starts by itself and the party
+  panel opens the first time their PolestarPlus is heard (close it and it stays
+  closed; `/polestarplus party` brings it back and says why when nothing can
   show yet). The Characters page keeps two characters with the same first
   name apart, and the Recorder leaves out your last name too. (thanks
   uNBEx)
@@ -11414,13 +11414,13 @@
   its marker in the world now follows the guide by name: a turn-in, or a quest
   objective at one spot, tracks the quest itself (Waypoint UI's own quest
   marker); any other goal, a kill or collect among spawns included, is a pin
-  named after the step ("Talk to Executor Arren") at Polestar's spot instead of
-  "Map Pin". Polestar only clears the pin or tracked quest it set, never one
+  named after the step ("Talk to Executor Arren") at PolestarPlus's spot instead of
+  "Map Pin". PolestarPlus only clears the pin or tracked quest it set, never one
   you chose. Without Waypoint UI nothing changes.
 
 ### Forge
 
-- `forge release pack` warns when `Polestar_Codex` was built from another
+- `forge release pack` warns when `PolestarPlus_Codex` was built from another
   reference data build than `data/forever`: the pick-up guides' quest chains
   read the Codex, so a prerequisite fixed since (The Wrath of Rath'mael after
   the Rear Guard Patrol chain) reaches players only with a rebuilt Codex
@@ -11463,7 +11463,7 @@
   because the old one is an axe: Axe Specialization (and the Human and Dwarf
   weapon racials) now count for Hunters and casters only as much as they fight
   in melee (thanks jtac, #833).
-- Dungeon pages show the XP from Polestar's own quest database: about 50 quests,
+- Dungeon pages show the XP from PolestarPlus's own quest database: about 50 quests,
   in dungeons like Ragefire Chasm and the Ruins of Lordaeron, showed less than it
   says, and their level and chain totals came out low too (thanks mcclaskiem,
   #837).
@@ -11560,7 +11560,7 @@
 - Rogue (Certificate of Thievery): the guide ends when Lucius takes the token
   back. Horns of Nez'ra is not in the game on Forever (Arantir never offers it),
   so the guide no longer sends you to Arantir for it, and the quest is gone
-  from Polestar's quest data (thanks Erá, #948).
+  from PolestarPlus's quest data (thanks Erá, #948).
 - Steps that only said to finish a quest now show its objectives when they are
   plain ones: the Venture Co. workers and supervisors in Mulgore,
   Fizsprocket's clipboard, the Crystal Pylons in Un'Goro, the Eggs of Onyxia,
@@ -11653,13 +11653,13 @@
   This is off by default; normal arrow navigation and completion controls
   keep working.
   A failed search shows which NPC was not found nearby (thanks codyharris91).
-- Polestar Client: What we send has an Already sent tab, so you can look back
+- PolestarPlus Client: What we send has an Already sent tab, so you can look back
   at exactly what the last 8 days' uploads held as well as what's about to go.
-- Polestar Client: the window can be made larger, so a tiling window manager
+- PolestarPlus Client: the window can be made larger, so a tiling window manager
   (Hyprland, Sway, i3) can tile it. It opens at its usual size (smaller only on
   a screen too small for it), can't be made smaller than that, and does not
   maximize (#902, thanks petllama).
-- Polestar Client no longer says World of Warcraft is running when only an
+- PolestarPlus Client no longer says World of Warcraft is running when only an
   addon manager such as WowUp is open.
 - Human priests are no longer sent to Priestess Josetta in Goldshire for
   Desperate Prayer, which she doesn't offer them in Forever, or to Stormwind
@@ -11685,11 +11685,11 @@
   steps no longer ask you to fly to Orgrimmar or Thunder Bluff while you are
   already standing there, and Druids no longer train twice in one Thunder
   Bluff visit. Found while checking every guide's flights.
-- Group play, only with party members who also run Polestar: on joining a
-  party Polestar says a small hidden hello, and syncs with whoever answers;
-  friends without Polestar see and get nothing more. Party sync is now on by
+- Group play, only with party members who also run PolestarPlus: on joining a
+  party PolestarPlus says a small hidden hello, and syncs with whoever answers;
+  friends without PolestarPlus see and get nothing more. Party sync is now on by
   default (turn it off under Options > Questing > Quests > Group), and the
-  first Polestar member found says so once: if you had it off before, this
+  first PolestarPlus member found says so once: if you had it off before, this
   update turns it on once, since up to v0.3.2 that choice wasn't stored;
   from now on, turned off, it stays off. When you finish an objective such a
   member on the same quest still needs, the step and its turn-in wait for
@@ -11697,7 +11697,7 @@
   arrow leads to what they still need; a member in another zone or offline
   for over 2 minutes doesn't hold you, and "Go on without them" moves on. A
   Share button on a quest you have that they lack, with the reason when they
-  can't take it; a party panel (click the party line or /polestar party)
+  can't take it; a party panel (click the party line or /polestarplus party)
   with each one's level, step and what they still need; and "Ana still needs
   2" on collect goals and on loot they need and you don't.
 - Guide tabs are easier to close: the close button on each tab of the guide
@@ -11725,14 +11725,14 @@
   (Drakefire Amulet) again, and Lookup shows the racial mounts (sabers, rams,
   horses, wolves and the rest) as sold by their vendor, no longer as needing
   the other races' Exalted (#785).
-- Polestar's marks on the minimap no longer hide your own arrow: a mark over
+- PolestarPlus's marks on the minimap no longer hide your own arrow: a mark over
   it fades so the arrow shows through, and comes back in full once you walk
   off it. Appearance › Arrow › Map icons has a new Minimap icon size setting
   for smaller (or bigger) minimap marks (thanks Fitz).
 - Mulgore starts with Grull Hawkwind, who stands beside you at Camp
   Narache, before Chief Hawkwind in the big tent, as it did before 0.3.0.
 - Nearby services: the vendor page finds the nearest general goods vendor
-  (`/polestar near general`, or `goods`). Thanks Yendi.
+  (`/polestarplus near general`, or `goods`). Thanks Yendi.
 - Nearby services: Vendor opens a page to find the nearest vendor of food and
   drink, arrows, bullets, or bows and guns (the ammunition and weapons only
   for classes that use them), and the arrow names the vendor's trade ("Keina
@@ -11740,7 +11740,7 @@
   Stilloak at the Night Elf start, are no longer offered as vendors. Thanks
   Yendi.
 - Nearby services: Mailbox points the arrow at the nearest mailbox of your
-  side (`/polestar near mailbox`, or `mail`). Thanks Yendi.
+  side (`/polestarplus near mailbox`, or `mail`). Thanks Yendi.
 - A step no longer lists the same mob or item twice: Brewnall Village in Dun
   Morogh had the boars and leopards once as "on the way" and once more below,
   Elwynn's river step had the Prowlers and bears up to three times, and
@@ -11748,8 +11748,8 @@
   line now (#843, thanks Phear).
 - Open Sans can now be chosen as the font, with any look, under Look > Colour
   & type (thanks RikyZ90, #923). The default stays the game's font.
-- In a party, Polestar tells the group in party chat when you finish one of a
-  quest's objectives ("[Polestar] Finished: Plagued Hide 5/5 - [Plagued
+- In a party, PolestarPlus tells the group in party chat when you finish one of a
+  quest's objectives ("[PolestarPlus] Finished: Plagued Hide 5/5 - [Plagued
   Lands]") and when the quest is ready to turn in, with the quest's link, so
   friends see your progress whatever addon they run. Never solo or in a raid,
   nothing for what was already done when you log in, reload or join, and never
@@ -11761,7 +11761,7 @@
   quests your guide has ahead for your character that you have not accepted
   yet (the tooltip shows how many you carry). Deleting such an item adds
   "Needed for: <quest>" to the game's confirmation. Sell one at a vendor and
-  Polestar asks whether to buy it back, and its own automatic sale of grey
+  PolestarPlus asks whether to buy it back, and its own automatic sale of grey
   items keeps it (thanks jaff and thmastin). The marks and the buyback
   question have their own settings under Questing; hiding the marks keeps the
   other protections.
@@ -11790,8 +11790,8 @@
   when you kill, level and turn in (never who is in it); when a creature you
   killed comes back; quests that failed; and when the game refuses something
   for a requirement (a level, an item, a quest, a skill), by the game's own
-  message name, never its text. Polestar Client shows all of it under What we
-  send. It reaches the database once Polestar Client is updated.
+  message name, never its text. PolestarPlus Client shows all of it under What we
+  send. It reaches the database once PolestarPlus Client is updated.
 - Settings search finds a single Chinese, Korean or Cyrillic character inside
   a setting's name. Short English fragments still stay out of unrelated
   words, so "lag" does not match "flag".
@@ -11833,7 +11833,7 @@
 
 ### For contributors
 
-- Forge's writer engine tests on full local data (`POLESTAR_V1` set,
+- Forge's writer engine tests on full local data (`POLESTARPLUS_V1` set,
   `--include-ignored`) keep one copy of the data per running test instead of
   one per test run so far: a whole run peaks at about 1 GB with one test
   thread (2.4 GB with four), down from about 14 GB.
@@ -11898,14 +11898,14 @@
   or the guide says to reach its level first. In the Valley of Trials, Lazy
   Peons is now taken on the way back to the Den after the valley loop, not at
   level 2.
-- Polestar Client shares your play by default, unless you stopped sharing in
+- PolestarPlus Client shares your play by default, unless you stopped sharing in
   it or typed `/psrec off` in the game. A notice says once what is shared (no
   character, realm or account names) and where to see exactly what was sent,
   with a Stop sharing button. The Recorder on its own, without the Client,
   still stays off until `/psrec on`.
-- Polestar Client no longer stops sending your play after an upload with
-  "PolestarRecorderDB.chunks has an unexpected value" (thanks Fyurie).
-- Polestar Client shows a waiting update across the top of every page, with
+- PolestarPlus Client no longer stops sending your play after an upload with
+  "PolestarPlusRecorderDB.chunks has an unexpected value" (thanks Fyurie).
+- PolestarPlus Client shows a waiting update across the top of every page, with
   "Update to <version>": one click, instead of scrolling to the bottom of
   Settings.
 - Darkshore (Night Elf): Swelling Forces and its level 20 naga wait for your
@@ -11964,7 +11964,7 @@
   outdoors, lets you join a road at an angle instead of sending you to the
   exact spot where the path meets it. Real corners, doorways, bridges and
   switchbacks still turn it at the corner.
-- The Polestar emblem in the main menu looks like the app icon now: a bolder
+- The PolestarPlus emblem in the main menu looks like the app icon now: a bolder
   star and ring with its bright centre and a soft glow.
 - French: the guides' texts are translated (9,493 of 9,934; the rest are
   texts new in 0.3.1): steps,
@@ -11995,7 +11995,7 @@
   zones you only pass through (Silverpine Forest, Arathi Highlands & Badlands,
   Winterspring and more).
 - Talent plans are paused for now: the Talents page says "Coming soon", and
-  Polestar no longer marks the game's talent frame, adds plan lines to talent
+  PolestarPlus no longer marks the game's talent frame, adds plan lines to talent
   tooltips or reminds you of unspent points. The plans weren't ready to
   recommend picks yet; they'll come back once they are. Gear advice still
   follows the talents you've chosen.
@@ -12110,7 +12110,7 @@
   open and says "isn't in your quest log"; its hand-in is no longer hidden.
 - A quest its giver does not offer is never skipped for you: the arrow stays
   on the giver and the line says "Not offered by …? Report it with
-  /polestar". Nothing about it is kept across a logout. You can still skip
+  /polestarplus". Nothing about it is kept across a logout. You can still skip
   the quest yourself.
 - Quest automation takes and hands in only the quests of the step the guide
   is at, never a step ahead and never a step you are only looking at.
@@ -12127,7 +12127,7 @@
   Hill, Pyall Silentstride in Bloodhoof Village, Tomas in Goldshire, Zarrin in
   Dolanaar, Zerril Softbreeze on Zephras Isle), as the quest asks, instead of
   "ask him about cooking" (thanks Fitz, #743).
-- Polestar Client: picking your game on the first screen ticks it. On Windows
+- PolestarPlus Client: picking your game on the first screen ticks it. On Windows
   (and on Linux when the game sits behind a linked folder) the choice was
   saved but no game showed as selected, so it looked as if none could be
   picked (thanks Pynte). The client now only offers the game's `_forever_`
@@ -12171,7 +12171,7 @@
   in Stranglethorn just for a flight path. Also fixed: "Fly to" steps with no
   flight in them, a second flight to Astranaar from Maestra's Post, and Humans
   walking back to Sentinel Hill for a hand-in or to Goldshire from Westfall.
-- A new Characters page in the hub (`/polestar alts`) lists every character
+- A new Characters page in the hub (`/polestarplus alts`) lists every character
   you have played on the account: level, class, zone, hearth, gold,
   professions, the guide it follows and an XP bar with its rested XP
   estimated to now. Sort by last played, most rested or level, and see how
@@ -12206,10 +12206,10 @@
   Quality of Life > Vendors > Bags), a button shows the free slots and the
   cheapest junk in them, and while the step collects something the guide
   window says so too. Press it twice to delete that junk; nothing is ever
-  deleted on one press. `/polestar bags` prints the count.
+  deleted on one press. `/polestarplus bags` prints the count.
 - Junk and keep marks: Ctrl+Alt-click an item in your bags to mark it as
   junk (sold at merchants with the grey items), again to keep it (never
-  sold or deleted by Polestar), and again to clear the mark. Its tooltip
+  sold or deleted by PolestarPlus), and again to clear the mark. Its tooltip
   shows the mark.
 - The arrow follows the walk into each guide step that was worked out when
   the guides were built, from where you stand on it, instead of searching
@@ -12225,7 +12225,7 @@
   breath"): under water, a red edge round the screen, a warning sound and a
   taskbar flash with 10 seconds of breath left, and again at 4.
 - Buying for the guide (Quality of life, off by default) now spends your money
-  only for Polestar's own guides. For an imported or community guide it names
+  only for PolestarPlus's own guides. For an imported or community guide it names
   what to buy and what it costs, and leaves the buying to you.
 - Hillsbrad Foothills, Dustwallow Marsh (both factions), Teldrassil and the
   Paladin charger and Warlock dreadsteed guides: when you hand in a quest
@@ -12305,13 +12305,13 @@
   in a tab next to your leveling guide. "Later" asks again at your next
   level; dismissing it stops the offer for that guide. Turn it off in
   Options, Guide, Automation, "Offer class quests".
-- Polestar Client, a small app for Windows, macOS and Linux: it finds WoW:
-  Forever, installs and updates Polestar, the Recorder and LibForeverData
+- PolestarPlus Client, a small app for Windows, macOS and Linux: it finds WoW:
+  Forever, installs and updates PolestarPlus, the Recorder and LibForeverData
   (each download checked against its published checksum, other addons never
   touched), and joins the recording program: with your consent it sends what
   the Recorder records, showing exactly what each upload holds first. Pause
   it, or delete everything it sent, any time.
-- Polestar Client 0.1.2: the app opens again on every Linux desktop. On some,
+- PolestarPlus Client 0.1.2: the app opens again on every Linux desktop. On some,
   0.1.1 opened on "Something went wrong: Command
   plugin:notification|is_permission_granted not allowed by ACL" instead of its
   window.
@@ -12324,7 +12324,7 @@
   quest's lines, now notices the item in your bags and moves on: in a Barrens
   pack, the Sunscale Feather for The Angry Scytheclaws waited for the Blue
   Raptor Nest, and the Fresh Zhevra Carcass for Ishamuhale waited for his Fang
-  (thanks defect). This needs Polestar's quest database, which the quest
+  (thanks defect). This needs PolestarPlus's quest database, which the quest
   tooltips and markers load.
 - Roll the mouse wheel over the step number to look through the steps (hold
   Shift for ten at a time); a few seconds after you stop, the window is back
@@ -12334,7 +12334,7 @@
 - Cozy Sleeping Bag: on the way to Stonetalon, Alliance characters now go
   round Honor's Stand, the Horde post on the Barrens road west, instead of
   straight through it (thanks dgc1980).
-- Links to Polestar's CurseForge page point at its new address,
+- Links to PolestarPlus's CurseForge page point at its new address,
   https://www.curseforge.com/wow/addons/polestar.
 - The Dalaran Sewer Key's note says the Alliance walks in through the
   sewer pipe in Cantrips & Crows, not through the Image of Archmage Modera.
@@ -12364,7 +12364,7 @@
 - Options, Discovery, Dungeons has a new section, Dungeons in leveling guides:
   a switch per Classic dungeon, from Ragefire Chasm to Stratholme. A community
   guide with dungeon steps takes you through the dungeons you turned on and
-  keeps to its solo route for the rest; Polestar's own guides have no dungeon
+  keeps to its solo route for the rest; PolestarPlus's own guides have no dungeon
   steps. Every switch is off at first, each character picks its own, and a
   change affects only the steps still ahead of you.
 - The arrow says which way a lift goes: "Ride the elevator up" or "Ride the
@@ -12381,13 +12381,13 @@
   waiting by him (thanks Nittepitte).
 - Empty section headers are gone (three in a row in Ashenvale), and a step no
   longer repeats a tip it already gives (Captain Stoutfist in Menethil Keep).
-- A bug report now ends with what Polestar noted just before it (a short
+- A bug report now ends with what PolestarPlus noted just before it (a short
   rolling log kept even with debug output off), your quest log as quest ids
-  and objectives done, and the settings you changed. Errors in Polestar's
+  and objectives done, and the settings you changed. Errors in PolestarPlus's
   per-frame and timed work are now caught and counted like any other, and a
   repeating one reaches the error window once every half minute instead of
   flooding it.
-- Guides Polestar builds for you (dungeon quest pickups, Lookup quest chains,
+- Guides PolestarPlus builds for you (dungeon quest pickups, Lookup quest chains,
   attunements) now point the arrow at an explore or event objective, such as
   The Forgotten Pools' waters, instead of back at the quest giver (thanks MgM,
   #515).
@@ -12409,7 +12409,7 @@
   buttons keep their icon and label under the hover glow, and the goals have
   room inside the border, with the lit goal's tick box centred inside its
   outline (thanks imp and mcclaskiem, #306).
-- Polestar runs on the `_forever_` stress-test client; install it into that
+- PolestarPlus runs on the `_forever_` stress-test client; install it into that
   client's `Interface/AddOns` folder the same way you would for the beta.
 - Gear advice now gives melee weapon DPS a small value for Druids and
   casters, whose stat weights had none: a staff or dagger that hits harder is
@@ -12427,17 +12427,17 @@
   that would be a loss, or needs a higher level, still gets none.
   (thanks thmastin)
 - With Pawn installed, a new "Leave bag arrows to Pawn" option (Options,
-  Questing, Rewards & gear) hides Polestar's bag arrows so an item does not
+  Questing, Rewards & gear) hides PolestarPlus's bag arrows so an item does not
   carry two.
   (thanks thmastin)
 - Gear advice can use your own stat weights: paste a Pawn scale string
-  (Options, Questing, Rewards & gear: Manage custom weights, or `/polestar
+  (Options, Questing, Rewards & gear: Manage custom weights, or `/polestarplus
   gear import`) and pick it under Stat weights as "Custom: <name>". Every
   tooltip, bag arrow and reward pick then scores with it. The window lists
   your scales for every class, with Use, Rename, Export and Delete. Details
   lets you change any weight, add a stat or remove one, and shows the Pawn
   stats the scale left out (resistances, weapon speed and the like). "Copy a
-  built-in spec" starts a scale from Polestar's own weights. Drag the
+  built-in spec" starts a scale from PolestarPlus's own weights. Drag the
   corner of the window to make it bigger; it remembers its size.
   (thanks thmastin)
 - Generated guides no longer send you to hand in a quest you passed by: the
@@ -12491,13 +12491,13 @@
   (vendors, innkeepers, trainers): the guide pack takes about 15 % less
   memory, and each goal still picks and cycles its own NPC (thanks HershelW,
   #574).
-- Polestar's guides take about 15 MB of memory instead of 24, with the whole
+- PolestarPlus's guides take about 15 MB of memory instead of 24, with the whole
   new route set and every new guide shelf on board, and loading them no longer
   spikes to 47 MB (about 32 now): a character loads only its own
   faction's guides, and a goal's spawn spots stay packed until the goal is
   shown. The other faction's guides load when you pick that faction in the
   guide menu (#693).
-- New Guiding Stars page in the options: the people who support Polestar on
+- New Guiding Stars page in the options: the people who support PolestarPlus on
   Ko-fi and everyone who has contributed on GitHub. "Special thanks to" at the
   top of the guide menu and the options leads there.
 - A hand-in you may not have (an optional or found quest) at a quest giver
@@ -12547,7 +12547,7 @@
   Thomas on the first visit to the bridge.
 - Pasting a long import string on the Import page no longer freezes the game:
   the box keeps only the string's beginning and its size.
-- A crafted import string can no longer freeze or crash the game: Polestar
+- A crafted import string can no longer freeze or crash the game: PolestarPlus
   refuses a string whose guide lists more spawn spots, predicates, jumps,
   reagents, sources, quest ids or names than any real guide needs, and stops
   shading a goal's spawn areas when it has too many spots to group quickly.
@@ -12559,7 +12559,7 @@
 - The arrow's walking routes run on Leffe's navigation maps: his surfaces and
   floors everywhere, with the jumps and drops off ledges he found. Each
   continent's maps load when you get there (a journey to the other continent
-  estimates the walks over there until you arrive), so Polestar holds only the
+  estimates the walks over there until you arrive), so PolestarPlus holds only the
   one you are on, and a search keeps far less in memory than before (thanks
   Leffe).
 - Westfall (Dwarf, Gnome, Night Elf and Skyborne): Murloc Gills is now handed
@@ -12603,8 +12603,8 @@
   asks: go back for it, or skip it along with the quests that follow from it.
 - A waypoint clicked on the map where two floors lie close together (William
   MacGregor's house in Westfall) is walked to instead of pointed at straight.
-- New map and minimap icons: one family of glyphs drawn for Polestar, each in
-  a bevelled medallion, replace the mix of Polestar glyphs and game art. Kill
+- New map and minimap icons: one family of glyphs drawn for PolestarPlus, each in
+  a bevelled medallion, replace the mix of PolestarPlus glyphs and game art. Kill
   objectives get their own glyph instead of the raid skull, mobs that drop a
   quest item a loot glyph, and every NPC service its own (vendors no longer
   share the banker's). Boats, zeppelins and the tram, and dungeons and raids,
@@ -12614,7 +12614,7 @@
   of the game's own map marks and grow as the map or the minimap zooms in
   (thanks Fitz). A mark held at the minimap's edge keeps its icon, with a
   pointer toward it. Appearance › Arrow › Map icons picks the medallion: the
-  skin's (the default), Polestar's, Halo's, Hearth's, or glyphs alone.
+  skin's (the default), PolestarPlus's, Halo's, Hearth's, or glyphs alone.
 - Sell grey items stops the sales still queued when you turn it off or hold
   Shift, and turning it back on does not start them again; a sale still
   running at one merchant no longer carries on at the next one you open with
@@ -12622,7 +12622,7 @@
   follow.
 - Right-clicking the minimap button opens a small menu: show or hide the
   guide window, the guides, Lookup, the options, and Report a problem.
-  Polestar also has an entry in the game's addon list on the minimap, where
+  PolestarPlus also has an entry in the game's addon list on the minimap, where
   the client has one: a click shows or hides the guide window, a right-click
   opens the same menu.
 - A goal the route does somewhere else no longer brings the old step's
@@ -12692,11 +12692,11 @@
   if you have the drops.
 - You can now follow another race's starting zone on your side, say the Human
   start as a Night Elf: the guide menu lists them under "Other starting
-  zones". Polestar doesn't guide you there; the guide picks up when you
+  zones". PolestarPlus doesn't guide you there; the guide picks up when you
   arrive, and quests your race can't take are left out.
-- When Polestar's own guides are switched off on the Community guides page,
+- When PolestarPlus's own guides are switched off on the Community guides page,
   the guide window and the guide menu now say so (not "the community addons
-  are switched off"), and the guide window has a Show Polestar's guides button
+  are switched off"), and the guide window has a Show PolestarPlus's guides button
   that turns them back on
 - The guide window's XP line now forecasts your pace: with the guide's
   quests and kills from here to its next level target, are you on pace for
@@ -12706,7 +12706,7 @@
   where each of them is on the same guide ("Ana: 3 steps ahead"), a quiet
   "Still at it" when you're done with a step's objectives and they aren't,
   and a line to click that shares a quest of the step someone lacks. You
-  also hear once a session when a party member has a newer Polestar or guide
+  also hear once a session when a party member has a newer PolestarPlus or guide
   pack. Nothing waits on anyone.
 - Custom gear scales now round negative weights correctly in Pawn exports,
   preserving penalties when edited scales are shared and reimported.
@@ -12786,13 +12786,13 @@
 - Professions: the Skinning, Mining and Herbalism guides no longer ask for
   level 5 first; they're learned at level 1, and the arrow can lead to the
   Junior trainer in your starting zone (thanks Schpune).
-- Quest log and objective tracker menus open Polestar's guide search for
+- Quest log and objective tracker menus open PolestarPlus's guide search for
   that quest, showing its matching steps without changing the active guide
   (thanks RikyZ90).
 - A full quest log no longer catches you out at a quest giver: on a step
   whose quests won't fit, the guide window says so and names the quests to
   let go, starting with ones the route never hands in. Make room (or
-  `/polestar questlog`) lists those quests with an Abandon button each, which
+  `/polestarplus questlog`) lists those quests with an Abandon button each, which
   asks in the game's own window first. Nothing is abandoned for you.
 - The quest database (quest markers, available quests, quest tooltips) takes about
   1.2 MB of memory instead of 6.6 MB once loaded, and loading it no longer spikes
@@ -12805,19 +12805,19 @@
   outside the Undercity, where the zeppelins dock. Another is the bell tower
   steps in the Ruins of Lordaeron. Before, the arrow either stopped at the
   last landing or went a long way round.
-- Warlocks: the class training reminder and `/polestar near class` know
+- Warlocks: the class training reminder and `/polestarplus near class` know
   Strahad Farsan in Ratchet trains warlocks, though he has no Warlock Trainer
   title, so a warlock in the Barrens is sent to Ratchet instead of Durotar or
   Orgrimmar.
-- Polestar Recorder, rebuilt for the recording program: it writes compact
+- PolestarPlus Recorder, rebuilt for the recording program: it writes compact
   chunks (about 50 KB an hour of play instead of megabytes) with no character,
   realm or account names, and records what the guides need most: kill pace
   and kill XP, drops counted against what your quests still needed, which
   quests each NPC offered you, trainer and vendor lists, flight times, item
-  uses and gossip choices. Chunks Polestar Client has sent are cleared at
+  uses and gossip choices. Chunks PolestarPlus Client has sent are cleared at
   your next login. What it records, field by field, is in docs/RECORDING.md.
   Recordings from the old Recorder are cleared once.
-  Start sharing in Polestar Client is the only switch: the Recorder turns
+  Start sharing in PolestarPlus Client is the only switch: the Recorder turns
   itself on at your next login and says so; `/psrec off` keeps it off until
   `/psrec on`.
 - Report a problem: the Addons line names every addon you have on. It was cut
@@ -12833,7 +12833,7 @@
   Darkspear Islands, Nightclaw Druids and the Kirin Tor.
 - Restock: set how many drinks, how much food and how much ammunition this
   character keeps (Quality of Life > Vendors > Restock), and any other item
-  such as reagents with `/polestar restock <item> <amount>`. At a merchant
+  such as reagents with `/polestarplus restock <item> <amount>`. At a merchant
   that sells what you are short of, a Restock button under its window buys
   the rest: the best drink and food for your level, and arrows or shot for
   the weapon you wear. Nothing is bought until you press it.
@@ -13146,7 +13146,7 @@
   gone where the route now takes that quest.
 - Each start's way onto the shared route (its hearth, its zeppelin tip) is
   now its own, written in the start's own guide.
-- At the step's NPC, Polestar now picks the chat option the guide names, or
+- At the step's NPC, PolestarPlus now picks the chat option the guide names, or
   opens the goods or training the step needs, on the step the guide is at.
   Hold Shift to choose yourself; turn it off under Questing > Quests, "Pick
   what the step asks for".
@@ -13208,15 +13208,15 @@
 - Shadowglen: Githyiss the Vile is killed on the Webwood Egg trip to the back
   of Shadowthread Cave, and his fang is handed to Gilshalan with the egg,
   instead of a first walk to the back of the cave on the venom trip.
-- A Text size setting (Look > Colour & type) makes Polestar's text larger or
+- A Text size setting (Look > Colour & type) makes PolestarPlus's text larger or
   smaller, from 80% to 140%, without scaling the windows. It changes at once,
   no reload.
-- Fewer Polestar folders, and one tidy line for them in the AddOns list: each
+- Fewer PolestarPlus folders, and one tidy line for them in the AddOns list: each
   language's guide texts and game names now share one folder
-  (`Polestar_deDE`, `Polestar_frFR` and so on) instead of a `Polestar_Guides_`
-  and a `Polestar_Names_` folder each, and every Polestar folder sits under
-  its own "Polestar" heading, which folds away with its arrow (#510). When
-  updating, delete the old Polestar folders first; Polestar reminds you at
+  (`PolestarPlus_deDE`, `PolestarPlus_frFR` and so on) instead of a `PolestarPlus_Guides_`
+  and a `PolestarPlus_Names_` folder each, and every PolestarPlus folder sits under
+  its own "PolestarPlus" heading, which folds away with its arrow (#510). When
+  updating, delete the old PolestarPlus folders first; PolestarPlus reminds you at
   login if the old language folders are still there.
 - An item that runs out is now picked up on the way to where you use it,
   instead of early with a walk back: Kerlonian's horn chest is taken when you
@@ -13247,7 +13247,7 @@
   while it is learning, and turning it back on does not pick the cancelled
   run up again. A spell already paid for when it stops is still listed in
   the "Learned" line.
-- The AddOns list names the Undead guides folder "Polestar Guides (Undead)" in
+- The AddOns list names the Undead guides folder "PolestarPlus Guides (Undead)" in
   English too, not "(Scourge)".
 - Tirisfal Glades, Undead Paladins: the guide no longer sends a level 8-9
   Paladin down into Shadowvale's basement for the elixir bottles. Paladins take
@@ -13456,13 +13456,13 @@
   back to the giver; once the route has passed it, it stays done even when the
   guide takes the quest again later. `destroy 6948 "Hearthstone"` is done once
   the bags hold none of the item (a start-zone Hearthstone to free a slot). A
-  pack using them is written in pack format 5 (Polestar 0.3.0) (thanks
+  pack using them is written in pack format 5 (PolestarPlus 0.3.0) (thanks
   aronjanosch).
 - `cast 818 "Basic Campfire"` is a goal for casting a spell: it checks off
   when the player's own cast of that spell succeeds while the goal is open
   (its step, or listed along the way); a cast before that does not count.
   Name the spell unless it is a recipe in the data. A pack using it is
-  written in pack format 5 (Polestar 0.3.0).
+  written in pack format 5 (PolestarPlus 0.3.0).
 - `collect … quest Q.O` on a quest line that is not an item (an object to
   visit, a kill, an event) now warns: the quest log never counts the item
   there. For an item the quest uses without counting it, this warning and the
@@ -13471,16 +13471,16 @@
   graveyard's Spirit Healer (the coordinates, checked against the healers'
   spawns), and the goal is done once you are back alive beside him. Low-level
   routes use it where dying and taking the resurrection beats the walk
-  (through level 10 it costs no resurrection sickness). Needs Polestar 0.3.0.
+  (through level 10 it costs no resurrection sickness). Needs PolestarPlus 0.3.0.
 - A `die` step only shows to players who turned on "Use deathskips" (never on
   Hardcore); for everyone else it passes and the next step's travel takes them
   there, so write the route so it reads right without it.
 - `enter "Goldshire"` is a goal for being in a zone or an area: it checks off
   once the zone or subzone text reads that name, in any client language, and
   stays done when the player walks on. `@x,y` points the arrow there. A pack
-  using it is written in pack format 5 (Polestar 0.3.0).
+  using it is written in pack format 5 (PolestarPlus 0.3.0).
 - Guides compile with `forge guide compile` and check with `forge guide
-  lint`: `node tools/polestar.js compile` and `lint` are gone and print the
+  lint`: `node tools/polestarplus.js compile` and `lint` are gone and print the
   forge command. It works on a pack the same way: the folder you name (or
   `--pack`), else the nearest `pack.json`, with our guides as context, into
   `<pack>/dist/<folder>/`, with `--no-data`, `--include-drafts` and
@@ -13488,10 +13488,10 @@
   \`forge guide compile\``; folders built before (the old header) are still
   recognised as generated and replaced.
 - Two additions to the guide format: `gossip <id>` on a `talk`, `vendor` or
-  `train` goal names the gossip option Polestar picks at that NPC, and
+  `train` goal names the gossip option PolestarPlus picks at that NPC, and
   `wait <seconds> ["what for"]` is a countdown in the step that starts once
   the goals before it are done, shown in the window as a draining line.
-- A pack with a `wait` goal is written in pack format 9, so an older Polestar
+- A pack with a `wait` goal is written in pack format 9, so an older PolestarPlus
   lists it as needing a newer version instead of refusing each guide.
 - Lint takes elite work in a step with `when group <quest>`, and the goals
   of a quest accepted only in such a step, as a party's: no "is elite"
@@ -13504,20 +13504,20 @@
 - Two new goals and a condition: `money 1s` is done once the character holds
   that much and stays done for the rest of its step ("loot until you can
   afford it"), `task "Tame a Venomtail Scorpid"` holds the step until the
-  player ticks it, for what Polestar cannot see, and `when money>=1s` makes a
+  player ticks it, for what PolestarPlus cannot see, and `when money>=1s` makes a
   step depend on the money held. A pack using them is written in pack format 5
-  (Polestar 0.3.0).
+  (PolestarPlus 0.3.0).
 - `playtest --group do` plays the route of a player who does every group
   quest (`when group`); without it, every group quest is skipped, the solo
   route.
-- `polestar playtest --learn Herbalism,Skinning` plays a player who chose
+- `polestarplus playtest --learn Herbalism,Skinning` plays a player who chose
   those professions: the guide's optional `train` of each is taken while its
   step is current, then the steps behind `when skill` it opens are played.
   Without it the simulator takes no optional goal, so it never plays a
   profession branch.
 - A pack's leveling chains for one class (a guide with both a `class` and a
   `race` header) now ship in a load-on-demand addon per race,
-  `<folder>_<race>`, which Polestar loads for the player's race only, and a
+  `<folder>_<race>`, which PolestarPlus loads for the player's race only, and a
   pack folder's `retired.json` lists guide ids a new route set replaced: a
   character with one of them open gets the pack's guide for its level
   instead, its progress read from the quest log (docs/PACK_FORMAT.md, "Race
@@ -13527,29 +13527,29 @@
   reaches it, kept for the character so the jump doesn't undo itself (the
   player can unskip them). `when done <label>` makes a step depend on another
   step being completed, not skipped or jumped over. A pack using either is
-  written in pack format 5, which needs Polestar 0.3.0 (GUIDE_FORMAT.md,
+  written in pack format 5, which needs PolestarPlus 0.3.0 (GUIDE_FORMAT.md,
   "Jumps"; thanks petllama, #455, after #43).
 - `when cooldown item 6948` makes a step depend on a cooldown: it applies
   while the Hearthstone (or any item, or a spell with `cooldown spell <id>`)
   is cooling down, and `when !cooldown item 6948` while it is ready. The
-  global cooldown does not count, and Polestar looks again when the cooldown
-  runs out. A pack using it is written in pack format 5 (Polestar 0.3.0).
+  global cooldown does not count, and PolestarPlus looks again when the cooldown
+  runs out. A pack using it is written in pack format 5 (PolestarPlus 0.3.0).
 - A step can be for characters who run a dungeon: `when dungeon "Ragefire
   Chasm"` applies only when the player turned that dungeon on in Options
   (Discovery, Dungeons), and `when !dungeon "Ragefire Chasm"` is the route for
   everyone else. Write the dungeon as the game names it; the compiler finds
   the instance in the client's tables and warns about a name that is no
-  dungeon. A pack that uses it is written in pack format 5 (Polestar 0.3.0).
+  dungeon. A pack that uses it is written in pack format 5 (PolestarPlus 0.3.0).
 - `when group 6284` puts a group quest to the player: when the route gets
   there, the guide asks whether to do it with a group or skip it, and
   `when !group 6284` is the solo way to the same objective. Put it on the
   quest's accept step: skipping it drops the quest's turn-in and objectives
   too. Not on a `next` line or a `skipto`. A pack using it is written in pack
-  format 5 (Polestar 0.3.0).
+  format 5 (PolestarPlus 0.3.0).
 - Steps can depend on whether the character knows a spell: `when knows 100`
   applies while they know Charge, and `when !knows 100` is the step that
   trains it, which a character who has it passes on. A pack using it needs
-  Polestar 0.3.0 (thanks jfuglas).
+  PolestarPlus 0.3.0 (thanks jfuglas).
 - `when skill` reads weapon skills too, by the skill's name or its trainer
   spell's: `when !skill "Two-Handed Axes" 1` applies while the character has
   not learned Two-Handed Axes (`Swords` and `"One-Handed Swords"` are one
@@ -13557,17 +13557,17 @@
 - `when skill Cooking 50` makes a step depend on a profession's rank: it
   applies while the character's rank is 50 or more, and `when !skill
   Herbalism 1` while they have no Herbalism. The profession is named as for
-  the `skill` goal. A pack using it is written in pack format 5 (Polestar
+  the `skill` goal. A pack using it is written in pack format 5 (PolestarPlus
   0.3.0).
 - A step can be for characters the item would help: `when upgrade 2488`
-  applies only while Polestar's gear advice rates that item an upgrade for
+  applies only while PolestarPlus's gear advice rates that item an upgrade for
   the character (wearable at their level, and better than what they wear in
   that slot for their spec), and `when !upgrade 2488` is the route for
   everyone else. An item the gear advice cannot judge counts as an upgrade,
   so the step is shown. A pack that uses it is written in pack format 5
-  (Polestar 0.3.0).
+  (PolestarPlus 0.3.0).
 - Lint's hint for an `enter` place or a `when zone` name it does not know no
-  longer suggests `polestar find --kind zone`, which does not exist: it says
+  longer suggests `polestarplus find --kind zone`, which does not exist: it says
   where the game shows the name.
 
 ### For contributors
@@ -13602,7 +13602,7 @@
   one file per section (quests.json, npcs.json, objects.json, items.json,
   mechanics.json, the last taking data/mechanics-public.json's `corrections`),
   same entries, each with its `source` and `note`. forever-db/ also holds the
-  generated tables of Polestar's open quest database, and
+  generated tables of PolestarPlus's open quest database, and
   forever-db/corrections/notes.json the fixes to its quest steps and notes;
   forever-db/README.md explains how to contribute.
 - `install` now detects the `_forever_` stress-test client (flavor `wowf`) and
@@ -13621,11 +13621,11 @@
   The toolchain no longer has an npm dependency (clingo-wasm is gone).
 - The translation tools moved to Forge: `forge i18n status`, `check`, `sync`,
   `keys`, `import`, `leaks` and `guides sync|check|stats` (docs/forge/i18n.md)
-  replace `node tools/polestar.js i18n ...`, which now prints the forge
+  replace `node tools/polestarplus.js i18n ...`, which now prints the forge
   command; CI's translation check and `npm run i18n:check` run Forge. The
   glossary and the leaks lists live in `data/i18n/`. `i18n names` and
   `i18n fit` stay on the JS tools for now.
-- Leveling guides that Polestar Forge writes start with "# Generated by forge
+- Leveling guides that PolestarPlus Forge writes start with "# Generated by forge
   build" and are listed in guides/GENERATED.json; CI fails a pull request that
   edits them by hand and says where the fix goes instead (corrections.json,
   mechanics-public.json or route-fixes.json). forge guide seed, publish and
@@ -13661,7 +13661,7 @@
   real spawn point.
 - `playtest` (and `tests/guides.test.js`) plays on a pool of long-lived
   lua5.1 processes, each play in a fresh environment, several at once
-  (`POLESTAR_PLAY_WORKERS`, default up to 8): the full playtest set gives the
+  (`POLESTARPLUS_PLAY_WORKERS`, default up to 8): the full playtest set gives the
   same results as one process per play, about four times faster.
 - Quest XP: the server database's own reward XP now counts as an independent
   source when the quest page's lower value meets a higher one. 59 level-40+
@@ -13673,11 +13673,11 @@
   `--base`) instead of the JavaScript simulator; the level-by-level chart
   (`levels.svg`, `levels.png`) is gone, since the route check keeps each
   start's totals only.
-- The README is rewritten for Polestar as it is now: polestar.guide's guide
-  library, community guides and docs, the Polestar Client, the guide counts
+- The README is rewritten for PolestarPlus as it is now: polestar.guide's guide
+  library, community guides and docs, the PolestarPlus Client, the guide counts
   of the shipped guides, the newest features, and current pictures of
   the hub, the guide window, the arrow, Lookup, Dungeons, the site and the
-  Client. `readme brand` draws a Polestar Client button
+  Client. `readme brand` draws a PolestarPlus Client button
   (`docs/assets/client.svg`) beside the CurseForge and download buttons.
 - Recorder: `/psrec trail on [label]` records a dense position trail while you
   walk (a point every yard or 2 seconds, with speed and mount, swim, fall,
@@ -13691,7 +13691,7 @@
   now; a key binding starts and stops the trail.
 - The JavaScript route search and its tools are gone: every `sim`
   subcommand but `compare` (each prints its Forge replacement), the v2
-  simulator and writer, `polestar judge` (now `forge judge`),
+  simulator and writer, `polestarplus judge` (now `forge judge`),
   `tools/writer-sweep.js`, `tools/rebuild*.js`, the CCH backend and the
   `build:native` addon. `sim calibrate` is `forge sim calibrate`.
 - The route simulator's world gains what the simulator works on: objectives
@@ -13722,7 +13722,7 @@
   ground's height every 2 yards, written beside each start's guides as
   `legs.json` (`legs-qa.txt` lists the walks left out, and why). Compiling
   the guides puts them into the race parts' `Legs.lua` (pack format 7); the
-  old `node tools/polestar.js bake` is gone.
+  old `node tools/polestarplus.js bake` is gone.
 - Thunder Bluff's six rope bridges are walkway WMO groups for the walking
   grid (their hand ropes and posts are walls, not spans over the planks), so
   a rebuilt grid walks Spirit Rise to Hunter Rise over the bridges.
@@ -13810,14 +13810,14 @@
   XP); `forge data build` fetches first unless `--offline` and stages each build
   behind the statistics gate (`--accept`), which `forge data check` reruns;
   `forge data itemdb`, `forge data talents build|check` and `forge data maps
-  build|overlays` write the same files the JS did. `polestar data`, `dungeons`,
+  build|overlays` write the same files the JS did. `polestarplus data`, `dungeons`,
   `trainers`, `itemdb`, `talents`, `maps`, `gear build`, `codex build` (the
   release build) and `profession build` print their forge command and exit 2.
 - `forge data codex --local-extras` builds the local comparison Codex (with
   the installed AtlasLoot, RareScanner and `dungeons.json`) into
-  `data/local/codex-extras`, byte for byte as the JS build did; `polestar codex
+  `data/local/codex-extras`, byte for byte as the JS build did; `polestarplus codex
   build --local-extras` now prints that command and exits 2.
-- Polestar Forge, the tool that makes Polestar's leveling routes, has its
+- PolestarPlus Forge, the tool that makes PolestarPlus's leveling routes, has its
   first public release: one `forge` program for Windows, Linux and macOS.
   `forge build` reads the game installed on your computer and the current
   guides, improves each start's route to level 60, writes it into the guides
@@ -13850,11 +13850,11 @@
   across their floors always takes a lift (the Undercity's south lift only, as
   in game), and baked legs mark the ride as a lift.
 - The walking maps and their ground layers moved to forge: `forge nav pack`
-  writes Polestar_Nav's maps (byte-identical to the Node writer on the
+  writes PolestarPlus_Nav's maps (byte-identical to the Node writer on the
   1.60.1.70532 grid), `forge nav check` holds them to `PACK.json`, and
   `forge nav layers roads|hubs` build the roads and hostile-hubs layers that
   `forge nav prepare` and the pack read; the road-texture allowlist is now
-  `data/road-textures.json`. `polestar nav pack|check|layers` print the forge
+  `data/road-textures.json`. `polestarplus nav pack|check|layers` print the forge
   command instead. The addon router's tests write their hand-made maps with
   forge-nav's fixture writer (forge-addontest's navmap).
 - Arrow points, roads, tips and level gates for the generated guides now
@@ -13881,7 +13881,7 @@
 - `forge record import` and `forge record pull` bring the Recorder's new
   chunked recordings into `data/recordings` (from this PC's game, a file a
   player sent in, or the recording server), with no character names, realms
-  or account names. `node tools/polestar.js record import` and `record watch`
+  or account names. `node tools/polestarplus.js record import` and `record watch`
   are retired. The data build trusts other players' recordings only where it
   should: a spawn, a learned path or a drop chance replaces another source's
   only when two players saw it, and names from non-English clients never
@@ -13927,7 +13927,7 @@
   (the canonical start's run and every race's and class's own ways), not
   once per start: the guides stage and the routes stage's check on the
   written guides take about a fifth of the writer time they did, with the
-  same guides. `POLESTAR_BUILD_TIMES=1` prints where a build spends its time
+  same guides. `POLESTARPLUS_BUILD_TIMES=1` prints where a build spends its time
   (each start's search, post passes and check rounds, the writer's parts)
   and keeps it in `<out>/.forge/timings-<stage>.json`.
 - `forge writer apply-route` writes where-notes and walk notes on goals (R9,
@@ -14161,7 +14161,7 @@ hash them under a different set each build, so the data, world and routes keys n
 - The arrow no longer jerks left and right at every little bend of a road: it
   looks up to 30 yards ahead along the path and only turns for corners that
   leave a 10 yard corridor, still turning at real corners and never past a
-  floor change or a lift (thanks AURUM and Hotline from the Polestar Discord)
+  floor change or a lift (thanks AURUM and Hotline from the PolestarPlus Discord)
 - Ashenvale: Alonso's Dragonslayer quests at Mystral Lake no longer hold a
   character he does not offer them to. Both guides lead everyone to him; take
   the quests if he offers them, else carry on (thanks Zerkness and Ioney;
@@ -14200,7 +14200,7 @@ hash them under a different set each build, so the data, world and routes keys n
 - Names in Chinese or Korean (yours on the welcome page, other players') show
   in the game's font for that script instead of empty boxes when the game is
   set to another language (thanks Alx)
-- After Polestar accepts or turns in a quest, the quest window the game opens
+- After PolestarPlus accepts or turns in a quest, the quest window the game opens
   next at that NPC (the next quest in the chain, or the NPC's other quests)
   closes by itself when the guide skips those quests, so it no longer looks as
   if something went wrong. A window you open yourself, or one with a quest the
@@ -14311,20 +14311,20 @@ hash them under a different set each build, so the data, world and routes keys n
   the guide's level the chip shows its recommended level. Hovering the
   chip shows the XP, a bar of the levels it spans and what was counted, in
   your chosen font, skin and colours (thanks mcclaskiem).
-- With Shortest Path Forever guiding, Polestar no longer draws its own line to
+- With Shortest Path Forever guiding, PolestarPlus no longer draws its own line to
   a target on the same continent on the map and minimap, so only one route
   shows (thanks Rawbowke, #398).
 - The guide window can hide in dungeons and raids and come back when you leave
-  (Options, Guide, Window, In dungeons; off by default). /polestar, the key
+  (Options, Guide, Window, In dungeons; off by default). /polestarplus, the key
   binding or the minimap button still opens it there until you leave (thanks
   InfinityYoel).
 - Import strings: hardened against fill blow-up, route-planner blow-up, direct
   turn-in abuse, control characters, bad frames and coordinates; added
-  /polestar import clear and /polestar import delete.
+  /polestarplus import clear and /polestarplus import delete.
 - Import strings: a small guide someone shares as one line of text (a quest
   chain, an item, a mount, an errand) now goes in without installing anything.
   Paste it on the new Import page, at the foot of the hub's left rail above
-  Options (/polestar import): Polestar shows what the guide is before saving
+  Options (/polestarplus import): PolestarPlus shows what the guide is before saving
   it, says why when it refuses a string, offers Update for a newer version and
   keeps your progress, and lists your imported guides with Delete. They appear
   in the guide menu under Community guides, Imported, credited to their
@@ -14332,7 +14332,7 @@ hash them under a different set each build, so the data, world and routes keys n
   (#261, thanks Yendi)
 - New option, Quality of Life > Travel > Hearthstone: "Set your home at the
   guide's inn". When the step sets your home and you talk to the innkeeper it
-  names, Polestar picks the bind option and confirms it; never at another inn.
+  names, PolestarPlus picks the bind option and confirms it; never at another inn.
   Off by default; hold Shift to skip it once (thanks CDVolvik)
 - A quest that starts from an item no longer holds its step once you have
   taken it: accepting uses the item up, so a player who met Ursangous
@@ -14383,7 +14383,7 @@ hash them under a different set each build, so the data, world and routes keys n
   the weapon to learn: the ones your class can use, those you already have
   and polearms before level 20 said and off), reagents, bank, auction
   house and stable master, and a click points the arrow at the nearest one,
-  as `/polestar near` does. Once you get there, the arrow is back on the
+  as `/polestarplus near` does. Once you get there, the arrow is back on the
   guide's step; on the way, a banner in the guide window and the top of the
   button's list offer Back to the guide. Off in combat; Options, Guide,
   Arrow & routes hides it.
@@ -14396,7 +14396,7 @@ hash them under a different set each build, so the data, world and routes keys n
   Animal Blood's count (#223, #279, #335, #410, thanks Syfin, Bashidian Twotao,
   poundofhash and zeike). Party members' counts follow too.
 - On OpenMap's seamless world map, the trail dots carry on across zone borders
-  and show on the whole-world view, and OpenMap's menu has a Polestar trail
+  and show on the whole-world view, and OpenMap's menu has a PolestarPlus trail
   dots switch.
 - Options > Questing > Buttons has a Target name position setting: the target
   button's name can sit to the right of the button (as before), to the left,
@@ -14416,7 +14416,7 @@ hash them under a different set each build, so the data, world and routes keys n
   client writes them (Anjo da Cura, cadáver, Libertar, evocação, vínculos,
   Espólio do Mundo, Shift+clique).
 - Portuguese (Brazil): a setting that is on or off reads ativado or
-  desativado, as in the client's own options, in Polestar and the Recorder.
+  desativado, as in the client's own options, in PolestarPlus and the Recorder.
 - Alchemy, Enchanting, Engineering, Leatherworking and Tailoring: a recipe a
   vendor sells in limited stock no longer sends you to the Auction House when
   it binds when picked up on Forever, as Recipe: Holy Protection Potion does
@@ -14428,7 +14428,7 @@ hash them under a different set each build, so the data, world and routes keys n
 - Questie captions: a planned turn-in caption that Questie's tracker skipped
   because it had just redrawn is drawn again a moment later, once, and still
   waits for the end of combat (thanks AurumTitanos)
-- A Rare button comes up under the Target button when Polestar spots a rare
+- A Rare button comes up under the Target button when PolestarPlus spots a rare
   nearby, and targets it by name (several rares: each click moves to the
   next). It goes when the rare dies or is out of sight. Options > Questing >
   Buttons > Rare button turns it off, and it is bindable under Key Bindings >
@@ -14450,13 +14450,13 @@ hash them under a different set each build, so the data, world and routes keys n
   Alexston offers it only to players who brought him Expanding Horizons from
   Darkshore, so nobody else is held there or at its Auberdine turn-in
   (thanks Nittepitte).
-- The report window shows how to report in the Polestar Discord: "Copy
+- The report window shows how to report in the PolestarPlus Discord: "Copy
   report", then post it in #bugs, where a bot files it for the developers
   and tells you in your thread when it's fixed. "Get the invite" is there if
   you're not in the Discord yet. The report now lists your other addons too,
   and waits until you say what went wrong.
   Have a GitHub account? "Open on GitHub" gives a link that opens a new
-  issue with your report, its title, your Polestar version and your other
+  issue with your report, its title, your PolestarPlus version and your other
   addons already filled in.
 - "Mark the right spot" in the report window: walk to where the step should
   have sent you and press Mark here, and the spot goes in your report, at
@@ -14468,7 +14468,7 @@ hash them under a different set each build, so the data, world and routes keys n
   longer sends you to the Spirit Healer when running back is quicker (thanks
   Gee)
 - On a Russian client the separators between fields no longer show as empty
-  boxes: Polestar uses Fira Sans there instead of the game font, which has no
+  boxes: PolestarPlus uses Fira Sans there instead of the game font, which has no
   middle dot. If you pick "the game's" font in Options, you still get it.
   Thanks to XooVe (#296).
 - Spanish (Spain): Skip, Reload UI, Hardcore and Companion read as the Spanish
@@ -14480,9 +14480,9 @@ hash them under a different set each build, so the data, world and routes keys n
   minimap and world map, OpenMap's too, with intensity, density, subtlety,
   size, flow, colour and presets.
 - With Shortest Path Forever installed and TomTom not, the arrow and pins no
-  longer flicker and the game no longer slows down: Polestar stopped putting
+  longer flicker and the game no longer slows down: PolestarPlus stopped putting
   its waypoint into Shortest Path Forever's TomTom stand-in, which started a
-  journey Polestar then stepped aside for, over and over (#306, thanks imp).
+  journey PolestarPlus then stepped aside for, over and over (#306, thanks imp).
 - Stonetalon Mountains & Ashenvale (Horde): the Kadrak step waits until a
   Warsong Report is in your bags, so you open the Bundle of Reports before
   setting off: the Warsong Scout, Runner and Outrider each give their update
@@ -14495,15 +14495,15 @@ hash them under a different set each build, so the data, world and routes keys n
 - Talent plans for Hunters: Beast Mastery, Marksmanship and Survival, from
   level 10 to 60. Beast Mastery and Marksmanship follow ForeverDB's builds to
   level 20; after that, and for Survival throughout, they are written for
-  Polestar on Forever's tree, built around its new talents (Careful Aim,
+  PolestarPlus on Forever's tree, built around its new talents (Careful Aim,
   Sniper Shot, Lacerating Strikes) and checked against it. Every class now has
   talent plans (thanks jnickles85-bit).
 - Talent plans for Mages: Arcane, Fire and Frost, from level 10 to 60.
-  ForeverDB has no Mage builds yet, so these are written for Polestar on
+  ForeverDB has no Mage builds yet, so these are written for PolestarPlus on
   Forever's tree, built around its changed talents and checked against it
   (thanks jnickles85-bit).
 - Talent plans for Priests: Discipline, Holy and Shadow, from level 10 to 60.
-  ForeverDB has no Priest builds yet, so these are written for Polestar on
+  ForeverDB has no Priest builds yet, so these are written for PolestarPlus on
   Forever's tree, built around its new talents (Penance, Mind Flay's upgrade,
   Prayer of Mending) and checked against it (thanks jnickles85-bit).
 - Talent plans for Rogues: Assassination, Combat and Subtlety, each an ordered
@@ -14513,7 +14513,7 @@ hash them under a different set each build, so the data, world and routes keys n
   Forever's own talent trees (thanks jnickles85-bit).
 - Talent plans for Shamans: Elemental, Enhancement and Restoration, from level
   10 to 60. ForeverDB has no Shaman builds yet, so these are written for
-  Polestar on Forever's tree, built around its new talents (Mental Dexterity,
+  PolestarPlus on Forever's tree, built around its new talents (Mental Dexterity,
   Maelstrom Weapon, Lava Burst) and checked against it (thanks
   jnickles85-bit).
 - Talent plans for Warlocks: Affliction, Demonology and Destruction, from
@@ -14590,8 +14590,8 @@ hash them under a different set each build, so the data, world and routes keys n
   wait ("Boat: average wait 2:14", "average wait 2:14 · ride 1:08" in the
   journey) instead of a "Next boat in about 2:14" that looked like a countdown
   stuck in place; "Next boat in" and "leaves in" now only count down a
-  departure Polestar has timed (#364, thanks AurumTitanos)
-- "Up next" on a finished guide names where Polestar would go on: the route
+  departure PolestarPlus has timed (#364, thanks AurumTitanos)
+- "Up next" on a finished guide names where PolestarPlus would go on: the route
   you chose or the only one that fits you, instead of always the guide's first
   option.
 - Walks between Duskwood and Westfall or Elwynn Forest no longer go round by a
@@ -14665,7 +14665,7 @@ hash them under a different set each build, so the data, world and routes keys n
   search, in order, for the step's kill, collect and interact goals, instead
   of a path to walk (docs/GUIDE_FORMAT.md, "Spawn areas"). (thanks petllama,
   #455; after #46)
-- polestar export <file.guide> prints one guide of your pack as an import
+- polestarplus export <file.guide> prints one guide of your pack as an import
   string, after linting it: one guide of at most 60 steps, with your pack's
   licence; the guide's version decides Import or Update in game. The
   playground's Copy import string gives the same. docs/GUIDE_PACKS.md, "Import
@@ -14675,7 +14675,7 @@ hash them under a different set each build, so the data, world and routes keys n
   level 12 and `level 12+2500` is 2500 XP into it (to whole percent). The
   guide window reads "Reach level 12 (50%)" and the goal is done once the XP
   bar gets there. `when level` takes the same form (`when level<12.5`). A pack
-  using either needs Polestar 0.2.6 (pack format 4) (thanks petllama, #455;
+  using either needs PolestarPlus 0.2.6 (pack format 4) (thanks petllama, #455;
   after #45).
 - Lint warns on a turn-in whose quest needs an item (a drop, an object, a
   vendor buy) that no earlier goal gets, and on a `complete` with no place of
@@ -14685,7 +14685,7 @@ hash them under a different set each build, so the data, world and routes keys n
   <predicate>` offers that guide only while the predicate (any of a step's
   `when` predicates) holds when the guide ends, and `next` lines now add up.
   An option whose condition fails is left out of "Choose your path", the guide
-  menu's "Next" line and `/polestar path`; with one option left Polestar goes
+  menu's "Next" line and `/polestarplus path`; with one option left PolestarPlus goes
   on to it without asking, with none the guide ends there. A pack using it is
   written in pack format 4 (GUIDE_FORMAT.md, "Conditional hand-offs") (thanks
   petllama, #455; after #44).
@@ -14694,7 +14694,7 @@ hash them under a different set each build, so the data, world and routes keys n
   current step, "Along the way" in the guide window, until they are done, or
   with `along until <label>` until the route reaches the step carrying `label
   <label>`. Clicking one points the arrow at it. A pack using `along` or
-  `label` is written in pack format 4, which needs Polestar 0.2.6
+  `label` is written in pack format 4, which needs PolestarPlus 0.2.6
   (GUIDE_FORMAT.md, "Along the way"; thanks petllama, #455, after #42).
 - A step can show a picture under its tip with the new `image <path>
   [<w>x<h>]` line, for a spot that is hard to find such as a cave mouth: a
@@ -14706,7 +14706,7 @@ hash them under a different set each build, so the data, world and routes keys n
   passed the step the outcome stays; a step passed because its condition
   failed counts as skipped, so the player can unskip it. A `when onquest`
   step can hand in a quest picked up elsewhere. A pack using `when` is written
-  in pack format 4, which needs Polestar 0.2.6 (thanks jfuglas, #376; the
+  in pack format 4, which needs PolestarPlus 0.2.6 (thanks jfuglas, #376; the
   login and hand-in guards after petllama's #47).
 
 ### For contributors
@@ -14762,8 +14762,8 @@ hash them under a different set each build, so the data, world and routes keys n
   `C_MerchantFrame.GetItemInfo` where the client has it, with
   `GetMerchantItemInfo` as the fallback. Forever has both today, but the old
   call is missing from the client's API lists and was the one client call
-  Polestar made without a check (thanks RamosJoaquim, who found it while
-  testing Polestar on another client, #153).
+  PolestarPlus made without a check (thanks RamosJoaquim, who found it while
+  testing PolestarPlus on another client, #153).
 - Every pull request now goes to next, guide fixes included. A fix players
   need in the coming patch gets the backport label after it merges, and its
   patch pull request opens on its own; the Base branch check turns away other
@@ -14921,18 +14921,18 @@ hash them under a different set each build, so the data, world and routes keys n
   peasants now done before the Durnholde trip. Tirisfal no longer takes the
   second Rear Guard Patrol (Riptear): Linnea offers it only after the east
   loop (thanks Kori, whiteswag, Smuve, SouthernStyleSims and Taako).
-- Polestar's interface is in French, translated by Yendi (thanks Yendi).
+- PolestarPlus's interface is in French, translated by Yendi (thanks Yendi).
 - Reputation standings, item qualities, the Alliance and the Horde, the gear
   slots on the upgrade line, the Dungeon Journal and the race names on guides
   and the welcome read exactly as the game writes them, in every language
   ("Main Hand", "Shoulders" and "Dungeon Journal" in English).
-- Polestar's windows work with a gamepad. The options have a new Gamepad
+- PolestarPlus's windows work with a gamepad. The options have a new Gamepad
   page: it names the buttons (Xbox letters or PlayStation shapes) and binds
-  any Polestar action to a key, a button or two buttons held together;
+  any PolestarPlus action to a key, a button or two buttons held together;
   nothing is bound until you choose. "Browse the guide with the gamepad"
   lets the D-pad pick a line in the guide window: A points the arrow there,
   X shows the details, LB / RB change steps, Y minimizes the window and B
-  gives the gamepad back. Every Polestar window you open answers the D-pad,
+  gives the gamepad back. Every PolestarPlus window you open answers the D-pad,
   A, B, Y and LB / RB, with a bar of button hints, and gives every button
   back when it closes or a fight starts. A window that opens by itself, like
   the choice of where to level next, waits until you press the Browse the
@@ -14940,46 +14940,46 @@ hash them under a different set each build, so the data, world and routes keys n
   game's targeting buttons (ported from Ding! by Yendi, @moust4ki).
 - With the gamepad interface on (Options, Gamepad, Enable Gamepad UI),
   opening and closing the world map, or closing windows with B, no longer
-  brings up the game's warning that Polestar was blocked from an action only
+  brings up the game's warning that PolestarPlus was blocked from an action only
   available to the Blizzard UI, again and again, with the game's own gamepad
-  controls failing behind it. Everything Polestar shows on the world map
+  controls failing behind it. Everything PolestarPlus shows on the world map
   (the arrow's target, the step's goals and their regions, the route lines
   and the trail, rares, dungeon entrances, flight masters, zone levels, the
   coordinates bar) and the unexplored areas on the world and battlefield
   maps are now drawn over the map without touching it, the same with the
   gamepad and with the keyboard and mouse.
-- With the gamepad, the world map's cursor works on Polestar's pins as on
+- With the gamepad, the world map's cursor works on PolestarPlus's pins as on
   the game's own: near one, its tooltip shows, and A does what a click does
   (aims the arrow at a goal or a camp, opens a dungeon's page, and so on).
 - With the gamepad interface on, taking a quest reward no longer brings up
   the same warning, with the game's gamepad controls failing in every window
-  after it; nor does opening the talents or the world map. Polestar's marks
+  after it; nor does opening the talents or the world map. PolestarPlus's marks
   on the reward choices and on the talents, and its drawings on the map and
   the minimap, are now added in a way that leaves the gamepad interface's
   own code alone.
 - With the gamepad interface on (Options, Gamepad, Enable Gamepad UI),
-  Polestar now keeps to its own windows, so the game's warning that Polestar
+  PolestarPlus now keeps to its own windows, so the game's warning that PolestarPlus
   was blocked from an action no longer comes back again and again until the
-  game freezes. Polestar's slash commands (`/polestar`, `/way`, `/psrec`)
+  game freezes. PolestarPlus's slash commands (`/polestarplus`, `/way`, `/psrec`)
   are off, because the game blocks gamepad actions after any addon command
-  typed in chat. Open Polestar from its minimap button, which is now on by
+  typed in chat. Open PolestarPlus from its minimap button, which is now on by
   default with the gamepad, or bind a key in Key Bindings. With the gamepad
-  interface, Polestar also leaves out its entries in the map's tracking
+  interface, PolestarPlus also leaves out its entries in the map's tracking
   menu, quest levels in the game's quest windows, its line on talent
   tooltips, the route drawn on the flight map, the "Show on map" button on
   dungeon pages and the setting that hides combat error messages. Escape
-  (B) no longer closes Polestar's windows; use their close button. With the
+  (B) no longer closes PolestarPlus's windows; use their close button. With the
   keyboard and mouse, nothing changes.
-- With the keyboard and mouse, Polestar no longer shows gamepad hints (the A,
+- With the keyboard and mouse, PolestarPlus no longer shows gamepad hints (the A,
   B, X, Y bar under its windows) or keeps its slash commands away when the
   game's saved interface setting still reads Gamepad from an earlier session:
   the game's own answer for the interface in use decides.
-- With the keyboard and mouse, Polestar's windows no longer show the gamepad's
+- With the keyboard and mouse, PolestarPlus's windows no longer show the gamepad's
   focus outline, button hints (Move, Adjust, Choose…) or B chip, and no longer
-  take the gamepad's buttons, even with a gamepad plugged in: Polestar uses
+  take the gamepad's buttons, even with a gamepad plugged in: PolestarPlus uses
   the gamepad with the game's gamepad interface (Options, Gamepad, Enable
   Gamepad UI). To use a gamepad with the keyboard and mouse interface too,
-  turn on Use with the keyboard and mouse on Polestar's Gamepad page.
+  turn on Use with the keyboard and mouse on PolestarPlus's Gamepad page.
 - Gear advice no longer marks a weapon you haven't trained as an upgrade,
   picks it as your quest reward or equips it: it went by the weapons your
   class can learn, so a level 4 rogue was shown a green arrow on a sword and
@@ -15006,7 +15006,7 @@ hash them under a different set each build, so the data, world and routes keys n
   Fargodeep and Jasperlode Mines in Elwynn Forest, and every other cave a step
   names. Before, it waited for you to stand within 8 yards of the point
   outside (thanks Hulari).
-- With Skip grey quests on, a grey quest Polestar keeps because it opens a
+- With Skip grey quests on, a grey quest PolestarPlus keeps because it opens a
   later quest still worth doing now says so under it, naming that quest
   (thanks XooVe).
 - On a client in another language, the names inside a guide's tips, notes and
@@ -15017,8 +15017,8 @@ hash them under a different set each build, so the data, world and routes keys n
   come in your language as each one is translated.
 - Guide packs are now Community guides: the options page and the guide menu's
   heading read Community guides, and each one you install is a community
-  addon. Built ones read "Polestar Community: <title>" in the AddOns list;
-  those built before still read "Polestar Pack:" and show as before.
+  addon. Built ones read "PolestarPlus Community: <title>" in the AddOns list;
+  those built before still read "PolestarPlus Pack:" and show as before.
 - Registering the guides at login makes about 3 MiB less short-lived garbage
   for the collector to clear up: the checks that walk every step and goal now
   share one table of key names instead of building a new one per goal (#60).
@@ -15051,12 +15051,12 @@ hash them under a different set each build, so the data, world and routes keys n
 - A minimap button (Options, Map, Guide & quests; off by default): click shows
   or hides the guide window, right-click opens the settings, and you can drag
   it around the minimap's edge (thanks Tedddogg).
-- On a client in another language, Polestar now names Forever's own quests,
+- On a client in another language, PolestarPlus now names Forever's own quests,
   NPCs, objects and items in that language too, and instances, dungeon bosses,
   factions and flight points as the game does: the names packs take the game's
   own tables first, then Forever's quest data in that language. The
   source a collect goal names ("Kill Grell for Fel Moss") is in your language,
-  and the AddOns list shows Polestar's addons in it.
+  and the AddOns list shows PolestarPlus's addons in it.
 - Walks keep out of zones far above your level: the arrow and the route lines
   go round a zone whose lowest level is 4 or more above yours (and far round
   one more than 10 above), unless your walk starts or ends there or there is
@@ -15065,7 +15065,7 @@ hash them under a different set each build, so the data, world and routes keys n
   boat to a walk across such a zone. So a level 20 Horde character walking
   from Tirisfal to Hillsbrad no longer crosses the Western Plaguelands
   (#195). The idea and its 4-level threshold come from Ding! by Yendi.
-- On a non-English client, `/polestar near`, Lookup's sources and search
+- On a non-English client, `/polestarplus near`, Lookup's sources and search
   results and the Dungeons list no longer keep English names after the names
   pack loads late (after combat).
 - Dun Morogh's Call of Fire (Dwarf Shamans) and Durotar's Legging It count the
@@ -15121,7 +15121,7 @@ hash them under a different set each build, so the data, world and routes keys n
   home, discovering a flight path, hearthing and flying complete their steps:
   the guide named the place in English and the game answered in your language
   ("Darkshire" against "Sombre-Comté"), so these steps never checked off and
-  had to be skipped. Polestar now knows each inn, flight path and place by
+  had to be skipped. PolestarPlus now knows each inn, flight path and place by
   the game's own ID: binding at the innkeeper the step names, or being bound
   there already, completes the step, and the guide window names the place as
   your game does (thanks Yendi, #83).
@@ -15129,19 +15129,19 @@ hash them under a different set each build, so the data, world and routes keys n
   Engineering, Leatherworking, Tailoring) now follow Forever's own recipes:
   its skill colours, reagents and names, not Classic's, so no step asks you to
   keep crafting a recipe that has already turned grey. Forever's recipes past
-  295 in Tailoring all need a station or a recipe Polestar can't route yet, so
+  295 in Tailoring all need a station or a recipe PolestarPlus can't route yet, so
   the guide stops there and names them (thanks Hotline, #109).
-- Questie's tracker can show where Polestar plans to hand in each completed
+- Questie's tracker can show where PolestarPlus plans to hand in each completed
   quest, including the step in a later guide; earlier, skipped or missing
   hand-ins are flagged, and an unchosen route or unloaded guide is shown as
   unknown. Turn it on in Options > Integrations, a new page for the addons
-  Polestar works with that lists each one only while it is installed (thanks
+  PolestarPlus works with that lists each one only while it is installed (thanks
   AurumTitanos).
-- The report from the bug button (and /polestar report) now lists the actions
-  the game blocked from Polestar this session, such as a gamepad binding or a
+- The report from the bug button (and /polestarplus report) now lists the actions
+  the game blocked from PolestarPlus this session, such as a gamepad binding or a
   button press refused for taint, with how often and when. These are no Lua
   errors, so such reports used to say "Errors: none".
-- The bug report (and /polestar report) says how the arrow routes: the route
+- The bug report (and /polestarplus report) says how the arrow routes: the route
   style (Fastest, Balanced or Roads) and any routing setting turned off or
   handed to Shortest Path Forever, so a pathing report shows which way the
   walk was planned. The bug bot puts it in the issue.
@@ -15191,13 +15191,13 @@ hash them under a different set each build, so the data, world and routes keys n
 - Silverpine Forest no longer sends you to Dalar Dawnweaver for Stop the
   Spread, which he did not offer on the guide's route, or on to the refugees
   for it (thanks Rupert and Wyatt R).
-- New skins, under Options > Appearance > Windows > Skin. Polestar's own look
+- New skins, under Options > Appearance > Windows > Skin. PolestarPlus's own look
   stays the default.
   - Halo: no frame, a dark veil with soft edges under the text, the game's
     gold, Fira Sans.
-  - Hearth: Polestar in warm game colours, with the game's red buttons, check
+  - Hearth: PolestarPlus in warm game colours, with the game's red buttons, check
     boxes and font.
-  - WoW Forever, Blizzard and Classic: Polestar drawn in the game's own art.
+  - WoW Forever, Blizzard and Classic: PolestarPlus drawn in the game's own art.
     WoW Forever wears Forever's bronze frames, header rods and plates;
     Blizzard the retail art (the metal window frame, the damage meter's
     header, the minimal check boxes and sliders); Classic the original
@@ -15209,13 +15209,13 @@ hash them under a different set each build, so the data, world and routes keys n
   arrival; the 3D and flat arrows can still be picked. The font follows the
   skin unless you pick one (Font, "The skin's font"; Fira Sans joins the list).
 - Spanish (Spain): clearer quest and trainer instructions, party progress, XP and kill counters, instance lockouts and gear advice; correct the Restoration spec and untrained-weapon warning, with consistent player vocabulary (thanks Forever Hispano).
-- With Shortest Path Forever installed, Polestar's own arrow now guides by
+- With Shortest Path Forever installed, PolestarPlus's own arrow now guides by
   default; "Hand guiding to Shortest Path Forever" (Options, Integrations)
-  hands it the route. This switches everyone to Polestar's
+  hands it the route. This switches everyone to PolestarPlus's
   arrow, players who used the hand-off before included: turn the option on
   again to keep it. With it on, a goal Shortest Path Forever finds no way to
-  is guided by Polestar's arrow instead of by neither (#235, thanks Lofka).
-  While a journey you started in Shortest Path Forever runs, Polestar steps
+  is guided by PolestarPlus's arrow instead of by neither (#235, thanks Lofka).
+  While a journey you started in Shortest Path Forever runs, PolestarPlus steps
   aside so the two never guide at once, and guides again when it ends.
 - The arrow now leads to every objective step that had nowhere to point: the
   Grizzled Den and seven more Dun Morogh steps, eight in Mulgore, and steps in
@@ -15264,16 +15264,16 @@ hash them under a different set each build, so the data, world and routes keys n
 - On a client in another language, the guide window names quests, NPCs,
   objects and items in that language, and the game's own quest title comes
   before the guide's English one: the client's names where it has them, else
-  Polestar's names for that language (from DingDB, by Yendi, thanks Yendi,
+  PolestarPlus's names for that language (from DingDB, by Yendi, thanks Yendi,
   and pfQuest). A name neither has stays English. The target button targets
   the translated name, quest objectives and object tooltips are matched by
   it, the quest database's names and tooltips use it, and Lookup finds a
   quest, NPC, item or zone by its translated name as well as by its English
   one. Each language's names are their own small addon,
-  `Polestar_Names_<locale>`, in the release zip; the game loads only the one
+  `PolestarPlus_Names_<locale>`, in the release zip; the game loads only the one
   of its language, and an English client none.
 - The arrow's walk starts from the ground you are standing on, not a roof,
-  rock top or upper floor above you: Polestar follows the floor under you as
+  rock top or upper floor above you: PolestarPlus follows the floor under you as
   you walk (the game gives addons no height), so at the Den's camp in the
   Valley of Trials the way to Hana'zua no longer climbs the rock over the Den
   and crosses the hill. Off a lift, inside the Undercity, the city's floor is
@@ -15321,7 +15321,7 @@ hash them under a different set each build, so the data, world and routes keys n
   without the keys keeps matching by English name (GUIDE_FORMAT.md, "Places
   by ID"; PACK_FORMAT.md).
 - Compiled collect goals carry the ids of the sources they name (fromId,
-  fromAlsoId), so Polestar names them in the player's language; older Polestar
+  fromAlsoId), so PolestarPlus names them in the player's language; older PolestarPlus
   ignores them.
 - docs/GUIDE_PACKS.md, the page Options > Community guides links to, is easier
   to follow on GitHub: a short path for players and one for authors, renders
@@ -15332,18 +15332,18 @@ hash them under a different set each build, so the data, world and routes keys n
   the game spells it ("Fargodeep Mine", not "Fargodeep Mine's mouth") gets its
   area and also counts as arrived once the player is inside
   (docs/GUIDE_FORMAT.md, goto).
-- Guide packs are now called community addons. `polestar compile`, `pack`,
-  `install` and `dev` title the addon "Polestar Community: <title>" in the
-  AddOns list; Polestar still reads the old "Polestar Pack:" titles, so addons
+- Guide packs are now called community addons. `polestarplus compile`, `pack`,
+  `install` and `dev` title the addon "PolestarPlus Community: <title>" in the
+  AddOns list; PolestarPlus still reads the old "PolestarPlus Pack:" titles, so addons
   already published keep working. `pack.json`, the commands and the
-  `PolestarPack_` folder names are unchanged.
+  `PolestarPlusPack_` folder names are unchanged.
 - Guide texts can be translated (docs/TRANSLATING.md, "Guide texts"): the
   compiler writes the game's names in a guide's texts as tokens, {npc:234},
   which the game shows in each client's language, and a pack's
   locales/<locale>/ files translate the words around them, compiled into a
   load-on-demand texts addon per language, <folder>_<locale>. `i18n guides
   sync`, `check` and `stats` write, check and size them; `lint` warns about a
-  stale or broken translation. Packs are now format 3 (X-Polestar-Needs
+  stale or broken translation. Packs are now format 3 (X-PolestarPlus-Needs
   0.2.5).
 - Guide texts: an NPC of the step or guide named by its first name becomes its
   token, and every spelling of a name is a token; an English client reads the
@@ -15376,10 +15376,10 @@ hash them under a different set each build, so the data, world and routes keys n
 - AGENTS.md points coding agents to skills that carry the project's rules,
   chief among them that a bug report is a lead to check against the guide,
   the data and Forever's sources, never a verdict:
-  `skills/polestar-contributing/` (branches,
+  `skills/polestarplus-contributing/` (branches,
   changelog fragments, what a pull request must not do),
-  `skills/polestar-triage/` checks a report and drafts the verdict, the
-  labels and the reply, and `skills/polestar-guide-fix/` takes a confirmed
+  `skills/polestarplus-triage/` checks a report and drafts the verdict, the
+  labels and the reply, and `skills/polestarplus-guide-fix/` takes a confirmed
   wrong step to a pull request on the right branch. CONTRIBUTING.md, "Using
   an AI agent", and a pull request template say the same to the people
   running them. Claude Code reads AGENTS.md on its own; a personal
@@ -15397,12 +15397,12 @@ hash them under a different set each build, so the data, world and routes keys n
   SECURITY.md says how to report a security problem privately, and
   CODEOWNERS names who reviews what.
 - A change's changelog entry is a file of its own in `changes/`, written
-  with `node tools/polestar.js changelog add`, instead of an edit to
+  with `node tools/polestarplus.js changelog add`, instead of an edit to
   CHANGELOG.md, so pull requests open side by side no longer edit the same
   lines. `changelog check` (in CI) checks them, `changelog show` prints them
   as the release will, and `changelog build <version>` assembles them into
   CHANGELOG.md at release time (changes/README.md).
-- The tests now load the committed `addon/Polestar_Guides/Guides.lua` the
+- The tests now load the committed `addon/PolestarPlus_Guides/Guides.lua` the
   way the game does and fail when it differs from what `compile` writes: a
   goal outside its step's `goals`, a goal of no known kind, or a guide whose
   steps, goal kinds and quests do not match its `.guide` file. A hand-spliced
@@ -15410,7 +15410,7 @@ hash them under a different set each build, so the data, world and routes keys n
   never showed those goals. Needs no reference data, so CI runs it.
 - On Windows, data build names its quest XP and zone quest list caches with
   forward slashes in meta.json, so compiling there no longer writes
-  backslashes into those two lines of addon/Polestar_Guides/LICENSE-DATA.txt.
+  backslashes into those two lines of addon/PolestarPlus_Guides/LICENSE-DATA.txt.
 - `tools/discord-bot`: `/close` and `/reopen` for server administrators in
   a #bugs thread. `/close` takes a reason (Fixed, Won't fix, No action
   needed, Can't reproduce, Not resolved, Duplicate) and an optional note,
@@ -15427,7 +15427,7 @@ hash them under a different set each build, so the data, world and routes keys n
   one (`tools/discord-bot/README.md`).
 - Tests fake an Italian client (`fakeLocale('itIT', ...)`): Forever has none,
   so no shipped language file replaces the fake strings.
-- Polestar draws on Blizzard's map frames through `Polestar.MapCanvas`
+- PolestarPlus draws on Blizzard's map frames through `PolestarPlus.MapCanvas`
   (`Nav/MapCanvas.lua`, ARCHITECTURE "MapCanvas"): its own frames on the
   map's canvas, the map only read. No module adds a data provider or a pin
   pool, acquires a pin or calls a map method that writes: a value written
@@ -15435,16 +15435,16 @@ hash them under a different set each build, so the data, world and routes keys n
   there has a click script either (the gamepad's navigation reads it back as
   it scans the map): pins take clicks from `GLOBAL_MOUSE_DOWN` and
   `GLOBAL_MOUSE_UP`. The route lines (`Maps/RouteLines.lua`) are one such
-  frame; `Nav/Journey.lua` tells Polestar's pins under the mouse with
+  frame; `Nav/Journey.lua` tells PolestarPlus's pins under the mouse with
   `Pins.WorldPinOf` and lets the target go on a Shift-click of its pin
   through `Pins.OnWorldClick`. `tests/lua/wow_stub.lua` fakes the map
   frames' shape (`stub.newMapCanvas`) and `stub.guardMap` fails any write of
   addon code into them; `tests/nav-mapcanvas.test.js` draws everything with
-  the maps guarded, with either interface, and pins what Polestar reads
+  the maps guarded, with either interface, and pins what PolestarPlus reads
   there.
-- A frame of Polestar's whose parent is a game frame, or is under one (the
+- A frame of PolestarPlus's whose parent is a game frame, or is under one (the
   map canvases, the minimap, quest reward and talent buttons), is made with
-  `Polestar.CreateFrameUnder` (`Core/Init.lua`, ARCHITECTURE "Frames under
+  `PolestarPlus.CreateFrameUnder` (`Core/Init.lua`, ARCHITECTURE "Frames under
   the game's UI"): no parent, then `SetParent`. The gamepad interface hooks
   `CreateFrame` and, for a parent inside one of its open panels, rebuilds
   the panel's buttons in the caller's code, tainted. `tests/lua/wow_stub.lua`'s
@@ -15456,7 +15456,7 @@ hash them under a different set each build, so the data, world and routes keys n
   compile the guides before and after it with the same data and git merge-file
   the difference into the committed file.
 - A memory budget for the compiled guide pack (`tests/guides-memory.test.js`):
-  it loads `addon/Polestar_Guides/Guides.lua` under the test interpreter and
+  it loads `addon/PolestarPlus_Guides/Guides.lua` under the test interpreter and
   weighs what stays resident, so a change that costs memory per goal or per
   step shows up in the suite. It also reports what one faction's share of the
   pack weighs, the figure a faction-only load would have to beat (#60).
@@ -15479,11 +15479,11 @@ hash them under a different set each build, so the data, world and routes keys n
   drafts the GitHub, CurseForge and Discord notes from the changelog.
   Publishing a release opens the pull request that merges it back into
   `next`.
-- i18n check and sync also cover addon/Polestar_Recorder/Locales (--addon
-  limits a command to one addon); Polestar.Names gains Spell, Faction, Area,
+- i18n check and sync also cover addon/PolestarPlus_Recorder/Locales (--addon
+  limits a command to one addon); PolestarPlus.Names gains Spell, Faction, Area,
   Instance, Taxi, Encounter, Get(kind, id) and names learned in play
-  (PolestarDB.names).
-- `node tools/polestar.js i18n` keeps the interface translations, adapted
+  (PolestarPlusDB.names).
+- `node tools/polestarplus.js i18n` keeps the interface translations, adapted
   from Ding! by Yendi (@moust4ki): `status` lists the nine languages with
   their counts, status (reviewed or AI-made) and translators; `check` (run in
   CI) fails on a file Lua cannot load, a stale key or a broken format and
@@ -15492,17 +15492,17 @@ hash them under a different set each build, so the data, world and routes keys n
   moves translations of texts it lost to a block at the end, never touching a
   translation; `import` merges translations written apart.
   docs/TRANSLATING.md.
-- `node tools/polestar.js i18n leaks` runs the addon in every language and
+- `node tools/polestarplus.js i18n leaks` runs the addon in every language and
   lists the English left on screen, grouped by where it came from
   (docs/TRANSLATING.md, "English left on screen").
-- `node tools/polestar.js i18n names` builds the names addons
-  `addon/Polestar_Names_<locale>` (committed) from DingDB, cloned into
+- `node tools/polestarplus.js i18n names` builds the names addons
+  `addon/PolestarPlus_Names_<locale>` (committed) from DingDB, cloned into
   `data/sources/ding` and pinned to Ding v1.8.1's commit and each file's
   sha256 (a file that differs stops the build), then pfQuest's locale files
   for the names DingDB lacks, keeping only the quests, NPCs, objects and items
   the guides, the quest database and the Codex name. `--no-questie` leaves
   DingDB out. Each folder's `LICENSE-DATA.txt` records the sources, versions,
-  licences and counts, with Ding's `CREDITS.md` beside it. `Polestar.Names`
+  licences and counts, with Ding's `CREDITS.md` beside it. `PolestarPlus.Names`
   (`Core/Names.lua`) reads them; docs/ARCHITECTURE.md, "Names", and
   docs/TRANSLATING.md, "Game names".
 - i18n names reads the client's own tables in each language (wago.tools) and
@@ -15521,7 +15521,7 @@ hash them under a different set each build, so the data, world and routes keys n
   hubs). `Travel.WalkCostHook(fn)` lets a planner rule scale walk costs;
   `leg.hubs` carries the hostile towns a walk enters (journey line,
   `Travel.TakeWarning` for the arrow). `Nav.HandedOff()` is also true while
-  Shortest Path Forever runs a journey not Polestar's
+  Shortest Path Forever runs a journey not PolestarPlus's
   (`Nav.handoff.Yielding()`).
 - Pathing v2: the walking maps are format 2 (`nav pack`): every node carries a
   ground class (road, gentle or steep slope, indoor, indoor city, hostile-hub
@@ -15581,7 +15581,7 @@ hash them under a different set each build, so the data, world and routes keys n
   gates: from the Barrens to Astranaar the route flew to Sun Rock Retreat
   and walked straight over the ridge into Ashenvale; it now walks through the
   Talondeep Path. The zone crossings are Carbonite's (GPL-3.0), shipped with
-  Polestar; until now only a local file had them, so released builds walked
+  PolestarPlus; until now only a local file had them, so released builds walked
   between zones in straight lines.
 - The quest item button offers only an item from the step's own quests: it
   took the first usable quest item in your bags, so Bethor's Potion from
@@ -15622,7 +15622,7 @@ hash them under a different set each build, so the data, world and routes keys n
   game offers at once, no longer passes the same NPC's guide quests as "not
   offered" when the reward took more than half a minute to read (Jorn
   Skyseer at Sergra Darkthorn in the Crossroads).
-- In Eastern Kingdoms and Kalimdor the arrow's walks run on Polestar's own,
+- In Eastern Kingdoms and Kalimdor the arrow's walks run on PolestarPlus's own,
   finer walking maps (made from the game's terrain, water and buildings, in
   Shortest Path Forever's map format, with Cillian Berragan's permission): out
   of an inn by its door rather than through the wall, down into the Undercity
@@ -15716,8 +15716,8 @@ hash them under a different set each build, so the data, world and routes keys n
   the hand-in guide. The same for the Excavation Site's Titan Relics: Earthen
   Echo and Prehistoric Prism follow the relic you bring out (thanks Arachnit)
 - Party sync: in a party, the guide shows the counts of party members who run
-  Polestar under each shared quest goal (Ana 5/8, Ben done), and on a quest
-  you took, who in the party lacks it, even without Polestar. Quest IDs and
+  PolestarPlus under each shared quest goal (Ana 5/8, Ben done), and on a quest
+  you took, who in the party lacks it, even without PolestarPlus. Quest IDs and
   counts only, through hidden party messages when a count changes, so it
   works across guides and client languages; nothing goes to chat. Two
   switches in Questing > Quests > Party, both off until you turn them on
@@ -15783,10 +15783,10 @@ hash them under a different set each build, so the data, world and routes keys n
   (41.5,17.7), not at the spot its Era map position falls on Forever's
   redrawn Eastern Plaguelands map.
 - Without the Codex, Lookup and Dungeons say which case it is: not installed
-  (get the Polestar zip from CurseForge or the GitHub Releases page, not
+  (get the PolestarPlus zip from CurseForge or the GitHub Releases page, not
   GitHub's "Source code" download) or turned off in the AddOns list.
-- At login, Polestar says in chat when its install is incomplete: the Codex
-  or the guides missing, or a Polestar folder left from another version
+- At login, PolestarPlus says in chat when its install is incomplete: the Codex
+  or the guides missing, or a PolestarPlus folder left from another version
   (copied over an old install, or unzipped one folder too deep), with how to
   reinstall cleanly.
 - Durotar: Cutting Teeth goes back to Gornek as soon as the boars are
@@ -15910,7 +15910,7 @@ hash them under a different set each build, so the data, world and routes keys n
   Boars on the road to Kharanos count toward Ragnar's ribs: the valley is
   never walked back to, about two minutes sooner to level 10 (thanks
   thmastin).
-- One key for the step (Options, Keybindings, AddOns, Polestar, "Step
+- One key for the step (Options, Keybindings, AddOns, PolestarPlus, "Step
   action: NPC, quest item, mob or Hearthstone") does the step's next action,
   in guide order, the route's own goals before optional ones: targets the
   NPC to accept from, turn in to or talk to, uses a use goal's quest item or
@@ -15922,7 +15922,7 @@ hash them under a different set each build, so the data, world and routes keys n
   Shift skips). Riding, weapon, pet and profession trainers are left alone
   (thanks CDVolvik).
 - Darnassus hunters are sent to Jeen'ra Nightrunner, not Ariyell Skyshadow
-  (a weapon merchant), and Polestar knows twenty more class trainers in the
+  (a weapon merchant), and PolestarPlus knows twenty more class trainers in the
   capitals and Mulgore (Ander Germaine, Grezz Ragefist, Sian'tsu, Hana
   Lighthoof...), so learning new spells works at every class trainer.
 - Quest rewards that are upgrades can go on by themselves once they reach
@@ -15937,11 +15937,11 @@ hash them under a different set each build, so the data, world and routes keys n
   one line, as players asked. A click still folds it for that step; Expand
   step tips (Options, Guide, Window, What it shows) off keeps them on one
   line (thanks CDVolvik).
-- `/polestar way 40 60` where the game gives no map position (an instance,
+- `/polestarplus way 40 60` where the game gives no map position (an instance,
   another continent) says "No position here" instead of how to type the
   command (thanks meellm).
-- `/polestar way` takes decimal commas in both coordinates
-  (`/polestar way 45,5 30,2`) as well as decimal points, and `45,30` still
+- `/polestarplus way` takes decimal commas in both coordinates
+  (`/polestarplus way 45,5 30,2`) as well as decimal points, and `45,30` still
   reads as x and y. A decimal comma in only one (`45,5 30`, which could also
   be 45,5 with the label 30) and coordinates outside 0-100 show the usage
   line instead of setting a waypoint. So does `x,y` followed by a numeric
@@ -15986,7 +15986,7 @@ hash them under a different set each build, so the data, world and routes keys n
   0/8") is matched again. After a turn-in the quest counts as done until the
   log catches up (up to 10 seconds), so its follow-up opens at once instead
   of the quest flashing as available again (thanks meellm).
-- `/polestar guide <id>` takes the id in any case: `/polestar guide
+- `/polestarplus guide <id>` takes the id in any case: `/polestarplus guide
   Forever/Horde/02-The-Barrens` opens the Barrens guide (thanks meellm).
 - Talent plans for Paladins (Questing, Talents; `/pole talents`): Holy,
   Protection and Retribution leveling plans as an ordered list of picks with
@@ -15995,10 +15995,10 @@ hash them under a different set each build, so the data, world and routes keys n
   line in each talent's tooltip. Unspent points come from the game, so
   Talented (Adventure) and other early points count. It never spends a point
   for you (thanks jnickles85-bit).
-- Polestar in Spanish (Latin America): on an esMX client the whole interface
+- PolestarPlus in Spanish (Latin America): on an esMX client the whole interface
   is in Spanish, in the client's own terms (calabozo, banda, piedra de hogar,
   mercader, instructor) (thanks CDVolvik).
-- Polestar in German: on a deDE client the interface is in German, in the
+- PolestarPlus in German: on a deDE client the interface is in German, in the
   client's own words (Verbreitet, Selten, Rar for the item qualities,
   Alchemie, NSC, Dungeonkompendium); the report texts and "Complete" stay in
   English for now (thanks thecodingcortex).
@@ -16006,9 +16006,9 @@ hash them under a different set each build, so the data, world and routes keys n
   town gate and down into the mine instead of straight over the edge, thanks
   to Shortest Path Forever by Cillian Berragan
   (https://github.com/cjber/shortest-path-forever), whose router and walking
-  map of Zephras Isle he kindly let Polestar use; the walking maps of Eastern
-  Kingdoms and Kalimdor are Polestar's own, in his format. They come in the
-  new `Polestar_Nav` folder of the zip (install it with the others). Options,
+  map of Zephras Isle he kindly let PolestarPlus use; the walking maps of Eastern
+  Kingdoms and Kalimdor are PolestarPlus's own, in his format. They come in the
+  new `PolestarPlus_Nav` folder of the zip (install it with the others). Options,
   Arrow & routes, "Walk real paths" turns it off.
 - The route picks where to land by the real walk: the walks from the flight
   masters, docks, portals, inn and teleports near your target are measured on
@@ -16019,27 +16019,27 @@ hash them under a different set each build, so the data, world and routes keys n
   its own time, not only the one you are on; zone crossings, cave approaches
   and the walk on from a guide's "go to the mouth" step stay straight, as the
   zone data and the guide lay them out.
-- Works with Shortest Path Forever: with it installed, Polestar hands it the
+- Works with Shortest Path Forever: with it installed, PolestarPlus hands it the
   route. Each goal goes to it as a stop with the game's own mark (a quest's
   "!" or "?", a trainer, a flight master, a dungeon, a boat), a kill or
   collect area as a held area that guides you there and then stays quiet
   while you work it, and its arrow, route and journey take you there.
-  Polestar's own arrow, route lines, journey steps, travel button, transport
+  PolestarPlus's own arrow, route lines, journey steps, travel button, transport
   alerts, map clicks and `/way` step aside, so the two never guide at once,
-  and Polestar's walking maps are not loaded. Clearing or replacing the
+  and PolestarPlus's walking maps are not loaded. Clearing or replacing the
   journey sticks until the guide moves on; nothing is sent in combat (it goes
   when the fight ends) or for a corpse run, which Shortest Path Forever
-  guides itself. With its journeys switched off, Polestar guides as before.
+  guides itself. With its journeys switched off, PolestarPlus guides as before.
   Options, Arrow & routes, "Guide with Shortest Path Forever when it's
   installed" (on by default; shown only with it installed). While it guides,
-  Polestar's arrow, route and waypoint options are greyed out and say why,
-  and `/polestar arrow show`, `route` and `skipleg` say in one line how to
-  get Polestar's arrow back.
+  PolestarPlus's arrow, route and waypoint options are greyed out and say why,
+  and `/polestarplus arrow show`, `route` and `skipleg` say in one line how to
+  get PolestarPlus's arrow back.
 - A walk is told step by step at the places it passes: "Walk to The Great
   Lift, Bottom" then "Take The Great Lift", through a zone's gate or into a
   cave by the zone data's or the guide's own words, each with its own time,
   the arrow saying each as you reach it, and at the bridges, gates, tunnels,
-  passes and cave and building mouths Polestar's walking maps of Eastern
+  passes and cave and building mouths PolestarPlus's walking maps of Eastern
   Kingdoms and Kalimdor name. A cave or chain the guide or the zone data
   already describes keeps its own words, and a goal right after a guide's
   "go to the mouth" step is still pointed at straight from the mouth, so the
@@ -16062,7 +16062,7 @@ hash them under a different set each build, so the data, world and routes keys n
 - When the route says to hearth or teleport, a button under the arrow casts
   it (bindable: "Use the route's Hearthstone or teleport"); it appears,
   moves and hides only out of combat. Right-click the arrow, or
-  `/polestar skipleg`, to skip a leg: "Skip this leg" on a Hearthstone,
+  `/polestarplus skipleg`, to skip a leg: "Skip this leg" on a Hearthstone,
   teleport, flight, ride or portal plans the rest of the trip without it;
   "Mark this leg done" on a walk or a lift moves on to the next leg. As in
   Shortest Path Forever. Options, Arrow & routes, "Travel button".
@@ -16089,16 +16089,16 @@ hash them under a different set each build, so the data, world and routes keys n
   named after the icon. Click the same spot again to let it go. With a chat
   box open, Shift-click still links into chat. Options, Arrow & routes,
   "Shift-click a map to go there". After Shortest Path Forever.
-- Nearby services: `/polestar near repair` (or trainer, a profession such as
+- Nearby services: `/polestarplus near repair` (or trainer, a profession such as
   `mining`, class, reagents, vendor, innkeeper, bank, auction, flight,
   stable) points the arrow at the quickest one to reach by the route, not
   just the nearest as the crow flies. The world map's and minimap's tracking
   menus list them under "Nearby services". After Shortest Path Forever.
 - Without TomTom installed, "Let other addons set waypoints" (off by
-  default) lets addons that set TomTom waypoints point Polestar's arrow, and
+  default) lets addons that set TomTom waypoints point PolestarPlus's arrow, and
   `/way [zone] x y [title]` works (when no other addon has it); addons that
   expect TomTom's own settings may not work with it on. With TomTom
-  installed, "Follow TomTom's arrow" (off by default) makes Polestar's arrow
+  installed, "Follow TomTom's arrow" (off by default) makes PolestarPlus's arrow
   go wherever TomTom's points. Options, Arrow & routes, Other waypoints.
   After Shortest Path Forever.
 - A point you picked before dying (a map click, `/way`, another addon's) comes
@@ -16107,7 +16107,7 @@ hash them under a different set each build, so the data, world and routes keys n
   each loop's period and stops from the transport model the servers use
   (accelerating, docking, the original servers' measured periods), so a
   route weighs the real wait and ride. Ride a boat, a zeppelin or the tram
-  and Polestar times it from where you are along the way ("Timed the Booty
+  and PolestarPlus times it from where you are along the way ("Timed the Booty
   Bay - Ratchet from your ride"); from then on, for six hours, the arrow says
   "Next boat in 1:20" or "Boat docked, leaves in 0:40", and the route takes
   the boat you can actually catch. Untimed, it says "Next boat in about
@@ -16144,7 +16144,7 @@ hash them under a different set each build, so the data, world and routes keys n
   whose title is still Y takes Forever's name (its `source` gains
   `web:title`). It also reads Forever's class quest lists, so
   Forever's XP and level changes reach class quests that no zone list shows.
-- Goals carry `group` (format 2 of the pack format; Polestar 0.2.4 reads it,
+- Goals carry `group` (format 2 of the pack format; PolestarPlus 0.2.4 reads it,
   older versions show such a pack as needing 0.2.4): the compiler derives it
   from elite kills and elite-only drops, from the solo filter's dungeon and
   raid quests and from instance maps, and the new `group [N]` modifier
@@ -16168,7 +16168,7 @@ hash them under a different set each build, so the data, world and routes keys n
   drafts from chosen recordings, `--reverse` counts ways out as ways in
   (thanks CDVolvik).
 - Every goal of a quest that needs a profession (quests.json `skill` and
-  `skillLevel`) carries `profLine`, `profName` and `profRank`, and Polestar
+  `skillLevel`) carries `profLine`, `profName` and `profRank`, and PolestarPlus
   hides it from characters without that profession and rank (older
   versions ignore the fields). In a Leveling guide lint warns on such a goal
   unless it is `optional` or the guide trains the profession (and levels it
@@ -16186,12 +16186,12 @@ hash them under a different set each build, so the data, world and routes keys n
   write `quest Q` and the index comes from the target). Legging It and Call
   of Fire list their objectives in Forever's quest data order in the reference
   data now, so their steps raise no false alarm (thanks CDVolvik).
-- `node tools/polestar.js planner` opens the route planner in the browser:
+- `node tools/polestarplus.js planner` opens the route planner in the browser:
   pick a guide and a character and the route plays on the game's own map
   (the minimap terrain of every continent, `planner art` fetches it once),
   step by step or as the whole 1-60 route, with each step's time split into
   travel, combat, talking and waiting, the level, XP, quest log and items, the
-  spawn areas and the path walked, in Polestar's own look with the game's
+  spawn areas and the path walked, in PolestarPlus's own look with the game's
   icons (class icons for class trainers, item icons for items, the quest
   markers). Edit mode drags waypoints, adds a `goto` with a click, bends a
   travel line into a new labelled waypoint ("Cross the bridge") and edits any
@@ -16215,7 +16215,7 @@ hash them under a different set each build, so the data, world and routes keys n
   prints how many goals got one. The heights come from CMaNGOS classic-db
   (GPL-3.0, used as facts), which `data build` now writes as
   `data/forever/spawnz.json`; the pack's LICENSE-DATA.txt names it. Packs stay
-  format 2: an older Polestar ignores `z`.
+  format 2: an older PolestarPlus ignores `z`.
 
 ### For contributors
 
@@ -16226,28 +16226,28 @@ hash them under a different set each build, so the data, world and routes keys n
   timing a ride on a raised track (a zeppelin at 120 yd). With no height,
   Walk starts from the ground under the player and Transit matches the ride
   on the ground plane.
-- `node tools/polestar.js travel import --carbonite <ZoneConnections.lua>
+- `node tools/polestarplus.js travel import --carbonite <ZoneConnections.lua>
   --source <text>` writes the shipped zone crossings,
   `tools/lib/travel/crossings.json`, from Carbonite's Classic Era zone
   connections (54 walks between zones, 30 yd arrival radius); `travel build`
   puts them into TravelData.lua as both continents' full crossing data
   (`--shipped none` leaves them out). Zones only Forever has are `wild`, and a
   zone's rectangle is Forever's where it redrew the map. The local crossings
-  file still builds Polestar_Travel, which adds to them.
+  file still builds PolestarPlus_Travel, which adds to them.
 - A Feature request issue form beside Bug report and Wrong step, tagged
   `enhancement`, with a field for the Discord thread an idea came from
   (thanks CDVolvik).
-- `talents build` writes `addon/Polestar/Talents/Builds.lua` from the plans
+- `talents build` writes `addon/PolestarPlus/Talents/Builds.lua` from the plans
   in `talents/forever/`, and `talents check` replays every pick (rows,
   prerequisites, ranks) against the Forever trait tables from wago.tools
   (thanks jnickles85-bit).
-- `node tools/polestar.js nav build` builds a navigation grid from the
+- `node tools/polestarplus.js nav build` builds a navigation grid from the
   Forever client's own terrain, water and building, cave and doodad collision
   (fetched from wago.tools like the planner's map art; local only, about
   750 MB): where a character can walk, which slopes it can climb, which drops
   it survives, where it swims and which lifts it can ride. `nav path` prints
   the route between two map points.
-- `node tools/polestar.js nav aids` generates the arrow's zone crossings,
+- `node tools/polestarplus.js nav aids` generates the arrow's zone crossings,
   open borders and cave, building and climb approach chains from the
   navigation grid (`data/local/nav/aids.json`, the crossings file format;
   local only, never shipped) and, with `--report`, measures how many guide
@@ -16255,8 +16255,8 @@ hash them under a different set each build, so the data, world and routes keys n
   and with them. `nav pack` names the walk's caves, building mouths, passes,
   bridges and tunnels from them (`Nav/Chokepoints.lua`), and the arrow's walks
   inside a zone follow the engine's paths. Some cities' gates are not yet found.
-- `addon/Polestar_Nav`'s maps of Eastern Kingdoms and Kalimdor are
-  Polestar's: `node tools/polestar.js nav pack` writes the
+- `addon/PolestarPlus_Nav`'s maps of Eastern Kingdoms and Kalimdor are
+  PolestarPlus's: `node tools/polestarplus.js nav pack` writes the
   navigation grid in his walking-map format (`tools/lib/nav/pack.js`, a port
   of his `gen_nav.py` and `pack_nav.py`: 128 cells a tile, a step between
   cells open only where one of our links crosses it, floors for stacked
@@ -16268,7 +16268,7 @@ hash them under a different set each build, so the data, world and routes keys n
   (`tools/lib/nav/chokepoints.js`) and `PACK.json` (grid build, cells, date,
   sizes, sha256; `nav check` and `nav pack --check` hold the folder to it);
   `nav vendor` now takes only his router and the maps we do not pack
-  (Zephras Isle), never removes Polestar's packed maps, and writes `Nav.xml`
+  (Zephras Isle), never removes PolestarPlus's packed maps, and writes `Nav.xml`
   from both manifests. `API.lua` raises the engine's ceilings to
   `Path.cacheKB` 48 MB and `Path.graphKB` 6 MB for the finer maps. The grid
   no longer swims fatigue water (MH2O's deep quads; grid tile format 3:
@@ -16291,7 +16291,7 @@ hash them under a different set each build, so the data, world and routes keys n
   and grow under 15x from 2,500 names, each the median of several batches,
   so a per-keystroke index rebuild or a quadratic search still fails it
   (thanks CDVolvik).
-- `tests/recorder-perf.test.js` holds the Recorder to Polestar's CPU budgets
+- `tests/recorder-perf.test.js` holds the Recorder to PolestarPlus's CPU budgets
   while it records, without reference data so CI runs it: a walking frame
   under 1 ms, a burst of questing events with a full quest log and a burst
   of finds (20 rares, kills and loot windows in one frame) under 4 ms, each
@@ -16342,20 +16342,20 @@ hash them under a different set each build, so the data, world and routes keys n
   `auditReport` compares them with the Attune addon's for the local
   `data/local/attunements-audit.md` (thanks Shockp).
 - `preview` renders the Attunement tab (`docs/preview/dungeons-attune.svg`).
-- Translations: `/polestar help` prints every line in the client's language,
+- Translations: `/polestarplus help` prints every line in the client's language,
   the show, hide, guides, options and debug commands' too: Init.lua, which
   loads before the locale file, registered them in English; they register
   in Core/Commands.lua now. `tests/helpers/locale.js` fakes a translation in
   the addon's tests.
 - Translations: a word with two meanings has a key per meaning
-  (`Polestar.LC`): the gear slots on the tooltip line are `"slot: Back"`,
+  (`PolestarPlus.LC`): the gear slots on the tooltip line are `"slot: Back"`,
   `"slot: Chest"` and so on, and a dungeon boss that is a chest is
   `"boss: Chest"`, so they no longer share "Back" with the welcome's button
   or "Chest" with each other.
 - Translations: the options pages keep English keys whatever their titles
-  read, so `/polestar options quests`, `gear`, `lookup` and the others and
-  `/polestar packs` open the right page on a translated client instead of
-  the first one. `Polestar.RegisterOptions` takes an optional `key` for a
+  read, so `/polestarplus options quests`, `gear`, `lookup` and the others and
+  `/polestarplus packs` open the right page on a translated client instead of
+  the first one. `PolestarPlus.RegisterOptions` takes an optional `key` for a
   page's stable key.
 - Translations: the travel route's boat, zeppelin and tram captions ("Take
   the tram to %s") are written as `L["..."]` keys in Nav/Travel.lua like the
@@ -16367,7 +16367,7 @@ hash them under a different set each build, so the data, world and routes keys n
   and statuses, the guide menu's tabs, the group lines, source ranks, the
   welcome's feature columns, the step details ("from %s", "at %s"), the
   hand-in notes, the travel map's boat tooltips, the rare alert sounds and
-  `/polestar gear`'s spec source. The item qualities in Lookup are
+  `/polestarplus gear`'s spec source. The item qualities in Lookup are
   `"quality: Rare"` and so on, apart from the rare mobs. Nothing changes in
   English.
 - The docs say what the code does: ARCHITECTURE (startup, refused guides,
@@ -16396,11 +16396,11 @@ hash them under a different set each build, so the data, world and routes keys n
   pipeline (`art/`: a wago.tools CASC file cache, BLP2 and BC1 decoding, a BC1
   encoder, the minimap pyramid and the unfogged zone art), each with tests.
 - `Nav/Handoff.lua` hands the target to Shortest Path Forever through its
-  public `ShortestPathForever.API` (owner "Polestar"; `NavigateRoute` with one
+  public `ShortestPathForever.API` (owner "PolestarPlus"; `NavigateRoute` with one
   stop, `Cancel`, `Ended`, `CurrentStop`, `Subscribe` when its `minor` has
   it, else polled). `Nav.HandedOff()` is the one predicate the arrow, trail,
   travel planner (so route lines, journey steps, the travel button), alerts,
-  `Nav/Walk.lua` (no `Polestar_Nav` load, no search), map clicks, the TomTom
+  `Nav/Walk.lua` (no `PolestarPlus_Nav` load, no search), map clicks, the TomTom
   stand-in, `/way` and `Nav/Bridges.lua` check; `Nav.Reapply()` re-runs them
   when it flips. `Nav.SetTarget` takes an optional sixth `stop` kind
   (Dungeons, Nearby and the trainer banner pass it; `Nav.GetTravelData()`
@@ -16412,7 +16412,7 @@ hash them under a different set each build, so the data, world and routes keys n
   Shortest Path Forever's `UI/Arrow.lua` cast prompt, `Journey.lua`
   `SkipJourneyStep`, `UI/Alert.lua` and `Transport/Taxi.lua`; tested by
   `tests/nav-prompts.test.js` with secure frames enforced in combat.
-- `Nav/Journey.lua` (map-click planning, `Polestar.Nav.API` for other
+- `Nav/Journey.lua` (map-click planning, `PolestarPlus.Nav.API` for other
   addons: `Estimate`, `Navigate`, `Cancel`, `Active`; the TomTom stand-in,
   following TomTom's arrow and `/way`) and `Nav/Nearby.lua` (nearby
   services) adapt Shortest Path Forever's `Journey/JourneyInput.lua`,
@@ -16422,18 +16422,18 @@ hash them under a different set each build, so the data, world and routes keys n
   `reagentVendors` to `QoL/Data.lua`. `tests/syntax.test.js` lets only
   `Nav/Journey.lua` write the `TomTom` global. Tested by
   `tests/nav-journey.test.js` (NAV_QA rows 7, 8, 9, C11, C13, C14).
-- `addon/Polestar_Nav` vendors Shortest Path Forever's router
+- `addon/PolestarPlus_Nav` vendors Shortest Path Forever's router
   (`Routing/PathGrid.lua`, `Path.lua`, `PathJobs.lua`) and his walking map of
   Zephras Isle (`Nav/Nav2991*.lua`) at v1.16.0 (b1ad5bd), GPL-3.0-or-later
   with Cillian Berragan's copyright (`LICENSE`, `CREDITS.md`). The only
   changes are mechanical: the data global `ShortestPathForeverPathData`
-  becomes `PolestarPathData`, each file names its upstream file and commit.
-  `API.lua` hands the engine to Polestar as `Polestar_NavEngine` (upstream's
+  becomes `PolestarPlusPathData`, each file names its upstream file and commit.
+  `API.lua` hands the engine to PolestarPlus as `PolestarPlus_NavEngine` (upstream's
   `Find`, `FindCost`, `FindMany`, `Cancel`, `Busy`, plus `Available(map)`).
-  It always reads its own `PolestarPathData`, never an installed Shortest
+  It always reads its own `PolestarPlusPathData`, never an installed Shortest
   Path Forever's tables: his engine evicts decoded entries from them while
   ours may be searching. With both installed each holds its maps.
-- `node tools/polestar.js nav vendor <checkout>` redoes the copy from a newer
+- `node tools/polestarplus.js nav vendor <checkout>` redoes the copy from a newer
   upstream commit (only `Nav<name>.lua` map files; each header carries his
   copyright and the dated notice GPLv3 section 5a asks for) and writes
   `UPSTREAM.json` (repo, commit, version, vendored date, every file's
@@ -16449,16 +16449,16 @@ hash them under a different set each build, so the data, world and routes keys n
   client without it), never in combat; `Dungeons.ShowOnMap` uses them, and
   `tests/compat.test.js` rejects any other addon code that opens or moves the
   world map itself (NAV_QA C3).
-- `pack` and `install` ship `Polestar_Nav` with Polestar and Polestar_Guides,
-  and Polestar checks its version at login like the data packs'.
-- `Nav/Walk.lua` follows `Polestar_NavEngine`'s paths: the walk the arrow is
+- `pack` and `install` ship `PolestarPlus_Nav` with PolestarPlus and PolestarPlus_Guides,
+  and PolestarPlus checks its version at login like the data packs'.
+- `Nav/Walk.lua` follows `PolestarPlus_NavEngine`'s paths: the walk the arrow is
   on is searched first (`Path.Find`, cancelled on a new goal, asked again
   25 yd off the path, never in combat), hand-made walks (crossings, chains,
   a goal after a guide `goto`) stay straight, and every failure falls back
   to the straight arrow; it splits that walk at the lifts `Nav/Transit.lua`
   knows (crossings, approach chains and guide gotos are legs already; gates,
-  bridges, caves, passes and lift landings come from Polestar_Nav's
-  `PolestarNavChokepoints`) (`Travel.SplitWalk`: pieces with `step`,
+  bridges, caves, passes and lift landings come from PolestarPlus_Nav's
+  `PolestarPlusNavChokepoints`) (`Travel.SplitWalk`: pieces with `step`,
   `choke`, lift rides of kind `lift`) and publishes
   `Nav.GetRouteGeometry()`. `Travel.lua` plans
   timetabled waits (from when the player reaches the dock), class
@@ -16504,7 +16504,7 @@ hash them under a different set each build, so the data, world and routes keys n
 - New glyphs `icon-gate`, `icon-bridge`, `icon-cave`, `icon-lift` and
   `icon-pass` (`tools/media/ui.js`) mark chokepoints on the route's stops
   (a Travel leg's `choke = { kind, name }`).
-- `Nav/Transit.lua` (`Polestar.Transit`: `NextDeparture`, `NextArrival`,
+- `Nav/Transit.lua` (`PolestarPlus.Transit`: `NextDeparture`, `NextArrival`,
   `Caption`, `Riding`, `Lifts`, `LiftNear`, `Teleports`; `NAV_TRANSIT`)
   ports Shortest Path Forever's `Transport/Model.lua`, `Timetable.lua`,
   `Observer.lua`, `Sync.lua` and `Teleports.lua`; docs/ARCHITECTURE.md,
@@ -16550,14 +16550,14 @@ hash them under a different set each build, so the data, world and routes keys n
 
 ### For players
 
-- The release now includes the Codex (the `Polestar_Codex` folder, part of
-  Polestar), so Lookup, Dungeons and Rares work: search items, mounts, pets,
+- The release now includes the Codex (the `PolestarPlus_Codex` folder, part of
+  PolestarPlus), so Lookup, Dungeons and Rares work: search items, mounts, pets,
   recipes, NPCs and quests and see where to get them; every dungeon and raid
   with its levels, entrance, bosses and their loot, and its quests; rares and
   treasures with their spawns and drops. It is built from the game's own data
-  tables, the quest and creature databases Polestar already uses, and our
+  tables, the quest and creature databases PolestarPlus already uses, and our
   recordings. If it is missing or disabled, Lookup, Dungeons and Rares say
-  so: reinstall Polestar or enable it in the AddOns list, then /reload.
+  so: reinstall PolestarPlus or enable it in the AddOns list, then /reload.
 - The Codex knows more: the battleground war mounts and tabards show their
   PvP rank and reputation, the Orange Murloc Egg and Green Helper Box are
   companions, Molten Core and the other raids list their bosses' loot, more
@@ -16584,13 +16584,13 @@ hash them under a different set each build, so the data, world and routes keys n
   it is on: rares you see (on nameplates, as target or mouseover, or on the
   minimap), treasures, what each corpse or chest drops and how often, the
   dungeons you enter and where, and boss encounters, plus the rewards quest
-  windows offer. To share a recording, send the `Polestar_Recorder.lua` file
+  windows offer. To share a recording, send the `PolestarPlus_Recorder.lua` file
   from your SavedVariables folder (CONTRIBUTING.md says where); it is imported
   without your character's name or realm.
 
 ### For guide authors
 
-- `codex build` uses only inputs Polestar may redistribute: the dungeons and
+- `codex build` uses only inputs PolestarPlus may redistribute: the dungeons and
   raids (levels, entrances, bosses) come from the Forever client's tables
   (`Map`, `DungeonEncounter`, `LFGDungeons`, `MapDifficulty`,
   `ContentTuning`), boss loot from the drops in `items.json`, mounts and
@@ -16611,7 +16611,7 @@ hash them under a different set each build, so the data, world and routes keys n
 - `data build` keeps the droppers of pfQuest's reference loot tables (raid
   and boss loot) at an unknown rate instead of dropping them: Molten Core's
   tier pieces now name their bosses.
-- A skill for coding agents, `skills/polestar-guide-pack/`: the workflow from
+- A skill for coding agents, `skills/polestarplus-guide-pack/`: the workflow from
   `new` to `pack` (look up every id with `find`, then lint and playtest until
   both pass) and the guide format on one page. `new` copies it into the pack's
   `.agents/skills/` and `.claude/skills/`, and the pack's AGENTS.md points to
@@ -16669,28 +16669,28 @@ hash them under a different set each build, so the data, world and routes keys n
   guides in a separate addon, supported by its author. Its link opens
   docs/GUIDE_PACKS.md, a new page on packs for players and for authors.
 - Search ranks an item first as covered by a guide only when a guide Lookup
-  would open for it collects it: one of Polestar's own, or one from the pack
+  would open for it collects it: one of PolestarPlus's own, or one from the pack
   chosen under Suggest guides from.
-- Polestar is open source: the code, the guides and the tools that build
+- PolestarPlus is open source: the code, the guides and the tools that build
   them are on GitHub under the GPL-3.0.
 - Report a problem from the game: the bug in the guide window, beside Skip,
-  opens a report on the step on screen. Say what went wrong and Polestar
+  opens a report on the step on screen. Say what went wrong and PolestarPlus
   writes the rest (the step and each goal's state and position, where you
   stand, your race, class and level, the versions and any errors it caught),
-  sized to fit one Discord message, for you to copy and paste on the Polestar
+  sized to fit one Discord message, for you to copy and paste on the PolestarPlus
   Discord (the game can't open links: "Get the invite" gives the invite once
-  if you haven't joined yet). The guide window's menu and `/polestar report`
+  if you haven't joined yet). The guide window's menu and `/polestarplus report`
   open it too.
-- The Polestar Discord is one click away: Discord's mark at the foot of the
-  hub's and the settings' sidebars, and `/polestar discord`, give its invite
+- The PolestarPlus Discord is one click away: Discord's mark at the foot of the
+  hub's and the settings' sidebars, and `/polestarplus discord`, give its invite
   to copy.
 
 ### For guide authors
 
 - A pack reads as a pack in the game's AddOns list: its TOC title is
-  "Polestar Pack: <title>", it sits under Polestar's entry next to
-  Polestar's own addons, and without `notes` in `pack.json` its line is
-  "Guide pack for Polestar by <author>". Polestar's menus show the title
+  "PolestarPlus Pack: <title>", it sits under PolestarPlus's entry next to
+  PolestarPlus's own addons, and without `notes` in `pack.json` its line is
+  "Guide pack for PolestarPlus by <author>". PolestarPlus's menus show the title
   as written.
 - docs/GUIDE_PACKS.md: what a pack is, the steps from `new` to publishing,
   what the tools require and what we ask of authors.
@@ -16729,17 +16729,17 @@ hash them under a different set each build, so the data, world and routes keys n
 - `preview` draws a multi-line edit box's text wrapped from the top, and the
   report window and the Discord invite are scenes of their own, held to the
   text-fit audit. THIRD_PARTY.md credits Discord's mark, the one piece of
-  art Polestar ships that it did not draw.
+  art PolestarPlus ships that it did not draw.
 
 ## 0.2.0 (2026-10-14)
 
 ### For players
 
-- Guide packs: guides written by other players load beside Polestar's own.
-  A Guide packs page in Options (`/polestar packs`) shows each pack, turns it
+- Guide packs: guides written by other players load beside PolestarPlus's own.
+  A Guide packs page in Options (`/polestarplus packs`) shows each pack, turns it
   on or off and reports its problems.
 - A centred welcome greets each new character by name, with the guide
-  Polestar suggests; its Set up page appears only on the account's first
+  PolestarPlus suggests; its Set up page appears only on the account's first
   character.
 - The leveling guides of both factions are reworked: quests that block a solo
   player are dropped or made optional, rare drops are optional, flight paths
@@ -16784,7 +16784,7 @@ hash them under a different set each build, so the data, world and routes keys n
   Inter, and the hub's search placeholder picks the first of its wordings
   that fits the box.
 - Beta wording everywhere, and British spelling in the interface.
-- The Recorder's command is `/psrec`, replacing `/lsrec`; `/polestarrec`
+- The Recorder's command is `/psrec`, replacing `/lsrec`; `/polestarplusrec`
   still works.
 - The README starts with a quick start for players, a download button and
   screenshots from the game.

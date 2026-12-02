@@ -14,7 +14,7 @@ const { runAddon } = require('./helpers/lua');
 const { DATA, needs } = require('./helpers/data');
 const { TEST_PACK, TEST_SOURCE } = require('./helpers/packs');
 
-const skip = needs('map-frames.json', 'zones.json') || (!fs.existsSync(path.join(__dirname, '..', 'addon', 'Polestar_Guides', 'MapFrames.lua')) && 'addon/Polestar_Guides/MapFrames.lua not built (forge compile)');
+const skip = needs('map-frames.json', 'zones.json') || (!fs.existsSync(path.join(__dirname, '..', 'addon', 'PolestarPlus_Guides', 'MapFrames.lua')) && 'addon/PolestarPlus_Guides/MapFrames.lua not built (forge compile)');
 
 // The stub world's maps: the live (Forever) frame where it differs, else Era's (as nav-e2e.rs).
 function mapsLua() {
@@ -53,16 +53,16 @@ w.bindLocation = ${JSON.stringify(who.bind || '')}
 ${(who.items || []).map((i) => `w.items[${i}] = 1`).join('\n')}
 ${(who.spells || []).map((s) => `w.spells[${s}] = true`).join('\n')}
 w.moveTo(${who.at.join(', ')})`,
-		addons: ['Polestar', { name: 'Polestar_Guides', files: ['MapFrames.lua'] }],
-		saved: { Polestar: 'PolestarDB = { schema = 1, settings = { nav = { navRouting = false } } }' },
+		addons: ['PolestarPlus', { name: 'PolestarPlus_Guides', files: ['MapFrames.lua'] }],
+		saved: { PolestarPlus: 'PolestarPlusDB = { schema = 1, settings = { nav = { navRouting = false } } }' },
 		login: true,
 		script: `${TEST_PACK}
 ${TEST_SOURCE}
-local E, N, C = Polestar.Engine, Polestar.Nav, Polestar.Compat
-Polestar.Set("nav.travel", true)
+local E, N, C = PolestarPlus.Engine, PolestarPlus.Nav, PolestarPlus.Compat
+PolestarPlus.Set("nav.travel", true)
 -- The flight masters the character knows (by name, as a flight map lists them).
 local names = ${known}
-local taxi = Polestar.CharState().flags
+local taxi = PolestarPlus.CharState().flags
 taxi.taxi = taxi.taxi or {}
 for id = 1, 600 do
 	local node = N.GetTaxiNode and N.GetTaxiNode(id)
@@ -70,7 +70,7 @@ for id = 1, 600 do
 		for _, name in ipairs(names) do if node.name == name then taxi.taxi[id] = true end end
 	end
 end
-Polestar.RegisterGuide({ id = "test/trip", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
+PolestarPlus.RegisterGuide({ id = "test/trip", pack = "test", title = "Mining", category = "Professions", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Mine 140 Copper Ore", goals = { { t = "collect", item = 2770, itemName = "Copper Ore", count = 140, gather = { rank = 1, skill = "Mining", skillLine = 186 }, candidates = { ${cand} } } } },
 	{ goals = { { t = "level", level = 60 } } },
 } })

@@ -39,19 +39,19 @@ async function act(base, action, known = 0) {
 
 test('a scripted session: hub, a guide, a goal, a scheme change, the world map, then a clean stop', { skip, timeout: 120000 }, async () => {
 	const { startServer } = require('../tools/play/server');
-	const dataDir = tmpdir('polestar-play-test-');
+	const dataDir = tmpdir('polestarplus-play-test-');
 	const play = await startServer({ port: 0, dataDir, artDir: null });
 	try {
 		let f = await act(play.url, { type: 'render' });
 		assert.ok(f.svg.startsWith('<svg'), 'a frame is drawn');
-		assert.ok(f.hits.some((h) => h.n === 'PolestarGuideFrame'), 'the guide window takes the mouse');
+		assert.ok(f.hits.some((h) => h.n === 'PolestarPlusGuideFrame'), 'the guide window takes the mouse');
 		assert.equal(f.state.player.level, 1);
 		assert.ok(f.timing.total > 0);
 
 		// The hub opens beside the guide window.
 		f = await act(play.url, { type: 'open', what: 'hub' });
 		assert.equal(f.state.hub, true);
-		assert.ok(f.hits.some((h) => h.n === 'PolestarPicker'));
+		assert.ok(f.hits.some((h) => h.n === 'PolestarPlusPicker'));
 
 		// Pick and load a guide this character can play.
 		const guides = await (await fetch(`${play.url}api/guides`)).json();
@@ -74,7 +74,7 @@ test('a scripted session: hub, a guide, a goal, a scheme change, the world map, 
 		assert.deepEqual(f.state.changed.find((c) => c[0] === 'ui.scheme'), ['ui.scheme', 'graphite']);
 		assert.notEqual(f.svg, svgBefore);
 
-		// A skin from the download (Polestar_Skin_*): installed in the playground as in the client, it loads when
+		// A skin from the download (PolestarPlus_Skin_*): installed in the playground as in the client, it loads when
 		// picked and the window re-renders in it.
 		const svgScheme = f.svg;
 		f = await act(play.url, { type: 'set', path: 'ui.skin', value: 'aurora' });
@@ -84,7 +84,7 @@ test('a scripted session: hub, a guide, a goal, a scheme change, the world map, 
 		f = await act(play.url, { type: 'set', path: 'ui.skin', value: null });
 
 		// Hovering a frame from the hit map runs its scripts without errors.
-		const frame = f.hits.find((h) => h.n === 'PolestarGuideFrame');
+		const frame = f.hits.find((h) => h.n === 'PolestarPlusGuideFrame');
 		const hover = await act(play.url, { type: 'hover', id: frame.id, x: frame.r[0] + 5, y: frame.r[1] + 5 });
 		assert.equal(hover.errors.length, 0);
 
@@ -105,6 +105,6 @@ test('a scripted session: hub, a guide, a goal, a scheme change, the world map, 
 		await play.close({ save: true });
 	}
 	// SavedVariables written on stop.
-	const sv = fs.readFileSync(path.join(dataDir, 'SavedVariables', 'Polestar.lua'), 'utf8');
+	const sv = fs.readFileSync(path.join(dataDir, 'SavedVariables', 'PolestarPlus.lua'), 'utf8');
 	assert.match(sv, /scheme = "graphite"/);
 });

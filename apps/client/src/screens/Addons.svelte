@@ -144,7 +144,7 @@
 
 <svelte:window onclick={() => (menu = null)} onkeydown={menuKeys} />
 
-<PageHeader title="Addons" subtitle="Polestar's addons for WoW: Forever, installed and kept up to date from the project's GitHub releases.">
+<PageHeader title="Addons" subtitle="PolestarPlus's addons for WoW: Forever, installed and kept up to date from the project's GitHub releases.">
 	{#snippet aside()}
 		<button class="btn" onclick={check} disabled={spinning}>
 			<span class="turn" class:spinning><Glyph name="reload" size={13} color="var(--textDim)" /></span>
@@ -189,7 +189,7 @@
 		{#if !addons.gameFound}
 			<div class="banner" in:rise>
 				<Glyph name="info" color="var(--warning)" />
-				<p class="note">Polestar Client hasn't found WoW: Forever yet, so it can't install anything.</p>
+				<p class="note">PolestarPlus Client hasn't found WoW: Forever yet, so it can't install anything.</p>
 				<button class="btn primary" onclick={() => api.pickFolder()}>Locate the game</button>
 			</div>
 		{:else if addons.gameRunning}
@@ -205,7 +205,7 @@
 			{@const pct = progress?.total ? Math.min(1, progress.done / progress.total) : null}
 			<div class="product" class:busy={!!busy} style:--i={i}>
 				<span class="icon">
-					{#if p.id === 'polestar'}<Emblem size={22} />{:else}<Glyph name={GLYPHS[p.id] ?? 'layers'} size={20} color="var(--accent)" />{/if}
+					{#if p.id === 'polestarplus'}<Emblem size={22} />{:else}<Glyph name={GLYPHS[p.id] ?? 'layers'} size={20} color="var(--accent)" />{/if}
 				</span>
 				<span class="names">
 					<span class="name">{p.name}{#if p.latest?.prerelease}<span class="chip warning">Beta</span>{/if}</span>
@@ -244,7 +244,7 @@
 					{:else if p.status === 'upToDate'}
 						<span class="chip success" in:swap>Up to date</span>
 					{:else if p.status === 'foreign'}
-						<button class="btn" title="Moves that folder to a backup in AddOns (.polestar-client-backup-…), then installs {p.name}" onclick={() => act(p, 'replace')} in:swap>Replace with {p.name}</button>
+						<button class="btn" title="Moves that folder to a backup in AddOns (.polestarplus-client-backup-…), then installs {p.name}" onclick={() => act(p, 'replace')} in:swap>Replace with {p.name}</button>
 					{:else}
 						{@const action = p.status === 'install' ? 'install' : 'update'}
 						{#if addons.gameRunning && action === 'update'}
@@ -288,7 +288,7 @@
 				{#each installed as p, i (p.id)}
 					<div in:receive={{ key: p.id }} out:send={{ key: p.id }} animate:flip={{ duration: 320, easing: ease }}>{@render row(p, i)}</div>
 				{:else}
-					<p class="note none" in:rise>Nothing from Polestar is installed in this game yet.</p>
+					<p class="note none" in:rise>Nothing from PolestarPlus is installed in this game yet.</p>
 				{/each}
 			</div>
 		</section>

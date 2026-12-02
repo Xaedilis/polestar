@@ -1,4 +1,4 @@
-//! The tray icon: the Polestar emblem, the status in its menu, and Open,
+//! The tray icon: the PolestarPlus emblem, the status in its menu, and Open,
 //! Pause/Resume and Quit. Closing the window only hides it; the client keeps
 //! watching from here.
 
@@ -19,13 +19,13 @@ pub struct Tray {
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
 	let status = MenuItem::with_id(app, "status", "Starting", false, None::<&str>)?;
-	let open = MenuItem::with_id(app, "open", "Open Polestar Client", true, None::<&str>)?;
+	let open = MenuItem::with_id(app, "open", "Open PolestarPlus Client", true, None::<&str>)?;
 	let pause = MenuItem::with_id(app, "pause", "Pause uploads", true, None::<&str>)?;
 	let quit = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
 	let menu = Menu::with_items(app, &[&status, &PredefinedMenuItem::separator(app)?, &open, &pause, &PredefinedMenuItem::separator(app)?, &quit])?;
 	let icon = TrayIconBuilder::with_id("main")
 		.icon(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
-		.tooltip("Polestar Client")
+		.tooltip("PolestarPlus Client")
 		.menu(&menu)
 		.show_menu_on_left_click(false)
 		.on_menu_event(|app, event| match event.id().as_ref() {
@@ -55,7 +55,7 @@ pub fn update(app: &AppHandle, snapshot: &Snapshot) {
 	let _ = tray.status.set_text(&snapshot.status.title);
 	let _ = tray.pause.set_text(if snapshot.paused { "Resume uploads" } else { "Pause uploads" });
 	let _ = tray.pause.set_enabled(snapshot.consent);
-	let _ = tray.icon.set_tooltip(Some(format!("Polestar Client: {}", snapshot.status.title)));
+	let _ = tray.icon.set_tooltip(Some(format!("PolestarPlus Client: {}", snapshot.status.title)));
 }
 
 pub fn show_main(app: &AppHandle) {

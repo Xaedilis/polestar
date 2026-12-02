@@ -18,12 +18,12 @@ const skins = require('./skins');
 
 const GUIDE = 'forever/alliance/30-40/01-hillsbrad-foothills';
 
-const LOOKS = { polestar: ['polestar', null], halo: ['halo', null] };
+const LOOKS = { polestarplus: ['polestarplus', null], halo: ['halo', null] };
 for (const [name, look] of Object.entries(skins.SKINS)) if (!look[2]) LOOKS[name] = look;
 
 // The log: the guide's carried quests and the two off the route; then the
 // guide read as finished.
-const SETUP = `local E, w = Polestar.Engine, stub.world
+const SETUP = `local E, w = PolestarPlus.Engine, stub.world
 local g = E.GetGuide()
 local seen = {}
 for _, st in ipairs(g.steps) do
@@ -41,26 +41,26 @@ stub.advance(1)
 E.GetStepIndex = function() return nil end
 E.SkippedOut = function() return nil end
 studio.clearHeadsUps()
-Polestar.UI.GuideFrame.Render()
+PolestarPlus.UI.GuideFrame.Render()
 stub.advance(0.5)`;
 
-const POPUP = `Polestar.UI.GuideEnd.Show({ guideId = ${JSON.stringify(GUIDE)}, next = Polestar.Engine.GetGuide().next, undone = 0 })
+const POPUP = `PolestarPlus.UI.GuideEnd.Show({ guideId = ${JSON.stringify(GUIDE)}, next = PolestarPlus.Engine.GetGuide().next, undone = 0 })
 stub.advance(1)`;
 
-const LEFT = `Polestar.UI.GuideEnd.Show({ guideId = ${JSON.stringify(GUIDE)}, left = 2, live = 37, next = Polestar.Engine.GetGuide().next })
+const LEFT = `PolestarPlus.UI.GuideEnd.Show({ guideId = ${JSON.stringify(GUIDE)}, left = 2, live = 37, next = PolestarPlus.Engine.GetGuide().next })
 stub.advance(1)`;
 
-const LIST = (mode) => `Polestar.UI.ShowQuestRoom(${JSON.stringify(mode)}, ${JSON.stringify(GUIDE)})
+const LIST = (mode) => `PolestarPlus.UI.ShowQuestRoom(${JSON.stringify(mode)}, ${JSON.stringify(GUIDE)})
 stub.advance(0.5)`;
 
 const shots = {};
 for (const [name, [id, folder, variant]] of Object.entries(LOOKS)) {
 	const base = `${skins.pick(id, folder, variant)}\n${SETUP}`;
 	shots[`${name}-card`] = { title: `${name}: the end card, the two quest lines under "Up next"`, lua: base };
-	shots[`${name}-popup`] = { title: `${name}: the guide-end window, carried and not part of the route`, capture: ['PolestarGuideEnd'], lua: `${base}\n${POPUP}` };
-	shots[`${name}-left`] = { title: `${name}: the last step done early, two steps left`, capture: ['PolestarGuideEnd'], lua: `${base}\n${LEFT}` };
-	shots[`${name}-offroute`] = { title: `${name}: "Not part of your route", each with Abandon`, capture: ['PolestarQuestRoom'], lua: `${base}\n${LIST('offroute')}` };
-	shots[`${name}-later`] = { title: `${name}: "Carried to later guides", each with its guide`, capture: ['PolestarQuestRoom'], lua: `${base}\n${LIST('later')}` };
+	shots[`${name}-popup`] = { title: `${name}: the guide-end window, carried and not part of the route`, capture: ['PolestarPlusGuideEnd'], lua: `${base}\n${POPUP}` };
+	shots[`${name}-left`] = { title: `${name}: the last step done early, two steps left`, capture: ['PolestarPlusGuideEnd'], lua: `${base}\n${LEFT}` };
+	shots[`${name}-offroute`] = { title: `${name}: "Not part of your route", each with Abandon`, capture: ['PolestarPlusQuestRoom'], lua: `${base}\n${LIST('offroute')}` };
+	shots[`${name}-later`] = { title: `${name}: "Carried to later guides", each with its guide`, capture: ['PolestarPlusQuestRoom'], lua: `${base}\n${LIST('later')}` };
 }
 
 module.exports = {
@@ -71,6 +71,6 @@ module.exports = {
 	settings: { 'behavior.offerClassQuests': false },
 	window: [1440, 690],
 	art: skins.art,
-	capture: ['PolestarGuideFrame'],
+	capture: ['PolestarPlusGuideFrame'],
 	shots,
 };

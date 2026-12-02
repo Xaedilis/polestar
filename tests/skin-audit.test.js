@@ -40,7 +40,7 @@ test('every bundled look on every surface, at every UI scale', { timeout: 15 * 6
 	);
 });
 
-// The same bar with a layout picked (Atlas, Polestar_Skins/Layouts/Atlas): every
+// The same bar with a layout picked (Atlas, PolestarPlus_Skins/Layouts/Atlas): every
 // look on every surface, the layout saved before login as a player's is.
 // EXPECTED_ATLAS as EXPECTED: a finding named with its owner, never a check
 // loosened.
@@ -63,7 +63,7 @@ test('every bundled look on every surface with the Atlas layout picked, at every
 	);
 });
 
-// The same bar with each of the tab styles (Polestar/UI/TabStyles) picked: every look on
+// The same bar with each of the tab styles (PolestarPlus/UI/TabStyles) picked: every look on
 // the guide window's surfaces (the only ones the tab style draws on), the
 // style saved before login as a player's is. EXPECTED_TAB_STYLES as EXPECTED:
 // a finding named with its owner, never a check loosened.
@@ -92,7 +92,7 @@ for (const style of TAB_STYLES.filter((s) => s !== 'underline')) {
 
 // Probes on the guide window, each breaking one thing the audit checks.
 const TABS = 'uistub.openTabs({ { uistub.elwynn, 3 }, { uistub.tailoring, 2 }, { uistub.stormwindRep, 2 } }, 1)';
-const PROBE = (key, script, roots = []) => ({ key, title: `the audit's probe: ${key}`, family: 'guide', roots: ['PolestarGuideFrame', ...roots], script: `${TABS}\nlocal F, GF = PolestarGuideFrame, Polestar.UI.GuideFrame\n${script}` });
+const PROBE = (key, script, roots = []) => ({ key, title: `the audit's probe: ${key}`, family: 'guide', roots: ['PolestarPlusGuideFrame', ...roots], script: `${TABS}\nlocal F, GF = PolestarPlusGuideFrame, PolestarPlus.UI.GuideFrame\n${script}` });
 const DETECTORS = [
 	{
 		check: 'clickable', match: 'covered by',
@@ -134,19 +134,19 @@ s:SetPoint("CENTER", p, "CENTER", 0, 0)`),
 	},
 	{
 		check: 'close', match: 'units drawn',
-		surface: PROBE('close', `local b = Polestar.Widgets.IconButton(F, "close", 30, "Audit probe", function() end)
+		surface: PROBE('close', `local b = PolestarPlus.Widgets.IconButton(F, "close", 30, "Audit probe", function() end)
 b:SetFrameLevel(F:GetFrameLevel() + 400)
 b:SetPoint("CENTER", F, "CENTER", 0, -60)
-Polestar.Theme.KitIconButton(b)`),
+PolestarPlus.Theme.KitIconButton(b)`),
 	},
 	{
 		// #1802's order: painted as a window, then marked as the guide window.
 		check: 'frame', match: 'drag',
-		surface: PROBE('frame', `local p = CreateFrame("Frame", "PolestarAuditProbe", UIParent)
+		surface: PROBE('frame', `local p = CreateFrame("Frame", "PolestarPlusAuditProbe", UIParent)
 p:SetSize(320, 160)
 p:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
-Polestar.Theme.Skin(p, "window")
-p.psGuide = true`, ['PolestarAuditProbe']),
+PolestarPlus.Theme.Skin(p, "window")
+p.psGuide = true`, ['PolestarPlusAuditProbe']),
 	},
 	{ check: 'error', match: 'Audit probe error', surface: PROBE('error', 'geterrorhandler()("Audit probe error")') },
 	{ check: 'shown', match: 'not on screen', surface: PROBE('shown', 'F:Hide()') },
@@ -163,9 +163,9 @@ test('long menus keep their rows clear of each game look scrollbar', async () =>
 	const surface = {
 		...PROBE('long-menu', `local items = {}
 for i = 1, 13 do items[i] = { text = "Audit option " .. i } end
-Polestar.Widgets.ShowMenu(GF.menuButton, items)
-assert(PolestarMenu.Scroll:IsShown(), "the probe must exercise a scrolling menu")`, ['PolestarMenu']),
-		targets: ['PolestarMenu'],
+PolestarPlus.Widgets.ShowMenu(GF.menuButton, items)
+assert(PolestarPlusMenu.Scroll:IsShown(), "the probe must exercise a scrolling menu")`, ['PolestarPlusMenu']),
+		targets: ['PolestarPlusMenu'],
 	};
 	const looks = LOOKS.filter((l) => ['forever', 'blizzard', 'classic'].includes(l.id));
 	const { findings } = await audit({ looks, surfaces: [surface] });
@@ -174,17 +174,17 @@ assert(PolestarMenu.Scroll:IsShown(), "the probe must exercise a scrolling menu"
 
 test('disabled menu rows are captured without disabling their enabled neighbours', async () => {
 	const surface = {
-		...PROBE('disabled-menu', `Polestar.Widgets.ShowMenu(GF.menuButton, {
+		...PROBE('disabled-menu', `PolestarPlus.Widgets.ShowMenu(GF.menuButton, {
 	{ text = "Audit disabled row", disabled = true },
 	{ text = "Audit enabled row" },
 })
 local disabled, enabled = {}, {}
-preview.entryExtra(PolestarMenu.rows[1], disabled)
-preview.entryExtra(PolestarMenu.rows[2], enabled)
+preview.entryExtra(PolestarPlusMenu.rows[1], disabled)
+preview.entryExtra(PolestarPlusMenu.rows[2], enabled)
 assert(disabled.disabled == true, "the snapshot must record the menu item's disabled state")
-assert(not enabled.disabled, "enabled neighbours must still receive the normal audit checks")`, ['PolestarMenu']),
-		targets: ['PolestarMenu'],
+assert(not enabled.disabled, "enabled neighbours must still receive the normal audit checks")`, ['PolestarPlusMenu']),
+		targets: ['PolestarPlusMenu'],
 	};
-	const { findings } = await audit({ looks: LOOKS.filter((l) => l.id === 'polestar'), surfaces: [surface], scales: [1] });
+	const { findings } = await audit({ looks: LOOKS.filter((l) => l.id === 'polestarplus'), surfaces: [surface], scales: [1] });
 	assert.deepEqual(findings.map(line), []);
 });

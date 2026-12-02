@@ -16,8 +16,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { SOURCES, ROOT, DATA } = require('../tools/lib/paths');
 
-const GUIDES = ['Polestar_Guides', 'Polestar_Guides_Alliance', 'Polestar_Guides_Horde'].map((a) => path.join(ROOT, 'addon', a, 'Guides.lua'))
-	.concat(path.join(ROOT, 'addon', 'Polestar', 'Experimental', 'Guides.lua'));
+const GUIDES = ['PolestarPlus_Guides', 'PolestarPlus_Guides_Alliance', 'PolestarPlus_Guides_Horde'].map((a) => path.join(ROOT, 'addon', a, 'Guides.lua'))
+	.concat(path.join(ROOT, 'addon', 'PolestarPlus', 'Experimental', 'Guides.lua'));
 const PROFESSIONS = path.join(ROOT, 'guides', 'forever', 'professions');
 
 // A side shelf (format 8) carries its steps as one Lua string (`stepsSrc`): its source, unescaped.

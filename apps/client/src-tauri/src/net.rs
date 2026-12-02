@@ -3,10 +3,10 @@
 //!
 //! Every request goes out the normal way first: the system's DNS, its certificate checks and its
 //! proxy settings. Only requests to the recording server walk the ladder, and only when the normal
-//! way cannot connect (DNS, the connection itself, or TLS): IPv4 only; Polestar Client's own list
+//! way cannot connect (DNS, the connection itself, or TLS): IPv4 only; PolestarPlus Client's own list
 //! of certificate authorities added to the system's (only when the server's certificate came from
 //! an authority the system doesn't know: the system still checks it, revocation and distrust
-//! included); its own DNS lookup of the Polestar hosts (DNS over HTTPS to Cloudflare and Google).
+//! included); its own DNS lookup of the PolestarPlus hosts (DNS over HTTPS to Cloudflare and Google).
 //! The first rung that connects is used for the rest of the run, for the recording server only
 //! (the next start tries the normal way again). When the environment's proxy itself can't be
 //! reached, that one request goes without it; that is never kept. Certificates are always checked.
@@ -31,7 +31,7 @@ pub enum Rung {
 	/// The bundled Mozilla certificate authorities added to the system's, which still checks the
 	/// certificate (an old, odd or missing store).
 	BundledRoots,
-	/// DNS over HTTPS to Cloudflare and Google for the Polestar hosts (a PC whose own DNS fails).
+	/// DNS over HTTPS to Cloudflare and Google for the PolestarPlus hosts (a PC whose own DNS fails).
 	OwnDns,
 }
 
@@ -44,9 +44,9 @@ impl Rung {
 			Rung::Normal => None,
 			Rung::Ipv4 => Some("Connected using IPv4 only: this PC's IPv6 connection doesn't reach the server."),
 			Rung::BundledRoots => {
-				Some("Connected with Polestar Client's own list of certificate authorities added to this PC's: this PC's list doesn't know the one that signed the server's certificate.")
+				Some("Connected with PolestarPlus Client's own list of certificate authorities added to this PC's: this PC's list doesn't know the one that signed the server's certificate.")
 			}
-			Rung::OwnDns => Some("Connected using Polestar Client's own DNS lookup (DNS over HTTPS to Cloudflare and Google): this PC's DNS couldn't find the server."),
+			Rung::OwnDns => Some("Connected using PolestarPlus Client's own DNS lookup (DNS over HTTPS to Cloudflare and Google): this PC's DNS couldn't find the server."),
 		}
 	}
 }
@@ -214,7 +214,7 @@ pub async fn proxy_unreachable(addr: String) -> bool {
 }
 
 fn base(family: Family) -> reqwest::ClientBuilder {
-	let b = reqwest::Client::builder().user_agent(concat!("PolestarClient/", env!("CARGO_PKG_VERSION"))).connect_timeout(Duration::from_secs(15)).timeout(Duration::from_secs(90));
+	let b = reqwest::Client::builder().user_agent(concat!("PolestarPlusClient/", env!("CARGO_PKG_VERSION"))).connect_timeout(Duration::from_secs(15)).timeout(Duration::from_secs(90));
 	match family {
 		// The recording server never redirects; a debug build may use a local http one.
 		Family::Server => b.redirect(Policy::none()).https_only(!cfg!(debug_assertions)),
@@ -273,7 +273,7 @@ pub const DOH_HOSTS: [&str; 2] = ["data.polestar.guide", "polestar.guide"];
 /// Largest DNS answer read, in bytes.
 const DOH_MAX: usize = 64 * 1024;
 
-/// A resolver asking DNS-over-HTTPS servers, in turn, for a Polestar host's A and AAAA records.
+/// A resolver asking DNS-over-HTTPS servers, in turn, for a PolestarPlus host's A and AAAA records.
 pub struct Doh {
 	servers: Vec<String>,
 	/// Its own client, or why it could not be built.
@@ -302,7 +302,7 @@ impl Doh {
 
 	pub async fn lookup(&self, host: &str) -> Result<Vec<SocketAddr>, String> {
 		if !DOH_HOSTS.contains(&host) {
-			return Err(format!("DNS over HTTPS is only for the Polestar servers, not {host}"));
+			return Err(format!("DNS over HTTPS is only for the PolestarPlus servers, not {host}"));
 		}
 		let mut why = String::from("no server answered");
 		for server in &self.servers {
@@ -417,7 +417,7 @@ pub fn unreachable(e: &reqwest::Error, name: &str) -> String {
 	}
 	match e.url() {
 		Some(url) if e.is_connect() || e.is_timeout() => {
-			format!("Could not reach {name} from this PC ({}). If your browser opens {url}, a firewall, antivirus, VPN or proxy is probably blocking Polestar Client: allow it there.", cause(e))
+			format!("Could not reach {name} from this PC ({}). If your browser opens {url}, a firewall, antivirus, VPN or proxy is probably blocking PolestarPlus Client: allow it there.", cause(e))
 		}
 		_ => format!("Could not reach {name} ({}).", cause(e)),
 	}
@@ -488,10 +488,10 @@ mod tests {
 	}
 
 	fn client_to(addr: SocketAddr) -> Result<reqwest::Client, String> {
-		reqwest::Client::builder().resolve("polestar.test", addr).build().map_err(|e| e.to_string())
+		reqwest::Client::builder().resolve("polestarplus.test", addr).build().map_err(|e| e.to_string())
 	}
 
-	/// A ladder whose rungs reach `polestar.test` at `addr(rung)` (through the proxy), whose proxy
+	/// A ladder whose rungs reach `polestarplus.test` at `addr(rung)` (through the proxy), whose proxy
 	/// is never found dead.
 	fn ladder(addr: impl Fn(Rung) -> SocketAddr + Send + Sync + 'static) -> Net {
 		Net::with(Box::new(move |rung, _| client_to(addr(rung))), Box::new(|| None))
@@ -657,7 +657,7 @@ mod tests {
 	}
 
 	#[test]
-	fn own_dns_asks_each_server_in_turn_for_a_and_aaaa_of_the_polestar_hosts_only() {
+	fn own_dns_asks_each_server_in_turn_for_a_and_aaaa_of_the_polestarplus_hosts_only() {
 		provider();
 		let (answer, asked) = server(
 			"200 OK",
@@ -670,7 +670,7 @@ mod tests {
 		assert!(found.contains(&"127.0.0.1:0".parse().unwrap()) && found.contains(&"[::1]:0".parse().unwrap()), "{found:?}");
 		assert_eq!(asked.load(Ordering::SeqCst), 2);
 		// Another host is never asked about.
-		assert!(block(doh.lookup("api.github.com")).unwrap_err().contains("only for the Polestar servers"));
+		assert!(block(doh.lookup("api.github.com")).unwrap_err().contains("only for the PolestarPlus servers"));
 		assert_eq!(asked.load(Ordering::SeqCst), 2);
 		// Through a client: the URL's port, the resolver's address.
 		let (live, hits) = server("200 OK", "{}");

@@ -1,4 +1,4 @@
-//! Community guides in the guide menu (addon/Polestar/UI/Picker.lua) and the credits line on every guide, over
+//! Community guides in the guide menu (addon/PolestarPlus/UI/Picker.lua) and the credits line on every guide, over
 //! the real guide registry (uistub.realGuides) and the UI's fake Engine (tests/lua/stub_ui.lua). Our categories
 //! list only our guides; All lists every shown guide; a "Guide packs" heading lists one entry per shown pack
 //! with guides.
@@ -10,24 +10,24 @@ const FILES: &[&str] = &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const SETUP: &str = r##"
 uistub.install()
-Polestar.Guides = uistub.realGuides
+PolestarPlus.Guides = uistub.realGuides
 G = uistub.realGuides
 local function guide(id, pack, extra)
 	local g = { id = id, pack = pack, title = extra.title, minLevel = 10, maxLevel = 20, steps = { { goals = { { t = "level", level = 20 } } } } }
 	for k, v in pairs(extra) do g[k] = v end
-	assert(Polestar.RegisterGuide(g))
+	assert(PolestarPlus.RegisterGuide(g))
 end
-assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "Polestar Guides", author = OURS_AUTHOR or "Polestar", version = "0.1.0", license = "GPL-3.0" }))
+assert(PolestarPlus.RegisterPack({ addon = "PolestarPlus_Guides", id = "guides", format = 1, title = "PolestarPlus Guides", author = OURS_AUTHOR or "PolestarPlus", version = "0.1.0", license = "GPL-3.0" }))
 guide("forever/westfall", "guides", { title = "Westfall", category = "Leveling" })
 guide("forever/cooking", "guides", { title = "Cooking", category = "Professions" })
-assert(Polestar.RegisterPack({ addon = "JoeAddon", id = "joe", format = 1, title = JOE_TITLE or "Joe's Routes", author = "Joe", version = "1.2.0",
+assert(PolestarPlus.RegisterPack({ addon = "JoeAddon", id = "joe", format = 1, title = JOE_TITLE or "Joe's Routes", author = "Joe", version = "1.2.0",
 	license = "CC-BY-4.0", source = JOE_SOURCE or "Written from my own play" }))
 guide("joe/barrens", "joe", { title = "Joe's Barrens" })
 guide("joe/redridge", "joe", { title = "Joe's Redridge", minLevel = 15, maxLevel = 25 })
 guide("joe/tailoring", "joe", { title = "Joe's Tailoring", category = "Professions", author = "Ann" })
 guide("joe/night", "joe", { title = "Night Run", folder = "Night routes" })
 stub.login()
-UI, P = Polestar.UI, Polestar.UI.Picker
+UI, P = PolestarPlus.UI, PolestarPlus.UI.Picker
 function titles(entries)
 	local out = {}
 	for _, e in ipairs(entries) do out[#out + 1] = e.kind == "guide" and e.guide.title or ("[" .. e.text .. "]") end
@@ -35,7 +35,7 @@ function titles(entries)
 end
 function nav()
 	local out = {}
-	for _, b in ipairs(PolestarPicker.navButtons) do
+	for _, b in ipairs(PolestarPlusPicker.navButtons) do
 		if b:IsShown() then out[#out + 1] = (b.psHeading and "# " or "") .. b.Label:GetText() end
 	end
 	return out
@@ -48,7 +48,7 @@ end
 "##;
 
 fn run_with(script: &str, before: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", FILES)], script: [before, SETUP, script].join("\n"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("PolestarPlus", FILES)], script: [before, SETUP, script].join("\n"), ..Default::default() }).remove(0)
 }
 
 fn run(script: &str) -> Value {
@@ -89,7 +89,7 @@ fn a_pack_s_entry_lists_its_guides_grouped_by_its_folders_categories_and_bands()
 #[test]
 fn guides_that_hand_over_to_each_other_are_listed_in_one_order_without_an_error() {
 	let out = run(r#"
-		assert(Polestar.RegisterPack({ addon = "StartsAddon", id = "starts", format = 1, title = "Starts", author = "Cat", version = "1.0.0", license = "MIT" }))
+		assert(PolestarPlus.RegisterPack({ addon = "StartsAddon", id = "starts", format = 1, title = "Starts", author = "Cat", version = "1.0.0", license = "MIT" }))
 		local ids = { "starts/01", "starts/02", "starts/03", "starts/04" }
 		for _, id in ipairs(ids) do
 			local others = {}
@@ -114,7 +114,7 @@ fn the_community_guides_heading_and_one_entry_per_shown_pack_title_author_hiding
 	let out = run(r#"
 		UI.ShowPicker()
 		P.SetCategory("pack:joe")
-		local shown = { nav = nav(), title = PolestarPicker.Title:GetText(), joe = rowFor("Joe's Barrens") ~= nil }
+		local shown = { nav = nav(), title = PolestarPlusPicker.Title:GetText(), joe = rowFor("Joe's Barrens") ~= nil }
 		G.SetPackShown("joe", false)
 		emit({ shown = shown, hidden = { nav = nav(), category = P.Category(), joe = rowFor("Joe's Barrens") ~= nil,
 			all = titles(P.Entries("", "All")) } })"#);
@@ -135,9 +135,9 @@ fn our_pack_switched_off_while_one_of_our_categories_is_selected_back_to_all_not
 	let out = run(r#"
 		UI.ShowPicker()
 		P.SetCategory("Professions")
-		local before = { category = P.Category(), title = PolestarPicker.Title:GetText() }
+		local before = { category = P.Category(), title = PolestarPlusPicker.Title:GetText() }
 		G.SetPackShown("guides", false)
-		emit({ before = before, category = P.Category(), title = PolestarPicker.Title:GetText(), empty = PolestarPicker.Empty:IsShown() and PolestarPicker.Empty:GetText() or false,
+		emit({ before = before, category = P.Category(), title = PolestarPlusPicker.Title:GetText(), empty = PolestarPlusPicker.Empty:IsShown() and PolestarPlusPicker.Empty:GetText() or false,
 			joe = rowFor("Joe's Barrens") ~= nil })"#);
 	assert_eq!(out["before"], json!({ "category": "Professions", "title": "Professions" }));
 	assert_eq!(out["category"], "All");
@@ -150,16 +150,16 @@ fn our_pack_switched_off_while_one_of_our_categories_is_selected_back_to_all_not
 fn without_a_shown_pack_that_has_guides_the_community_guides_heading_holds_only_the_import_row() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", FILES)],
+		addons: vec![Addon::files("PolestarPlus", FILES)],
 		script: r#"uistub.install()
-			Polestar.Guides = uistub.realGuides
-			assert(Polestar.RegisterPack({ addon = "Polestar_Guides", id = "guides", format = 1, title = "Polestar Guides", author = "Polestar", version = "1", license = "GPL-3.0" }))
-			assert(Polestar.RegisterGuide({ id = "forever/a", pack = "guides", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
-			assert(Polestar.RegisterPack({ addon = "EmptyAddon", id = "empty", format = 1, title = "Empty", author = "E", version = "1", license = "MIT" }))
+			PolestarPlus.Guides = uistub.realGuides
+			assert(PolestarPlus.RegisterPack({ addon = "PolestarPlus_Guides", id = "guides", format = 1, title = "PolestarPlus Guides", author = "PolestarPlus", version = "1", license = "GPL-3.0" }))
+			assert(PolestarPlus.RegisterGuide({ id = "forever/a", pack = "guides", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
+			assert(PolestarPlus.RegisterPack({ addon = "EmptyAddon", id = "empty", format = 1, title = "Empty", author = "E", version = "1", license = "MIT" }))
 			stub.login()
-			Polestar.UI.ShowPicker()
+			PolestarPlus.UI.ShowPicker()
 			local out = {}
-			for _, b in ipairs(PolestarPicker.navButtons) do if b:IsShown() then out[#out + 1] = b.Label:GetText() end end
+			for _, b in ipairs(PolestarPlusPicker.navButtons) do if b:IsShown() then out[#out + 1] = b.Label:GetText() end end
 			emit(out)"#
 			.into(),
 		..Default::default()
@@ -199,7 +199,7 @@ fn details_the_credits_line_for_every_guide_with_the_pack_s_source_the_guide_s_o
 		emit({ joe = credits("joe/barrens"), ann = credits("joe/tailoring"), ours = credits("forever/westfall") })"#);
 	assert_eq!(out["joe"], json!({ "credits": "By Joe  ·  Joe's Routes 1.2.0  ·  CC-BY-4.0", "source": "“Written from my own play”" }));
 	assert_eq!(out["ann"], json!({ "credits": "By Ann  ·  Joe's Routes 1.2.0  ·  CC-BY-4.0", "source": "“Written from my own play”" }));
-	assert_eq!(out["ours"], json!({ "credits": "By Polestar", "source": false }));
+	assert_eq!(out["ours"], json!({ "credits": "By PolestarPlus", "source": false }));
 }
 
 #[test]
@@ -212,7 +212,7 @@ fn a_in_a_pack_title_and_source_prints_literally_in_the_sidebar_the_header_a_row
 		P.SetCategory("pack:joe")
 		P.Select("joe/barrens")
 		local d = P.details
-		emit({ nav = nav(), title = PolestarPicker.Title:GetText(), note = note, credits = d.Credits:GetText(), source = d.Source:GetText() })"#,
+		emit({ nav = nav(), title = PolestarPlusPicker.Title:GetText(), note = note, credits = d.Credits:GetText(), source = d.Source:GetText() })"#,
 		r#"JOE_TITLE = "Joe |cffff0000Red|r Routes"; JOE_SOURCE = "My |Hitem:1|h notes""#,
 	);
 	// Every "|" doubled once: the client prints "||" as one "|", so no colour or link starts.
@@ -226,25 +226,25 @@ fn a_in_a_pack_title_and_source_prints_literally_in_the_sidebar_the_header_a_row
 }
 
 #[test]
-fn the_empty_states_name_polestar_guides_and_community_addons() {
+fn the_empty_states_name_polestarplus_guides_and_community_addons() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		addons: vec![Addon::files("Polestar", FILES)],
+		addons: vec![Addon::files("PolestarPlus", FILES)],
 		script: r#"uistub.install()
-			Polestar.Guides = uistub.realGuides
+			PolestarPlus.Guides = uistub.realGuides
 			stub.login()
-			Polestar.Set("ui.shown", true)
-			Polestar.Fire("GUIDE_CHANGED", nil)
-			Polestar.UI.ShowPicker()
-			Polestar.UI.Picker.SetCategory("All")
-			local GF = PolestarGuideFrame
-			emit({ picker = PolestarPicker.Empty:GetText(), frame = { uistub.findText(GF, "No guides installed") ~= nil,
-				uistub.findText(GF, "Enable Polestar Guides or a community addon in the AddOns list on the character screen, then reload.") ~= nil } })"#
+			PolestarPlus.Set("ui.shown", true)
+			PolestarPlus.Fire("GUIDE_CHANGED", nil)
+			PolestarPlus.UI.ShowPicker()
+			PolestarPlus.UI.Picker.SetCategory("All")
+			local GF = PolestarPlusGuideFrame
+			emit({ picker = PolestarPlusPicker.Empty:GetText(), frame = { uistub.findText(GF, "No guides installed") ~= nil,
+				uistub.findText(GF, "Enable PolestarPlus Guides or a community addon in the AddOns list on the character screen, then reload.") ~= nil } })"#
 			.into(),
 		..Default::default()
 	})
 	.remove(0);
-	assert_eq!(out["picker"], "No guides installed. Enable Polestar Guides or a community addon in the AddOns list on the character screen, then reload.");
+	assert_eq!(out["picker"], "No guides installed. Enable PolestarPlus Guides or a community addon in the AddOns list on the character screen, then reload.");
 	assert_eq!(out["frame"], json!([true, true]));
 }
 
@@ -255,9 +255,9 @@ fn credits_name_our_pack_s_author_whoever_that_is_nothing_hard_coded() {
 		UI.ShowPicker()
 		P.Select("forever/westfall")
 		emit({ credits = P.details.Credits:GetText() })"#,
-		r#"OURS_AUTHOR = "The Polestar Team""#,
+		r#"OURS_AUTHOR = "The PolestarPlus Team""#,
 	);
-	assert_eq!(out["credits"], "By The Polestar Team");
+	assert_eq!(out["credits"], "By The PolestarPlus Team");
 }
 
 #[test]
@@ -271,13 +271,13 @@ fn a_64_character_pack_title_is_cut_in_the_sidebar_the_header_and_a_row_s_note()
 		local note = { text = row.Note:GetText(), w = row.Note:GetWidth(), row = row:GetWidth(), title = row.Title:GetWidth() }
 		P.SetCategory("pack:joe")
 		local entry
-		for _, b in ipairs(PolestarPicker.navButtons) do if b:IsShown() and b.psKey == "pack:joe" then entry = b end end
-		local t2, trel, trp, tx = PolestarPicker.Title:GetPoint(2)
+		for _, b in ipairs(PolestarPlusPicker.navButtons) do if b:IsShown() and b.psKey == "pack:joe" then entry = b end end
+		local t2, trel, trp, tx = PolestarPlusPicker.Title:GetPoint(2)
 		-- A pack's label keeps one line, cut short: its width set, not anchored, so it measures where it is cut.
 		local fits = { lines = entry.Label:GetStringHeight() / entry.Label:GetLineHeight(), h = entry.Label:GetStringHeight(), row = entry:GetHeight(),
 			w = entry.Label:GetWidth(), wrap = entry.Label:GetWordWrap() }
 		emit({ note = note, fits = fits, count = entry.Count:IsShown() and math.ceil(entry.Count:GetStringWidth()) or 0, label = { n = entry.Label:GetNumPoints() },
-			title = { text = PolestarPicker.Title:GetText(), n = PolestarPicker.Title:GetNumPoints(), point = t2, own = trel == PolestarPicker.Header, x = tx } })"#,
+			title = { text = PolestarPlusPicker.Title:GetText(), n = PolestarPlusPicker.Title:GetNumPoints(), point = t2, own = trel == PolestarPlusPicker.Header, x = tx } })"#,
 		&format!("JOE_TITLE = \"{long}\""),
 	);
 	assert_eq!(out["note"]["text"], long.as_str());
@@ -300,7 +300,7 @@ fn a_64_character_pack_title_is_cut_in_the_sidebar_the_header_and_a_row_s_note()
 #[test]
 fn a_pooled_row_measures_its_note_and_title_from_scratch_longer_ones_after_shorter_ones_get_their_own_width() {
 	let out = run(r#"
-		assert(Polestar.RegisterPack({ addon = "AnnAddon", id = "ann", format = 1, title = "Ann's Long Winding Routes", author = "Ann", version = "1", license = "MIT" }))
+		assert(PolestarPlus.RegisterPack({ addon = "AnnAddon", id = "ann", format = 1, title = "Ann's Long Winding Routes", author = "Ann", version = "1", license = "MIT" }))
 		guide("ann/barrens", "ann", { title = "Ann's Barrens Loop" })
 		UI.ShowPicker()
 		P.SetCategory("All")
@@ -340,16 +340,16 @@ fn our_own_guides_switched_off_every_pack_off_the_empty_states_say_so_not_the_co
 		r#"
 		G.SetPackShown("guides", false)
 		G.SetPackShown("joe", false)
-		Polestar.Set("ui.shown", true)
-		Polestar.Fire("GUIDE_CHANGED", nil)
+		PolestarPlus.Set("ui.shown", true)
+		PolestarPlus.Fire("GUIDE_CHANGED", nil)
 		UI.ShowPicker()
 		P.SetCategory("All")
-		local GF = PolestarGuideFrame
-		local r = { picker = PolestarPicker.Empty:GetText(), title = uistub.findText(GF, "No guides shown") ~= nil,
-			text = uistub.findText(GF, "Polestar's own guides are switched off on the Community guides page (/polestar packs).") ~= nil,
-			community = uistub.findText(GF, "The community addons are switched off. Turn one on under Settings, Community guides (/polestar packs).") ~= nil,
+		local GF = PolestarPlusGuideFrame
+		local r = { picker = PolestarPlusPicker.Empty:GetText(), title = uistub.findText(GF, "No guides shown") ~= nil,
+			text = uistub.findText(GF, "PolestarPlus's own guides are switched off on the Community guides page (/polestarplus packs).") ~= nil,
+			community = uistub.findText(GF, "The community addons are switched off. Turn one on under Settings, Community guides (/polestarplus packs).") ~= nil,
 			options = emptyButton("Community guides") ~= nil }
-		local show = emptyButton("Show Polestar's guides")
+		local show = emptyButton("Show PolestarPlus's guides")
 		r.show = show ~= nil
 		if show then show.psAction() end
 		r.shownAfter = G.PackShown("guides")
@@ -357,7 +357,7 @@ fn our_own_guides_switched_off_every_pack_off_the_empty_states_say_so_not_the_co
 		r.westfall = rowFor("Westfall") ~= nil
 		emit(r)"#
 	));
-	assert_eq!(out["picker"], "No guides shown: Polestar's own guides are switched off. Turn them on under Settings, Community guides (/polestar packs).");
+	assert_eq!(out["picker"], "No guides shown: PolestarPlus's own guides are switched off. Turn them on under Settings, Community guides (/polestarplus packs).");
 	assert_eq!(
 		json!({ "title": out["title"], "text": out["text"], "community": out["community"], "options": out["options"], "show": out["show"] }),
 		json!({ "title": true, "text": true, "community": false, "options": true, "show": true })
@@ -370,29 +370,29 @@ fn every_community_addon_switched_off_ours_not_installed_the_empty_states_point_
 	let script = format!(
 		"{}{FIND_BUTTON}{}",
 		r#"uistub.install()
-		Polestar.Guides = uistub.realGuides
+		PolestarPlus.Guides = uistub.realGuides
 		local G = uistub.realGuides
-		assert(Polestar.RegisterPack({ addon = "JoeAddon", id = "joe", format = 1, title = "Joe's Routes", author = "Joe", version = "1", license = "MIT" }))
-		assert(Polestar.RegisterGuide({ id = "joe/a", pack = "joe", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
+		assert(PolestarPlus.RegisterPack({ addon = "JoeAddon", id = "joe", format = 1, title = "Joe's Routes", author = "Joe", version = "1", license = "MIT" }))
+		assert(PolestarPlus.RegisterGuide({ id = "joe/a", pack = "joe", title = "A", steps = { { goals = { { t = "level", level = 2 } } } } }))
 		stub.login()
 "#,
 		r#"
 		G.SetPackShown("joe", false)
-		Polestar.Set("ui.shown", true)
-		Polestar.Fire("GUIDE_CHANGED", nil)
-		Polestar.UI.ShowPicker()
-		Polestar.UI.Picker.SetCategory("All")
-		local GF = PolestarGuideFrame
+		PolestarPlus.Set("ui.shown", true)
+		PolestarPlus.Fire("GUIDE_CHANGED", nil)
+		PolestarPlus.UI.ShowPicker()
+		PolestarPlus.UI.Picker.SetCategory("All")
+		local GF = PolestarPlusGuideFrame
 		local button = emptyButton("Community guides")
-		local r = { picker = PolestarPicker.Empty:GetText(), title = uistub.findText(GF, "No guides shown") ~= nil,
-			text = uistub.findText(GF, "The community addons are switched off. Turn one on under Settings, Community guides (/polestar packs).") ~= nil,
+		local r = { picker = PolestarPlusPicker.Empty:GetText(), title = uistub.findText(GF, "No guides shown") ~= nil,
+			text = uistub.findText(GF, "The community addons are switched off. Turn one on under Settings, Community guides (/polestarplus packs).") ~= nil,
 			installed = uistub.findText(GF, "No guides installed") ~= nil, button = button ~= nil }
 		if button then button.psAction() end
-		r.options = PolestarOptions ~= nil and PolestarOptions:IsShown() and PolestarOptions.Title:GetText() or false
+		r.options = PolestarPlusOptions ~= nil and PolestarPlusOptions:IsShown() and PolestarPlusOptions.Title:GetText() or false
 		emit(r)"#
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", FILES)], script, ..Default::default() }).remove(0);
-	assert_eq!(out["picker"], "No guides shown: the community addons are switched off. Turn one on under Settings, Community guides (/polestar packs).");
+	let out = emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("PolestarPlus", FILES)], script, ..Default::default() }).remove(0);
+	assert_eq!(out["picker"], "No guides shown: the community addons are switched off. Turn one on under Settings, Community guides (/polestarplus packs).");
 	assert_eq!(
 		json!({ "title": out["title"], "text": out["text"], "installed": out["installed"], "button": out["button"] }),
 		json!({ "title": true, "text": true, "installed": false, "button": true })
@@ -400,32 +400,32 @@ fn every_community_addon_switched_off_ours_not_installed_the_empty_states_point_
 	assert_eq!(out["options"], "Community guides");
 }
 
-// Polestar Guides installed but unticked in the AddOns list (Fitz's 0.3.6 screenshot): the client nests it
-// under Polestar there, and ticking Polestar does not tick it. Its faction part and the walking packs are off
+// PolestarPlus Guides installed but unticked in the AddOns list (Fitz's 0.3.6 screenshot): the client nests it
+// under PolestarPlus there, and ticking PolestarPlus does not tick it. Its faction part and the walking packs are off
 // too here (after "Disable All"); an old 0.2.x language folder, race parts left from before 0.4.3 (inside the
 // faction parts since, #3507), the Recorder and a community addon are off and stay off.
 const GUIDES_OFF: &str = r#"stub.addons = {
-	{ name = "Polestar", loaded = true },
-	{ name = "Polestar_Guides", reason = "DISABLED" },
-	{ name = "Polestar_Guides_Orc", reason = "DISABLED" },
-	{ name = "Polestar_Guides_Horde", reason = "DISABLED" },
-	{ name = "Polestar_Guides_Human", reason = "DEP_DISABLED" },
-	{ name = "Polestar_Nav", reason = "DISABLED" },
-	{ name = "Polestar_Nav_Kalimdor", reason = "DISABLED" },
-	{ name = "Polestar_Guides_deDE", reason = "DISABLED" },
-	{ name = "Polestar_Recorder", reason = "DISABLED" },
-	{ name = "PolestarPack_Joe", reason = "DISABLED" },
+	{ name = "PolestarPlus", loaded = true },
+	{ name = "PolestarPlus_Guides", reason = "DISABLED" },
+	{ name = "PolestarPlus_Guides_Orc", reason = "DISABLED" },
+	{ name = "PolestarPlus_Guides_Horde", reason = "DISABLED" },
+	{ name = "PolestarPlus_Guides_Human", reason = "DEP_DISABLED" },
+	{ name = "PolestarPlus_Nav", reason = "DISABLED" },
+	{ name = "PolestarPlus_Nav_Kalimdor", reason = "DISABLED" },
+	{ name = "PolestarPlus_Guides_deDE", reason = "DISABLED" },
+	{ name = "PolestarPlus_Recorder", reason = "DISABLED" },
+	{ name = "PolestarPlusPack_Joe", reason = "DISABLED" },
 }"#;
 
-const TURNED_ON: &[&str] = &["Polestar_Guides", "Polestar_Guides_Horde", "Polestar_Nav", "Polestar_Nav_Kalimdor"];
+const TURNED_ON: &[&str] = &["PolestarPlus_Guides", "PolestarPlus_Guides_Horde", "PolestarPlus_Nav", "PolestarPlus_Nav_Kalimdor"];
 
 fn guides_off(script: &str, saved: Option<&str>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: GUIDES_OFF.into(),
-		saved: saved.map(|s| vec![("Polestar".to_string(), s.to_string())]).unwrap_or_default(),
-		addons: vec![Addon::files("Polestar", FILES)],
-		script: format!("uistub.install()\nPolestar.Guides = uistub.realGuides\n{FIND_BUTTON}\n{script}"),
+		saved: saved.map(|s| vec![("PolestarPlus".to_string(), s.to_string())]).unwrap_or_default(),
+		addons: vec![Addon::files("PolestarPlus", FILES)],
+		script: format!("uistub.install()\nPolestarPlus.Guides = uistub.realGuides\n{FIND_BUTTON}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -448,13 +448,13 @@ fn guides_installed_but_off_ask_once_at_login_never_in_combat_and_yes_turns_on_o
 		local dialog = p and StaticPopupDialogs[p.which]
 		if dialog then dialog.OnAccept() end
 		emit({ inCombat = inCombat, after = after, again = #stub.popups, text = text, yes = dialog and dialog.button1,
-			asked = Polestar.DB().guidesOffAsked, enabled = stub.enabledAddOns, reloaded = stub.reloaded == true })"#,
+			asked = PolestarPlus.DB().guidesOffAsked, enabled = stub.enabledAddOns, reloaded = stub.reloaded == true })"#,
 		None,
 	);
 	assert_eq!(out["inCombat"], 0, "not asked in combat");
 	assert_eq!(out["after"], 1, "asked once combat ends");
 	assert_eq!(out["again"], 1, "asked once");
-	assert_eq!(out["text"], "Polestar Guides is turned off in the AddOns list, so Polestar has no guides to show. Turn it on for all your characters and reload?");
+	assert_eq!(out["text"], "PolestarPlus Guides is turned off in the AddOns list, so PolestarPlus has no guides to show. Turn it on for all your characters and reload?");
 	assert_eq!(out["yes"], "Turn on and reload");
 	assert_eq!(out["asked"], true, "kept, so the next login does not ask again");
 	assert_eq!(out["enabled"], json!(TURNED_ON), "ours and its off parts; not the old language folder, the Recorder or a community addon");
@@ -468,7 +468,7 @@ fn guides_off_and_asked_before_no_question_at_login_the_guide_window_still_has_t
 		stub.login()
 		stub.advance(3)
 		emit({ popups = #stub.popups })"#,
-		Some("PolestarDB = { schema = 1, guidesOffAsked = true }"),
+		Some("PolestarPlusDB = { schema = 1, guidesOffAsked = true }"),
 	);
 	assert_eq!(out["popups"], 0);
 }
@@ -478,26 +478,26 @@ fn guides_installed_but_off_the_empty_states_say_so_and_one_click_turns_them_on_
 	let out = guides_off(
 		r#"
 		stub.login()
-		Polestar.Set("ui.shown", true)
-		Polestar.Fire("GUIDE_CHANGED", nil)
-		Polestar.UI.ShowPicker()
-		Polestar.UI.Picker.SetCategory("All")
-		local GF = PolestarGuideFrame
-		local r = { picker = PolestarPicker.Empty:GetText(), pickerButton = PolestarPicker.TurnOn:IsShown() and PolestarPicker.TurnOn.Label:GetText() or false,
-			title = uistub.findText(GF, "Polestar Guides is turned off") ~= nil,
-			text = uistub.findText(GF, "It is installed but unticked in the game's AddOns list, so Polestar has no guides to show.") ~= nil,
+		PolestarPlus.Set("ui.shown", true)
+		PolestarPlus.Fire("GUIDE_CHANGED", nil)
+		PolestarPlus.UI.ShowPicker()
+		PolestarPlus.UI.Picker.SetCategory("All")
+		local GF = PolestarPlusGuideFrame
+		local r = { picker = PolestarPlusPicker.Empty:GetText(), pickerButton = PolestarPlusPicker.TurnOn:IsShown() and PolestarPlusPicker.TurnOn.Label:GetText() or false,
+			title = uistub.findText(GF, "PolestarPlus Guides is turned off") ~= nil,
+			text = uistub.findText(GF, "It is installed but unticked in the game's AddOns list, so PolestarPlus has no guides to show.") ~= nil,
 			installed = uistub.findText(GF, "No guides installed") ~= nil }
-		local button = emptyButton("Turn on Polestar Guides and reload")
+		local button = emptyButton("Turn on PolestarPlus Guides and reload")
 		r.button = button ~= nil
 		r.fits = button ~= nil and button:GetWidth() >= button.Label:GetStringWidth() + 32
 		if button then button.psAction() end
 		r.enabled = stub.enabledAddOns
 		r.reloaded = stub.reloaded == true
 		emit(r)"#,
-		Some("PolestarDB = { schema = 1, guidesOffAsked = true }"),
+		Some("PolestarPlusDB = { schema = 1, guidesOffAsked = true }"),
 	);
-	assert_eq!(out["picker"], "No guides: Polestar Guides is installed but unticked in the game's AddOns list.");
-	assert_eq!(out["pickerButton"], "Turn on Polestar Guides and reload");
+	assert_eq!(out["picker"], "No guides: PolestarPlus Guides is installed but unticked in the game's AddOns list.");
+	assert_eq!(out["pickerButton"], "Turn on PolestarPlus Guides and reload");
 	assert_eq!(
 		json!({ "title": out["title"], "text": out["text"], "installed": out["installed"], "button": out["button"], "fits": out["fits"] }),
 		json!({ "title": true, "text": true, "installed": false, "button": true, "fits": true })
@@ -510,48 +510,48 @@ fn guides_installed_but_off_the_empty_states_say_so_and_one_click_turns_them_on_
 fn guides_not_installed_no_question_and_the_empty_states_keep_the_addons_list_hint() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
-		before: r#"stub.addons = { { name = "Polestar", loaded = true } }"#.into(),
-		addons: vec![Addon::files("Polestar", FILES)],
+		before: r#"stub.addons = { { name = "PolestarPlus", loaded = true } }"#.into(),
+		addons: vec![Addon::files("PolestarPlus", FILES)],
 		script: format!(
-			"uistub.install()\nPolestar.Guides = uistub.realGuides\n{FIND_BUTTON}\n{}",
+			"uistub.install()\nPolestarPlus.Guides = uistub.realGuides\n{FIND_BUTTON}\n{}",
 			r#"
 			stub.login()
 			stub.advance(3)
-			Polestar.Set("ui.shown", true)
-			Polestar.Fire("GUIDE_CHANGED", nil)
-			Polestar.UI.ShowPicker()
-			Polestar.UI.Picker.SetCategory("All")
-			emit({ popups = #stub.popups, off = Polestar.UI.Packs.OwnGuidesOff(), picker = PolestarPicker.Empty:GetText(), pickerButton = PolestarPicker.TurnOn:IsShown(),
-				installed = uistub.findText(PolestarGuideFrame, "No guides installed") ~= nil, button = emptyButton("Turn on Polestar Guides and reload") ~= nil })"#
+			PolestarPlus.Set("ui.shown", true)
+			PolestarPlus.Fire("GUIDE_CHANGED", nil)
+			PolestarPlus.UI.ShowPicker()
+			PolestarPlus.UI.Picker.SetCategory("All")
+			emit({ popups = #stub.popups, off = PolestarPlus.UI.Packs.OwnGuidesOff(), picker = PolestarPlusPicker.Empty:GetText(), pickerButton = PolestarPlusPicker.TurnOn:IsShown(),
+				installed = uistub.findText(PolestarPlusGuideFrame, "No guides installed") ~= nil, button = emptyButton("Turn on PolestarPlus Guides and reload") ~= nil })"#
 		),
 		..Default::default()
 	})
 	.remove(0);
 	assert_eq!(
 		out,
-		json!({ "popups": 0, "off": false, "picker": "No guides installed. Enable Polestar Guides or a community addon in the AddOns list on the character screen, then reload.",
+		json!({ "popups": 0, "off": false, "picker": "No guides installed. Enable PolestarPlus Guides or a community addon in the AddOns list on the character screen, then reload.",
 			"pickerButton": false, "installed": true, "button": false })
 	);
 }
 
-// #2594: an update left Polestar Settings unticked (GeForce NOW), so Options could not open and only a chat line
-// said why. The login question covers it, and opening Options asks again even after a "Not now". Polestar Looks
-// left from before 0.4.3 (inside Polestar since, #3507) is not needed and stays off.
+// #2594: an update left PolestarPlus Settings unticked (GeForce NOW), so Options could not open and only a chat line
+// said why. The login question covers it, and opening Options asks again even after a "Not now". PolestarPlus Looks
+// left from before 0.4.3 (inside PolestarPlus since, #3507) is not needed and stays off.
 const NEEDED_OFF: &str = r#"stub.addons = {
-	{ name = "Polestar", loaded = true },
-	{ name = "Polestar_Guides", loaded = true },
-	{ name = "Polestar_Options", title = "Polestar Settings", reason = "DISABLED" },
-	{ name = "Polestar_Looks", title = "Polestar Looks", reason = "DISABLED" },
-	{ name = "Polestar_Recorder", reason = "DISABLED" },
+	{ name = "PolestarPlus", loaded = true },
+	{ name = "PolestarPlus_Guides", loaded = true },
+	{ name = "PolestarPlus_Options", title = "PolestarPlus Settings", reason = "DISABLED" },
+	{ name = "PolestarPlus_Looks", title = "PolestarPlus Looks", reason = "DISABLED" },
+	{ name = "PolestarPlus_Recorder", reason = "DISABLED" },
 }"#;
 
 fn needed_off(script: &str, saved: Option<&str>) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_ui.lua"],
 		before: NEEDED_OFF.into(),
-		saved: saved.map(|s| vec![("Polestar".to_string(), s.to_string())]).unwrap_or_default(),
-		addons: vec![Addon::files("Polestar", FILES)],
-		script: format!("uistub.install()\nPolestar.Guides = uistub.realGuides\n{script}"),
+		saved: saved.map(|s| vec![("PolestarPlus".to_string(), s.to_string())]).unwrap_or_default(),
+		addons: vec![Addon::files("PolestarPlus", FILES)],
+		script: format!("uistub.install()\nPolestarPlus.Guides = uistub.realGuides\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -570,8 +570,8 @@ fn settings_off_asked_at_login_and_yes_turns_it_on_and_reloads() {
 		None,
 	);
 	assert_eq!(out["popups"], 1);
-	assert_eq!(out["text"], "Part of Polestar is turned off in the AddOns list (Polestar Settings), so its settings cannot open. Turn it on for all your characters and reload?");
-	assert_eq!(out["enabled"], json!(["Polestar_Options"]), "never the Recorder nor the old Polestar_Looks");
+	assert_eq!(out["text"], "Part of PolestarPlus is turned off in the AddOns list (PolestarPlus Settings), so its settings cannot open. Turn it on for all your characters and reload?");
+	assert_eq!(out["enabled"], json!(["PolestarPlus_Options"]), "never the Recorder nor the old PolestarPlus_Looks");
 	assert_eq!(out["reloaded"], true);
 }
 
@@ -589,9 +589,9 @@ fn settings_off_and_asked_before_opening_options_asks_again() {
 		stub.login()
 		stub.advance(3)
 		local atLogin = #stub.popups
-		Polestar.UI.ShowOptions()
-		emit({ atLogin = atLogin, after = #stub.popups, options = Polestar.UI.Options ~= nil })"#,
-		Some("PolestarDB = { schema = 1, guidesOffAsked = true }"),
+		PolestarPlus.UI.ShowOptions()
+		emit({ atLogin = atLogin, after = #stub.popups, options = PolestarPlus.UI.Options ~= nil })"#,
+		Some("PolestarPlusDB = { schema = 1, guidesOffAsked = true }"),
 	);
 	assert_eq!(out, json!({ "atLogin": 0, "after": 1, "options": false }));
 }

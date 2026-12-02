@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: PolestarPlus Travel (local)
+## Notes: Zone crossings for PolestarPlus's travel planner, built from an optional local crossings file. Local use only.
+## Author: PolestarPlus
+## Version: 0.2.6
+## Category: PolestarPlus
+## Group: PolestarPlus
+## Dependencies: PolestarPlus
+
+Crossings.lua

@@ -1,0 +1,53 @@
+<Bindings>
+	<Binding name="POLESTARPLUS_TOGGLE" category="PolestarPlus">
+		PolestarPlus.Bindings.Toggle()
+	</Binding>
+	<Binding name="POLESTARPLUS_HIDE" category="PolestarPlus">
+		PolestarPlus.Bindings.Hide()
+	</Binding>
+	<Binding name="POLESTARPLUS_NEXT" category="PolestarPlus">
+		PolestarPlus.Bindings.Next()
+	</Binding>
+	<Binding name="POLESTARPLUS_PREV" category="PolestarPlus">
+		PolestarPlus.Bindings.Prev()
+	</Binding>
+	<Binding name="POLESTARPLUS_FOCUS" category="PolestarPlus">
+		PolestarPlus.Bindings.Focus()
+	</Binding>
+	<Binding name="POLESTARPLUS_MENU" category="PolestarPlus">
+		PolestarPlus.Bindings.Menu()
+	</Binding>
+	<Binding name="POLESTARPLUS_OPTIONS" category="PolestarPlus">
+		PolestarPlus.Bindings.Options()
+	</Binding>
+	<Binding name="POLESTARPLUS_REPORT" category="PolestarPlus">
+		PolestarPlus.Bindings.Report()
+	</Binding>
+	<Binding name="POLESTARPLUS_NEXT_WAYPOINT" category="PolestarPlus">
+		PolestarPlus.Bindings.NextWaypoint()
+	</Binding>
+	<Binding name="POLESTARPLUS_PREV_WAYPOINT" category="PolestarPlus">
+		PolestarPlus.Bindings.PrevWaypoint()
+	</Binding>
+	<Binding name="POLESTARPLUS_REOPEN_TAB" category="PolestarPlus">
+		PolestarPlus.Bindings.ReopenTab()
+	</Binding>
+	<Binding name="POLESTARPLUS_PAUSE" category="PolestarPlus">
+		PolestarPlus.Bindings.Pause()
+	</Binding>
+	<Binding name="POLESTARPLUS_MARK_JUNK" category="PolestarPlus">
+		PolestarPlus.Bindings.MarkJunk()
+	</Binding>
+	<Binding name="POLESTARPLUS_MARK_KEEP" category="PolestarPlus">
+		PolestarPlus.Bindings.MarkKeep()
+	</Binding>
+	<Binding name="CLICK PolestarPlusQuestItemButton:LeftButton" category="PolestarPlus"/>
+	<Binding name="CLICK PolestarPlusTargetButton:LeftButton" category="PolestarPlus"/>
+	<Binding name="CLICK PolestarPlusTargetButton:RightButton" category="PolestarPlus"/>
+	<Binding name="CLICK PolestarPlusRareButton:LeftButton" category="PolestarPlus"/>
+	<Binding name="CLICK PolestarPlusHearthButton:LeftButton" category="PolestarPlus"/>
+	<Binding name="CLICK PolestarPlusStepButton:LeftButton" category="PolestarPlus"/>
+	<Binding name="CLICK PolestarPlusStepButton:RightButton" category="PolestarPlus"/>
+	<Binding name="CLICK PolestarPlusTravelButton:LeftButton" category="PolestarPlus"/>
+	<Binding name="CLICK PolestarPlusBagButton:LeftButton" category="PolestarPlus"/>
+</Bindings>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	// What a polestar://install link asks, before anything happens: the pack's
+	// What a polestarplus://install link asks, before anything happens: the pack's
 	// title, author, version and size and the folders it will create, with
 	// Install and Cancel. Never a silent install. A link that can't be used says
 	// why. The Community page opens it too (`page`), as the confirm for an update
@@ -144,7 +144,7 @@
 		{#if link.error}
 			<p class="note">{link.error}</p>
 		{:else if !community.available}
-			<p class="note">This version of Polestar Client can't check guides from {community.site} yet, so it can't install {link.pack}. Guides arrive with a client update.</p>
+			<p class="note">This version of PolestarPlus Client can't check guides from {community.site} yet, so it can't install {link.pack}. Guides arrive with a client update.</p>
 		{:else if !pack}
 			{#if looking}
 				<p class="note looking"><span class="spinner"></span>Reading the guide list from {community.site}…</p>
@@ -185,7 +185,7 @@
 			{#if pack.status === 'upToDate'}
 				<p class="out">{pack.title} {pack.installed} is installed and up to date.</p>
 			{:else if pack.status === 'noGame'}
-				<p class="out bad">Polestar Client hasn't found WoW: Forever yet. Locate the game in Settings, then open the link again.</p>
+				<p class="out bad">PolestarPlus Client hasn't found WoW: Forever yet. Locate the game in Settings, then open the link again.</p>
 			{:else if pack.blocked}
 				<p class="out bad">{pack.blocked}</p>
 			{:else if failed}

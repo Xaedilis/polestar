@@ -1,4 +1,4 @@
-// When the window is out of sight, Polestar Client's loops hold still (#1801): the status light's
+// When the window is out of sight, PolestarPlus Client's loops hold still (#1801): the status light's
 // turning arc, the spinners and progress sweeps, the 1-second clock that refreshes "2 minutes ago".
 // WebView2 keeps a minimized window's page running and compositing, so a loop that never stops
 // kept a player's GPU busy beside the game. Out of sight means: the page hidden, the window hidden

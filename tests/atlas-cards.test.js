@@ -8,16 +8,16 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-// The Atlas skin and layout alone, from their folders in Polestar_Skins (since 0.4.3, #3507).
-const ATLAS = { name: 'Polestar_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
+// The Atlas skin and layout alone, from their folders in PolestarPlus_Skins (since 0.4.3, #3507).
+const ATLAS = { name: 'PolestarPlus_Skins', files: ['Skins/Atlas/Atlas.lua', 'Layouts/Atlas/Atlas.lua'] };
 
 const GUIDE = `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.Set("behavior.suggestFrom", "test")
+PolestarPlus.RegisterGuide({
 	id = "test/cards", pack = "test", title = "Cards", minLevel = 1, maxLevel = 20,
 	steps = {
 		{ goals = {
@@ -29,7 +29,7 @@ Polestar.RegisterGuide({
 })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local T, GF, E, Nav = Polestar.Theme, Polestar.UI.GuideFrame, Polestar.Engine, Polestar.Nav
+local T, GF, E, Nav = PolestarPlus.Theme, PolestarPlus.UI.GuideFrame, PolestarPlus.Engine, PolestarPlus.Nav
 E.GetAlong = function()
 	return { { index = 1, title = "Wolves", goals = {
 		{ index = 1, step = 1, t = "loot", text = "Collect Stringy Wolf Meat", status = "active", optional = true, progress = { cur = 2, max = 10 }, map = 1429, x = 0.48, y = 0.44 },
@@ -37,8 +37,8 @@ E.GetAlong = function()
 		{ index = 3, step = 1, t = "loot", text = "Collect Shiny Junk from Junk Pile by the road to the south of the farm", status = "active", map = 1429, x = 0.52, y = 0.5 },
 	} } }
 end
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.width", 280)
+PolestarPlus.Set("ui.shown", true)
+PolestarPlus.Set("ui.width", 280)
 T.SetLayout("atlas")
 local function draw()
 	GF.Layout()
@@ -71,7 +71,7 @@ local function aimed(r) return { lit = lit(r), line = underlined(r) } end`;
 
 const run = (script) => runAddon({
 	stubs: ['stub_world.lua'],
-	addons: ['Polestar', ATLAS],
+	addons: ['PolestarPlus', ATLAS],
 	script: `${GUIDE}\n${script}`,
 }).emitted[0];
 
@@ -171,7 +171,7 @@ emit({ rows = list, height = here:GetHeight(), lines = { aimed(here.Rows[1]), ai
 test('in Classic the cards above stand closer by both rims, and the progress line stays inside the frame', () => {
 	const out = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar', ATLAS],
+		addons: ['PolestarPlus', ATLAS],
 		script: `${GUIDE}
 local function read()
 	draw()
@@ -187,7 +187,7 @@ local function read()
 	return { seam = seam, gap = rel == parts.window and y or false, lineX = lineX or false }
 end
 local house = read()
-Polestar.Set("ui.skin", "classic")
+PolestarPlus.Set("ui.skin", "classic")
 stub.advance(0.5)
 local classic = read()
 emit({ house = house, classic = classic })`,
@@ -217,12 +217,12 @@ stub.RunScript(head, "OnClick", "LeftButton")
 draw()
 local strip = stack.folds and stack.folds.opt
 local folded = { opt = optional:IsShown(), strip = strip and strip:IsShown() or false, text = strip and strip.Label:GetText() or false,
-	h = strip and strip:GetParent():GetHeight() or 0, saved = Polestar.Get("ui.atlasFolded.opt") }
+	h = strip and strip:GetParent():GetHeight() or 0, saved = PolestarPlus.Get("ui.atlasFolded.opt") }
 local alongShown = parts.along:IsShown()
 stub.RunScript(strip, "OnClick", "LeftButton")
 draw()
 emit({ openH = openH, headShown = headShown, folded = folded, alongShown = alongShown,
-	reopened = optional:IsShown(), stripAfter = strip:IsShown(), saved = Polestar.Get("ui.atlasFolded.opt") or false })`);
+	reopened = optional:IsShown(), stripAfter = strip:IsShown(), saved = PolestarPlus.Get("ui.atlasFolded.opt") or false })`);
 	assert.equal(out.headShown, true, "the open card's heading folds it");
 	assert.equal(out.folded.opt, false, 'folded: its rows hide');
 	assert.equal(out.folded.strip, true, 'folded: its heading strip shows');

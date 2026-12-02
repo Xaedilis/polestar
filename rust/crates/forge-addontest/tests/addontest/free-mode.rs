@@ -1,7 +1,7 @@
-//! Free mode (#3701, addon/Polestar/Lookup/Free.lua): the character's own quest log as a guide in a tab of its own,
+//! Free mode (#3701, addon/PolestarPlus/Lookup/Free.lua): the character's own quest log as a guide in a tab of its own,
 //! the quests in the order of the pick rule (balanced, the default; nearest first; or most XP a minute first), a
 //! pinned quest first, a quest left out not listed, a zone hint when the log has nothing near, and the way back to the
-//! guide the player came from. Balanced's order and its why line (Polestar_FreeMode/Order.lua): a stop shared by
+//! guide the player came from. Balanced's order and its why line (PolestarPlus_FreeMode/Order.lua): a stop shared by
 //! several quests, a quest started and a hand-in stop for several quests come first, and the first holds while the
 //! player walks.
 //! The cases grew from AreChen's prototype's (#4104): objective progress moving the arrow on, and handing the arrow
@@ -54,7 +54,7 @@ fn maps() -> String {
 
 // Helpers the scripts share: the quests as the log takes them, the step titles in order, the live step's.
 const HELPERS: &str = r#"
-local E, F = Polestar.Engine, Polestar.Free
+local E, F = PolestarPlus.Engine, PolestarPlus.Free
 local Q = {
 	[7001] = { { text = "Ridge Gnoll slain: 0/5", required = 5 } },
 	[7002] = { { text = "Boar Tusk: 0/4", required = 4, type = "item" } },
@@ -110,10 +110,10 @@ fn run_with(script: &str, o: &Opts) -> Vec<Value> {
 		stubs: vec!["stub_world.lua"],
 		before,
 		addons: vec![match o.files {
-			Some(files) => Addon::files("Polestar", files),
-			None => Addon::name("Polestar"),
+			Some(files) => Addon::files("PolestarPlus", files),
+			None => Addon::name("PolestarPlus"),
 		}],
-		saved: o.saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		saved: o.saved.map(|s| ("PolestarPlus".to_string(), s.to_string())).into_iter().collect(),
 		login: true,
 		script: format!("{HELPERS}{script}"),
 	})
@@ -130,7 +130,7 @@ fn strs(v: &Value) -> Vec<String> {
 #[test]
 fn the_arrow_takes_the_nearest_quest_then_the_next_once_it_is_handed_in() {
 	let out = run(r#"
-Polestar.Set("free.pick", "near")
+PolestarPlus.Set("free.pick", "near")
 take(7001, 7002, 7003)
 assert(F.Start())
 stub.advance(1)
@@ -157,11 +157,11 @@ emit({ titles = titles(), live = live(), label = label() })
 fn most_xp_a_minute_puts_the_better_paying_quest_first_and_says_its_rate() {
 	let out = run(r#"
 take(7001, 7002, 7003)
-Polestar.Set("free.pick", "xp")
+PolestarPlus.Set("free.pick", "xp")
 assert(F.Start())
 stub.advance(1)
 emit({ titles = titles(), note = E.GetStepView(1).note })
-Polestar.Set("free.pick", "near")
+PolestarPlus.Set("free.pick", "near")
 stub.advance(1)
 emit({ titles = titles() })
 "#);
@@ -187,7 +187,7 @@ emit({ titles = titles() })
 #[test]
 fn a_pinned_quest_comes_first_and_a_left_out_one_goes_until_it_leaves_the_log() {
 	let out = run(r#"
-Polestar.Set("free.pick", "near")
+PolestarPlus.Set("free.pick", "near")
 take(7001, 7002, 7003)
 assert(F.Start())
 stub.advance(1)
@@ -197,7 +197,7 @@ emit({ titles = titles(), live = live(), pinned = F.Pinned() })
 F.Pin(7003, false)
 F.LeaveOut(7001, true)
 stub.advance(1)
-emit({ titles = titles(), out = F.LeftOut(), saved = PolestarCharDB.free.out[7001] == true })
+emit({ titles = titles(), out = F.LeftOut(), saved = PolestarPlusCharDB.free.out[7001] == true })
 -- Abandoned, it takes its "left out" with it; taken again, it is listed.
 w.abandon(7001)
 stub.advance(1)
@@ -220,7 +220,7 @@ fn the_first_quest_holds_against_a_small_move_and_gives_way_to_a_clear_one() {
 	// Nearest first: Gnoll Trouble's gnolls 100 yd east, Boar Hunt's boars 400 yd west. 160 yd west the boars are
 	// 20 yd nearer than the gnolls: too little to move the arrow off them. Standing by the boars, they come first.
 	let out = run(r#"
-Polestar.Set("free.pick", "near")
+PolestarPlus.Set("free.pick", "near")
 take(7001, 7002)
 assert(F.Start())
 stub.advance(1)
@@ -252,7 +252,7 @@ for i = 1, E.GetStepCount() do
 	end
 end
 emit(lines)
-Polestar.Set("free.details", false)
+PolestarPlus.Set("free.details", false)
 stub.advance(1)
 local v = E.GetStepView(1)
 emit({ note = v.goals[1].note, xp = v.goals[#v.goals].rewards })
@@ -344,8 +344,8 @@ emit({ titles = titles() })
 #[test]
 fn return_to_guide_hands_the_arrow_back_to_the_tab_it_came_from() {
 	let out = run(r#"
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-assert(Polestar.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+assert(PolestarPlus.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Go west", goals = { { t = "goto", map = 9001, x = 10, y = 90, text = "West camp" } } },
 } }))
 E.SetGuide("test/route")
@@ -374,14 +374,14 @@ emit({ guide = E.GetGuide().id, tabs = tabs, label = label(), on = F.IsOn() })
 }
 
 // Started from the hand-in route's tab, the way back once read "Return to Hand in your finished quests". The way
-// back is the last guide of a pack the player had in front; a tab Polestar builds (the hand-in route, a dungeon's
+// back is the last guide of a pack the player had in front; a tab PolestarPlus builds (the hand-in route, a dungeon's
 // pick-up run, a Lookup guide) is never one. With only those open there is no guide to go back to: the menu's Turn
 // off Free mode says so in its tooltip.
 #[test]
 fn the_way_back_is_the_last_guide_of_a_pack_never_the_hand_in_route() {
 	let out = run(r#"
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-assert(Polestar.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+assert(PolestarPlus.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Go west", goals = { { t = "goto", map = 9001, x = 10, y = 90, text = "West camp" } } },
 } }))
 E.SetGuide("test/route")
@@ -389,12 +389,12 @@ take(7001, 7002)
 w.progress(7001, 1, 5)
 w.progress(7002, 1, 4)
 stub.advance(1)
-assert(Polestar.Handins.Start())
+assert(PolestarPlus.Handins.Start())
 stub.advance(1)
 local handin = E.GetGuide().id
 assert(F.Start())
 stub.advance(1)
-local first = { from = handin, back = F.ReturnTitle(), saved = Polestar.CharState().free.from }
+local first = { from = handin, back = F.ReturnTitle(), saved = PolestarPlus.CharState().free.from }
 F.Stop()
 stub.advance(1)
 first.after = E.GetGuide().id
@@ -427,7 +427,7 @@ take(7001, 7002)
 stub.advance(1)
 emit({ first = first, titles = titles(), live = live() })
 "#,
-		&Opts { saved: Some(r#"PolestarCharDB = { tabs = { "lookup/free/log" }, activeTab = 1, guide = "lookup/free/log" }"#), ..Default::default() },
+		&Opts { saved: Some(r#"PolestarPlusCharDB = { tabs = { "lookup/free/log" }, activeTab = 1, guide = "lookup/free/log" }"#), ..Default::default() },
 	);
 	assert!(truthy(&out[0]["first"]["on"]));
 	assert_eq!(text(&out[0]["first"]["guide"]), "lookup/free/log");
@@ -444,9 +444,9 @@ fn the_guide_window_says_free_mode_once_puts_why_on_the_step_and_keeps_the_way_b
 	let out = run_with(
 		r#"
 stub.advance(2)
-local GF = Polestar.UI.GuideFrame
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-assert(Polestar.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
+local GF = PolestarPlus.UI.GuideFrame
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+assert(PolestarPlus.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Go west", goals = { { t = "goto", map = 9001, x = 10, y = 90, text = "West camp" } } },
 } }))
 E.SetGuide("test/route")
@@ -510,14 +510,14 @@ fn the_empty_free_mode_window_turns_it_off_back_to_the_guide_it_names_on_its_lin
 	let out = run_with(
 		r#"
 stub.advance(2)
-local GF = Polestar.UI.GuideFrame
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-assert(Polestar.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
+local GF = PolestarPlus.UI.GuideFrame
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+assert(PolestarPlus.RegisterGuide({ id = "test/route", pack = "test", title = "Route", minLevel = 1, maxLevel = 60, steps = {
 	{ title = "Go west", goals = { { t = "goto", map = 9001, x = 10, y = 90, text = "West camp" } } },
 } }))
 E.SetGuide("test/route")
 -- No zone hint either: the log holds nothing to lead to.
-Polestar.Set("free.hints", false)
+PolestarPlus.Set("free.hints", false)
 stub.advance(1)
 assert(F.Start())
 stub.advance(1)
@@ -545,20 +545,20 @@ emit(got)
 }
 
 #[test]
-fn polestar_free_toggles_it_and_sets_the_order() {
+fn polestarplus_free_toggles_it_and_sets_the_order() {
 	let out = run(r#"
 take(7001, 7002)
-SlashCmdList.POLESTAR("free xp")
-local xp = Polestar.Get("free.pick")
-SlashCmdList.POLESTAR("free")
+SlashCmdList.POLESTARPLUS("free xp")
+local xp = PolestarPlus.Get("free.pick")
+SlashCmdList.POLESTARPLUS("free")
 stub.advance(1)
 local on, first = F.IsOn(), titles()[1]
-SlashCmdList.POLESTAR("free nearest")
-local near = Polestar.Get("free.pick")
-SlashCmdList.POLESTAR("free balanced")
-SlashCmdList.POLESTAR("free off")
+SlashCmdList.POLESTARPLUS("free nearest")
+local near = PolestarPlus.Get("free.pick")
+SlashCmdList.POLESTARPLUS("free balanced")
+SlashCmdList.POLESTARPLUS("free off")
 stub.advance(1)
-emit({ xp = xp, on = on, first = first, near = near, pick = Polestar.Get("free.pick"), off = F.IsOn() })
+emit({ xp = xp, on = on, first = first, near = near, pick = PolestarPlus.Get("free.pick"), off = F.IsOn() })
 "#);
 	assert_eq!(text(&out[0]["xp"]), "xp");
 	assert!(truthy(&out[0]["on"]));
@@ -586,13 +586,13 @@ stub.advance(1)
 got.stop = kits()
 F.Stop()
 got.stopAgain = kits()
-SlashCmdList.POLESTAR("free")
+SlashCmdList.POLESTARPLUS("free")
 stub.advance(1)
 got.slashOn = kits()
-SlashCmdList.POLESTAR("free off")
+SlashCmdList.POLESTARPLUS("free off")
 stub.advance(1)
 got.slashOff = kits()
-SlashCmdList.POLESTAR("free on")
+SlashCmdList.POLESTARPLUS("free on")
 stub.advance(1)
 got.slashOnWord = kits()
 local items = F.MenuItems()
@@ -632,7 +632,7 @@ local n = 0
 for _, k in ipairs(stub.sounds) do if k == 8441 or k == 8451 then n = n + 1 end end
 emit({ on = F.IsOn(), n = n })
 "#,
-		&Opts { saved: Some(r#"PolestarCharDB = { tabs = { "lookup/free/log" }, activeTab = 1, guide = "lookup/free/log" }"#), ..Default::default() },
+		&Opts { saved: Some(r#"PolestarPlusCharDB = { tabs = { "lookup/free/log" }, activeTab = 1, guide = "lookup/free/log" }"#), ..Default::default() },
 	);
 	assert!(truthy(&restored[0]["on"]));
 	assert_eq!(restored[0]["n"], 0, "restoring the tab at login plays nothing");
@@ -640,15 +640,15 @@ emit({ on = F.IsOn(), n = n })
 
 #[test]
 fn the_settings_button_opens_the_main_page_beside_the_order_and_details() {
-	// Settings > Questing > Quests > Free mode (Polestar_Options/Quests/Options.lua): Open, which shows the Free mode
+	// Settings > Questing > Quests > Free mode (PolestarPlus_Options/Quests/Options.lua): Open, which shows the Free mode
 	// section's Main page (Free mode is turned on and off there, not by a second switch here), then the order, zone
 	// hints and XP and drop rates.
 	let out = run_with(
 		r#"
 take(7001)
-Polestar.Fire("SHOW_OPTIONS")
+PolestarPlus.Fire("SHOW_OPTIONS")
 stub.advance(0.3)
-local O = Polestar.UI.Options
+local O = PolestarPlus.UI.Options
 local c = O.ControlByKey("free.pick")
 O.Select(c.page.key, c.tab)
 stub.advance(0.2)
@@ -662,8 +662,8 @@ stub.advance(1)
 local choices = {}
 for _, ch in ipairs(c.choices) do choices[#choices + 1] = ch.value end
 emit({ page = c.page.key, tab = c.tab, hints = rows["free.hints"] ~= nil, details = rows["free.details"] ~= nil, button = open.button,
-	section = Polestar.UI.Picker.Section(), shown = PolestarPicker:IsShown(), freePage = F.Page and F.Page.Current() or false, on = F.IsOn(),
-	choices = choices, default = Polestar.GetDefault("free.pick") })
+	section = PolestarPlus.UI.Picker.Section(), shown = PolestarPlusPicker:IsShown(), freePage = F.Page and F.Page.Current() or false, on = F.IsOn(),
+	choices = choices, default = PolestarPlus.GetDefault("free.pick") })
 "#,
 		&Opts { files: None, ..Default::default() },
 	);
@@ -680,7 +680,7 @@ emit({ page = c.page.key, tab = c.tab, hints = rows["free.hints"] ~= nil, detail
 	assert!(!truthy(&o["on"]), "opening it turns nothing on");
 }
 
-// Balanced (Polestar_FreeMode/Order.lua), from 45,50: the Field Rats 20 yd west, the Ridge Gnolls 200 yd east.
+// Balanced (PolestarPlus_FreeMode/Order.lua), from 45,50: the Field Rats 20 yd west, the Ridge Gnolls 200 yd east.
 // Gnoll Trouble alone loses to the nearer Rat Problem; with Gnoll Ears and Gnoll Bounty on the same gnolls, the
 // gnolls are one stop for three quests and come first. Nearest takes the rats either way.
 #[test]
@@ -689,7 +689,7 @@ fn balanced_takes_a_stop_several_quests_share_before_a_nearer_lone_one() {
 		run(&format!(
 			r#"
 w.moveTo(9001, 45, 50)
-Polestar.Set("free.pick", "{rule}")
+PolestarPlus.Set("free.pick", "{rule}")
 take({quests})
 assert(F.Start())
 stub.advance(1)
@@ -714,7 +714,7 @@ fn balanced_takes_a_quest_already_started_first() {
 		run(&format!(
 			r#"
 w.moveTo(9001, 45, 50)
-Polestar.Set("free.pick", "{rule}")
+PolestarPlus.Set("free.pick", "{rule}")
 take(7006, 7001)
 w.progress(7001, 1, {kills})
 stub.advance(1)
@@ -740,7 +740,7 @@ fn balanced_takes_the_npc_that_takes_several_finished_quests_first() {
 		run(&format!(
 			r#"
 w.moveTo(9001, 56.5, 68.3)
-Polestar.Set("free.pick", "{rule}")
+PolestarPlus.Set("free.pick", "{rule}")
 take({quests})
 w.progress(7005, 1, 6)
 for _, q in ipairs({{ {quests} }}) do if q ~= 7005 then w.progress(q, 1, 1) end end

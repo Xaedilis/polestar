@@ -1,4 +1,4 @@
-//! The end of a leveling guide (addon/Polestar/UI/GuideEnd.lua, and the guide window's banners in
+//! The end of a leveling guide (addon/PolestarPlus/UI/GuideEnd.lua, and the guide window's banners in
 //! UI/GuideFrame.lua) against the real Core + Theme + UI manifests and the fake Engine of tests/lua/stub_ui.lua,
 //! given GUIDE_END's info.
 
@@ -8,8 +8,8 @@ use serde_json::{json, Value};
 const FILES: [&str; 3] = ["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"];
 
 const HELPERS: &str = r#"
-local E = Polestar.Engine
-GE, GF = Polestar.UI.GuideEnd, Polestar.UI.GuideFrame
+local E = PolestarPlus.Engine
+GE, GF = PolestarPlus.UI.GuideEnd, PolestarPlus.UI.GuideFrame
 ENDED, NEXT, CHOICE = {}, "forever/alliance/02-westfall", false
 E.GuideEnded = function(id) return ENDED[id] == true end
 E.NextGuide = function() return NEXT end
@@ -27,7 +27,7 @@ function lastCall(name)
 end
 function info(t) t.guideId = uistub.elwynn; return t end
 function view()
-	local F = PolestarGuideEnd
+	local F = PolestarPlusGuideEnd
 	stub.advance(1)
 	local point, rel, relPoint = F:GetPoint(1)
 	return {
@@ -40,7 +40,7 @@ end
 "#;
 
 fn run(script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("Polestar", &FILES)], script: ["uistub.install()", "stub.login()", HELPERS, script].join("\n"), ..Default::default() })
+	emitted(&RunAddon { stubs: vec!["stub_ui.lua"], addons: vec![Addon::files("PolestarPlus", &FILES)], script: ["uistub.install()", "stub.login()", HELPERS, script].join("\n"), ..Default::default() })
 		.remove(0)
 }
 
@@ -69,12 +69,12 @@ fn plain(v: &Value) -> String {
 fn the_end_with_steps_left_open_names_the_guide_the_steps_and_the_next_guide_back_returns_to_the_live_step() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 5)
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 3, live = 3, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 3, live = 3, next = NEXT }))
 		local r = view()
 		r.esc = false
-		for _, n in ipairs(UISpecialFrames or {}) do if n == "PolestarGuideEnd" then r.esc = true end end
-		PolestarGuideEnd.Later:Click()
-		r.goto, r.after = lastCall("Goto"), PolestarGuideEnd:IsShown()
+		for _, n in ipairs(UISpecialFrames or {}) do if n == "PolestarPlusGuideEnd" then r.esc = true end end
+		PolestarPlusGuideEnd.Later:Click()
+		r.goto, r.after = lastCall("Goto"), PolestarPlusGuideEnd:IsShown()
 		emit(r)"#);
 	// Too long for one line: the break goes before the guide, never inside its name.
 	assert_eq!(plain(&out["title"]), "You've reached the end of\nElwynn Forest (1–13)");
@@ -98,34 +98,34 @@ fn the_end_with_steps_left_open_names_the_guide_the_steps_and_the_next_guide_bac
 fn the_last_step_done_early_says_how_many_steps_are_left_with_back_to_the_live_step_as_its_one_button() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 5); uistub.live = 3
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 3, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 3, next = NEXT }))
 		local r = view()
-		PolestarGuideEnd.Later:Click()
-		r.goto, r.after, r.start = lastCall("Goto"), PolestarGuideEnd:IsShown(), lastCall("StartNext")
+		PolestarPlusGuideEnd.Later:Click()
+		r.goto, r.after, r.start = lastCall("Goto"), PolestarPlusGuideEnd:IsShown(), lastCall("StartNext")
 		-- The live step moved on while a fight held the window back: its count is stale, nothing shows.
 		uistub.live = 4
 		stub.inCombat = true
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 3 }))
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 3 }))
 		stub.inCombat = false; stub.fire("PLAYER_REGEN_ENABLED"); stub.advance(1)
-		r.staleAfterFight = PolestarGuideEnd:IsShown()
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 1, live = 4 }))
+		r.staleAfterFight = PolestarPlusGuideEnd:IsShown()
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 1, live = 4 }))
 		r.one = view()
 		-- A route choice after the guide.
 		CHOICE = true
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 1, live = 4, choose = true }))
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 1, live = 4, choose = true }))
 		r.choice = view()
 		CHOICE = false
 		-- A translation that numbers its arguments.
-		Polestar.L["%d steps left in %s"] = "%2$s: noch %1$d Schritte"
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 3, live = 4 }))
+		PolestarPlus.L["%d steps left in %s"] = "%2$s: noch %1$d Schritte"
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 3, live = 4 }))
 		r.numbered = view()
 		-- Its tab closed meanwhile: nothing to say.
-		Polestar.UI.GuideEnd.Hide()
+		PolestarPlus.UI.GuideEnd.Hide()
 		local tabs = E.GetTabs
 		E.GetTabs = function() return {} end
-		r.closed = Polestar.UI.GuideEnd.Show(info({ left = 2, live = 4 }))
+		r.closed = PolestarPlus.UI.GuideEnd.Show(info({ left = 2, live = 4 }))
 		E.GetTabs = tabs
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
 		r.theEnd = view()
 		emit(r)"#);
 	assert_eq!(plain(&out["title"]), "2 steps left in\nElwynn Forest (1–13)");
@@ -152,13 +152,13 @@ fn the_last_step_done_early_says_how_many_steps_are_left_with_back_to_the_live_s
 fn a_guide_done_whole_says_completed_and_close_closes_it_without_starting_the_next_guide() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 1); uistub.complete()
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
 		local r = view()
-		PolestarGuideEnd.Later:Click()
-		r.start, r.after = lastCall("StartNext"), PolestarGuideEnd:IsShown()
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
-		PolestarGuideEnd.Later:Click()
-		r.again = { shown = PolestarGuideEnd:IsShown(), goto = lastCall("Goto") }
+		PolestarPlusGuideEnd.Later:Click()
+		r.start, r.after = lastCall("StartNext"), PolestarPlusGuideEnd:IsShown()
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
+		PolestarPlusGuideEnd.Later:Click()
+		r.again = { shown = PolestarPlusGuideEnd:IsShown(), goto = lastCall("Goto") }
 		emit(r)"#);
 	assert_eq!(plain(&out["title"]), "You've completed\nElwynn Forest (1–13)");
 	assert_eq!(out["undone"], false);
@@ -173,12 +173,12 @@ fn a_route_choice_or_no_next_guide_says_so_in_the_text_and_closes_with_its_one_b
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 1); uistub.complete()
 		CHOICE = true
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, choose = true }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, choose = true }))
 		local r = { choice = view() }
-		PolestarGuideEnd.Later:Click()
-		r.routeChoice = PolestarRouteChoice and PolestarRouteChoice:IsShown() or false
+		PolestarPlusGuideEnd.Later:Click()
+		r.routeChoice = PolestarPlusRouteChoice and PolestarPlusRouteChoice:IsShown() or false
 		CHOICE = false
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0 }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0 }))
 		r.none = view()
 		emit(r)"#);
 	assert_eq!(out["choice"]["go"], false);
@@ -205,7 +205,7 @@ fn back_on_the_guide_its_banner_offers_the_next_guide_until_dismissed_and_contin
 		B.Close:Click()
 		r.dismissed = B:IsShown()
 		uistub.setGuide("forever/alliance/02-westfall", 1)
-		Polestar.Fire("GUIDE_CONTINUED", uistub.elwynn, "forever/alliance/02-westfall")
+		PolestarPlus.Fire("GUIDE_CONTINUED", uistub.elwynn, "forever/alliance/02-westfall")
 		r.continued = B:IsShown() and B.Text:GetText() or false
 		stub.advance(21)
 		r.gone = B:IsShown()
@@ -225,13 +225,13 @@ fn back_on_the_guide_its_banner_offers_the_next_guide_until_dismissed_and_contin
 fn a_finished_guide_with_a_next_guide_offers_start_beside_close_and_start_starts_it() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 1); uistub.complete()
-		Polestar.Set("ui.shown", false)
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
+		PolestarPlus.Set("ui.shown", false)
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
 		local r = view()
-		local F = PolestarGuideEnd
+		local F = PolestarPlusGuideEnd
 		r.beside = select(2, F.Later:GetPoint(1)) == F.Go
 		F.Go:Click()
-		r.start, r.after, r.guideWindow = lastCall("StartNext"), F:IsShown(), Polestar.Get("ui.shown")
+		r.start, r.after, r.guideWindow = lastCall("StartNext"), F:IsShown(), PolestarPlus.Get("ui.shown")
 		emit(r)"#);
 	assert_eq!(out["go"], "Start Westfall");
 	assert_eq!(out["later"], "Close");
@@ -253,9 +253,9 @@ fn under_the_next_guide_the_end_says_where_the_character_stands_against_its_leve
 		P.xpMax = 1000
 		local function at(level, xp)
 			P.level, P.xp = level, xp
-			Polestar.UI.GuideEnd.Hide()
-			Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
-			local F = PolestarGuideEnd
+			PolestarPlus.UI.GuideEnd.Hide()
+			PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
+			local F = PolestarPlusGuideEnd
 			stub.advance(1)
 			return F.Standing:IsShown() and F.Standing:GetText() or false
 		end
@@ -263,18 +263,18 @@ fn under_the_next_guide_the_end_says_where_the_character_stands_against_its_leve
 			under = at(11, 880), start = at(12, 0), top = at(17, 999), aLevelUnder = at(11, 0),
 			pastTop = at(18, 0), behind = at(9, 500), ahead = at(18, 500), oneAhead = at(19, 0),
 		}
-		r.tall = PolestarGuideEnd:GetHeight()
+		r.tall = PolestarPlusGuideEnd:GetHeight()
 		r.maxed = at(60, 0)
-		r.short = PolestarGuideEnd:GetHeight()
+		r.short = PolestarPlusGuideEnd:GetHeight()
 		P.level, P.xp = 11, 500
 		CHOICE = true
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, choose = true }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, choose = true }))
 		stub.advance(1)
-		r.choice = PolestarGuideEnd.Standing:IsShown()
+		r.choice = PolestarPlusGuideEnd.Standing:IsShown()
 		CHOICE = false
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 1, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 1, next = NEXT }))
 		stub.advance(1)
-		r.left = PolestarGuideEnd.Standing:IsShown()
+		r.left = PolestarPlusGuideEnd.Standing:IsShown()
 		emit(r)"#);
 	assert_eq!(out["under"], "Level 11.8: right on time", "88% of level 11 is 11.8, under the start by less than a level");
 	assert_eq!(out["start"], "Level 12: right on time");
@@ -300,13 +300,13 @@ fn the_end_lists_the_quests_a_later_guide_hands_in_with_that_guide() {
 		local list = { { quest = 1, title = "Sceptre of Light", guideId = NEXT }, { quest = 2, title = "Lost Letter", guideId = "gone/guide" } }
 		for i = 3, 8 do list[i] = { quest = i, title = "Quest " .. i, guideId = NEXT } end
 		E.CarriedQuests = function(id) return id == uistub.elwynn and list or {} end
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
 		stub.advance(1)
-		local F = PolestarGuideEnd
+		local F = PolestarPlusGuideEnd
 		local r = { head = F.CarriedHead:IsShown() and F.CarriedHead:GetText() or false, list = F.Carried:IsShown() and F.Carried:GetText() or false, tall = F:GetHeight() }
-		Polestar.UI.GuideEnd.Hide()
+		PolestarPlus.UI.GuideEnd.Hide()
 		list = {}
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
 		stub.advance(1)
 		r.none = { head = F.CarriedHead:IsShown(), list = F.Carried:IsShown(), tall = F:GetHeight() }
 		emit(r)"#);
@@ -327,23 +327,23 @@ fn a_steps_left_window_held_back_by_a_fight_is_dropped_with_its_tab_and_the_end_
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 5); uistub.live = 3
 		stub.inCombat = true
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 3 }))
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 3 }))
 		local tabs = E.GetTabs
 		E.GetTabs = function() return {} end
 		stub.inCombat = false; stub.fire("PLAYER_REGEN_ENABLED"); stub.advance(1)
-		local r = { afterFight = PolestarGuideEnd and PolestarGuideEnd:IsShown() or false }
+		local r = { afterFight = PolestarPlusGuideEnd and PolestarPlusGuideEnd:IsShown() or false }
 		E.GetTabs = tabs
 		stub.inCombat = true; stub.inCombat = false; stub.fire("PLAYER_REGEN_ENABLED"); stub.advance(1)
-		r.nextFight = PolestarGuideEnd and PolestarGuideEnd:IsShown() or false
+		r.nextFight = PolestarPlusGuideEnd and PolestarPlusGuideEnd:IsShown() or false
 		local played = 0
-		Polestar.UI.ClassCard.GameSoundOn = function() return true end
-		local play = Polestar.PlaySound
-		Polestar.PlaySound = function(...) played = played + 1 end
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 1, live = 3 }))
+		PolestarPlus.UI.ClassCard.GameSoundOn = function() return true end
+		local play = PolestarPlus.PlaySound
+		PolestarPlus.PlaySound = function(...) played = played + 1 end
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 1, live = 3 }))
 		r.leftChimes = played
-		Polestar.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_END", uistub.elwynn, info({ undone = 0, next = NEXT }))
 		r.endChimes = played
-		Polestar.PlaySound = play
+		PolestarPlus.PlaySound = play
 		emit(r)"#);
 	assert_eq!(out["afterFight"], false);
 	assert_eq!(out["nextFight"], false, "not kept for the next fight");
@@ -357,13 +357,13 @@ fn a_steps_left_window_held_back_by_a_fight_is_dropped_with_its_tab_and_the_end_
 fn the_steps_left_window_closes_once_the_live_step_moves_on() {
 	let out = run(r#"
 		uistub.setGuide(uistub.elwynn, 3); uistub.live = 3
-		Polestar.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 3, next = NEXT }))
+		PolestarPlus.Fire("GUIDE_STEPS_LEFT", uistub.elwynn, info({ left = 2, live = 3, next = NEXT }))
 		stub.advance(1)
-		Polestar.Fire("STEP_CHANGED", 5)
-		local r = { browsing = PolestarGuideEnd:IsShown() }
+		PolestarPlus.Fire("STEP_CHANGED", 5)
+		local r = { browsing = PolestarPlusGuideEnd:IsShown() }
 		uistub.live = 4
-		Polestar.Fire("STEP_UPDATED", 4)
-		r.moved = PolestarGuideEnd:IsShown()
+		PolestarPlus.Fire("STEP_UPDATED", 4)
+		r.moved = PolestarPlusGuideEnd:IsShown()
 		emit(r)"#);
 	assert_eq!(out, json!({ "browsing": true, "moved": false }));
 }

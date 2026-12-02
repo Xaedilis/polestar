@@ -15,20 +15,20 @@ local function panel(x, y)
 end
 return {
 	setup = function()
-		w, GF = stub.world, Polestar.UI.GuideFrame
+		w, GF = stub.world, PolestarPlus.UI.GuideFrame
 		H = GF.parts.here
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.setLevel(5)
 		w.setZone("Elwynn Forest", "")
 		w.moveTo(1429, 70, 80)
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/gather", pack = "test", title = "Gather", minLevel = 1, maxLevel = 10, steps = {
+		PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		PolestarPlus.RegisterGuide({ id = "test/gather", pack = "test", title = "Gather", minLevel = 1, maxLevel = 10, steps = {
 			{ title = "Far away", goals = { { t = "goto", map = 1429, x = 90, y = 90 } } },
 		} })
-		Polestar.Engine.SetGuide("test/gather")
-		Polestar.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
+		PolestarPlus.Engine.SetGuide("test/gather")
+		PolestarPlus.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
 		w.learnSkill(182, "Herbalism", 1, 75)
-		Polestar.Gather.Register({ kinds = { { "Peacebloom", 182, 1, 1618 } }, maps = { [1429] = "e;1:O0U0" } })
+		PolestarPlus.Gather.Register({ kinds = { { "Peacebloom", 182, 1, 1618 } }, maps = { [1429] = "e;1:O0U0" } })
 		stub.fire("QUEST_LOG_UPDATE")
 		stub.advance(0.6)
 	end,

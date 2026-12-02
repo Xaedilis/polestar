@@ -1,4 +1,4 @@
-//! Undoing a step skip undoes what the skip stored on the way (addon/Polestar/Core/Engine.lua, Own.skipStore and
+//! Undoing a step skip undoes what the skip stored on the way (addon/PolestarPlus/Core/Engine.lua, Own.skipStore and
 //! Own.skipRestore; docs/ARCHITECTURE.md, "Navigation"). A Skip moves the live step past more steps than the one
 //! skipped, and the route stores what it finds there: a passed step's `when` outcome (failed: as a skip) and the
 //! `skipto` jumps taken. Before, Unskip cleared only the skipped step, so a step passed with a failed `when` stayed
@@ -19,7 +19,7 @@ w.level = 19
 // 1 accept 7 · 2 walk · 3 only from level 20: accept 33 · 4 accept 783, jump to "end" holding a candle ·
 // 5 accept 15 · 6 "end": kill 10 vermin for 7 · 7 hand in 7
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+PolestarPlus.RegisterGuide({
 	id = "test/undo", pack = "test", title = "Undo", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "McBride", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48.9, y = 41.6 } } },
@@ -35,11 +35,11 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = PolestarPlus.Engine
 function flush() stub.advance(0.25) end
 -- The saved skips and `when` outcomes of steps 1-7 ("-" where none), and the live step.
 function state()
-	local st = Polestar.CharState()
+	local st = PolestarPlus.CharState()
 	local sk, held = st.skipped["test/undo"] or {}, st.when["test/undo"] or {}
 	local a, b = {}, {}
 	for s = 1, 7 do
@@ -64,8 +64,8 @@ fn run_with(guide: &str, script: &str) -> Value {
 	json!(emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/undo" }"#.into())],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
+		saved: vec![("PolestarPlus".into(), r#"PolestarPlusCharDB = { schema = 1, guide = "test/undo" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, guide, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	}))
@@ -84,7 +84,7 @@ fn undoing_a_skip_brings_back_the_route_before_a_level_gated_step_and_it_applies
 		w.setLevel(20); flush()
 		E.ToggleGoal(2, 1); flush()
 		emit(state())                                  -- level 20 before the route reaches step 3: it applies
-		emit(Polestar.CharState().skipStored == nil)"#);
+		emit(PolestarPlus.CharState().skipStored == nil)"#);
 	assert_eq!(out[0], json!({ "live": 2, "skipped": "- - - - - - -", "when": "- - - - - - -" }));
 	assert_eq!(out[1], json!({ "live": 4, "skipped": "- true - - - - -", "when": "- - - - - - -" }), "step 3 waits for level 20 (Own.whenPending)");
 	assert_eq!(out[2], json!({ "live": 2, "skipped": "- - - - - - -", "when": "- - - - - - -" }));
@@ -105,7 +105,7 @@ fn undoing_a_skip_forgets_the_when_outcome_it_stored() {
 		emit(state())                                  -- back on 2, step 3's outcome gone with the skip
 		w.setMoney(100000); E.ToggleGoal(2, 1); flush()
 		emit(state())                                  -- the money in the bags before the route reaches step 3: it applies
-		emit(Polestar.CharState().skipStored == nil)"#,
+		emit(PolestarPlus.CharState().skipStored == nil)"#,
 	);
 	assert_eq!(out[0], json!({ "live": 4, "skipped": "- true true - - - -", "when": "- - - - - - -" }));
 	assert_eq!(out[1], json!({ "live": 2, "skipped": "- - - - - - -", "when": "- - - - - - -" }), "the undo takes step 3's stored outcome back");
@@ -148,7 +148,7 @@ fn a_step_the_player_brought_back_meanwhile_stays_when_the_skip_is_undone() {
 #[test]
 fn undoing_a_feeder_step_s_skip_brings_its_quests_back_into_the_feeder_plan() {
 	let out = run(r#"
-		local st = Polestar.CharState()
+		local st = PolestarPlus.CharState()
 		st.feedSkips = { [99] = true }                 -- an earlier feeder skip, not this one's
 		E.GetGuide().steps[1].feeder = "test/before"
 		E.Skip(); flush()

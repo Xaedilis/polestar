@@ -7,8 +7,8 @@
 -- The comments are rewritten by sync.
 return {
 	-- Pack
-	["Polestar Guides"] = "Гайды Polestar",
-	["Leveling, profession, reputation and collectible guides for Polestar."] = "Гайды по прокачке, профессиям, репутации и коллекциям для Polestar.",
+	["PolestarPlus Guides"] = "Гайды PolestarPlus",
+	["Leveling, profession, reputation and collectible guides for PolestarPlus."] = "Гайды по прокачке, профессиям, репутации и коллекциям для PolestarPlus.",
 
 	-- Folders
 	["Companion pets · Drops"] = "Питомцы · Добыча",

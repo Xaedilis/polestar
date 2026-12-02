@@ -1,5 +1,5 @@
-//! Performance budgets for the Recorder (addon/Polestar_Recorder) while it records, against the world of
-//! tests/lua/stub_recorder.lua: the budgets perf.rs holds Polestar to, so the Recorder can stay on while a
+//! Performance budgets for the Recorder (addon/PolestarPlus_Recorder) while it records, against the world of
+//! tests/lua/stub_recorder.lua: the budgets perf.rs holds PolestarPlus to, so the Recorder can stay on while a
 //! player plays. Addon time is CPU time inside its event handlers, OnUpdate scripts and C_Timer callbacks
 //! (tests/lua/profile.lua).
 //!
@@ -10,7 +10,7 @@
 //!     loot checks they schedule: under 4 ms.
 //!
 //! The same budgets hold in one of Forever's new zones, where explorer mode works by itself and the Recorder
-//! records the most (addon/Polestar_Recorder/Explore.lua).
+//! records the most (addon/PolestarPlus_Recorder/Explore.lua).
 //!
 //! Each measurement is taken over 5 rounds (ROUNDS) and the median is held to the budget; a regression shows
 //! in every round, a hiccup in one.
@@ -46,7 +46,7 @@ const CPU_CLOCK: bool = !cfg!(windows);
 // Recording on, the delayed work after login done, and the measuring helpers.
 const PRELUDE: &str = r#"
 local P = stub.profile
-SlashCmdList.POLESTARREC("on")
+SlashCmdList.POLESTARPLUSREC("on")
 stub.advance(3) -- the delayed work after login
 local out = {}
 local ROUNDS = ${ROUNDS}
@@ -72,7 +72,7 @@ end
 -- percent.
 local refEvents
 local refFrame = CreateFrame("Frame")
-refFrame:RegisterEvent("POLESTAR_TEST_REFERENCE")
+refFrame:RegisterEvent("POLESTARPLUS_TEST_REFERENCE")
 refFrame:SetScript("OnEvent", function(_, _, i)
 	local kind, id = UnitGUID("player"):match("^(%a+)%-[^-]*%-(%x+)")
 	local map = C_Map.GetBestMapForUnit("player")
@@ -87,7 +87,7 @@ local function reference()
 	refEvents = {}
 	collectgarbage("collect")
 	local t = P.total()
-	for i = 1, 4000 do stub.fire("POLESTAR_TEST_REFERENCE", i) end
+	for i = 1, 4000 do stub.fire("POLESTARPLUS_TEST_REFERENCE", i) end
 	return (P.total() - t) / 10
 end
 
@@ -132,7 +132,7 @@ end
 local function count(kind)
 	stub.fire("PLAYER_LOGOUT")
 	local n = 0
-	for _, text in pairs(PolestarRecorderDB.chunks) do
+	for _, text in pairs(PolestarPlusRecorderDB.chunks) do
 		for _, r in ipairs(stub.records(text)) do if r[1] == kind then n = n + 1 end end
 	end
 	return n
@@ -143,7 +143,7 @@ fn measure(script: &str) -> Value {
 	let prelude = PRELUDE.replace("${ROUNDS}", &ROUNDS.to_string());
 	emitted(&RunAddon {
 		stubs: vec!["stub_recorder.lua", "profile.lua"],
-		addons: vec!["Polestar_Recorder".into()],
+		addons: vec!["PolestarPlus_Recorder".into()],
 		login: true,
 		before: "stub.profile.start()".into(),
 		script: [prelude.as_str(), script, "emit(out)"].join("\n"),
@@ -414,7 +414,7 @@ const HOUR: &str = r#"
 		end
 		logout()
 		local bytes, kinds, maxBytes, maxRecords = 0, {}, 0, 0
-		for _, text in pairs(PolestarRecorderDB.chunks) do
+		for _, text in pairs(PolestarPlusRecorderDB.chunks) do
 			bytes = bytes + #text
 			local recs = stub.records(text)
 			for _, r in ipairs(recs) do kinds[r[1]] = (kinds[r[1]] or 0) + 1 end

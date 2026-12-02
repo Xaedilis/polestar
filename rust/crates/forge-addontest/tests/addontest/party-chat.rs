@@ -1,20 +1,20 @@
-//! Quests/PartyChat.lua: in a party, a star-marked party chat line ("{rt1} Polestar: ") when you finish
+//! Quests/PartyChat.lua: in a party, a star-marked party chat line ("{rt1} PolestarPlus: ") when you finish
 //! a quest's objectives (those finished within 3 s in one line), one when the quest is ready to turn in,
 //! and one when you loot an item that starts a quest, with the client's links (settings party.chat and
 //! party.chatLoot, on by default). Against the fake client (tests/lua/stub_world.lua for the quest log,
 //! tests/lua/stub_party.lua for the group, the chat API and the chat filters): nothing solo or in a raid,
 //! nothing on login, reload or zoning, never twice, a gap between lines, nothing while the client locks
 //! chat, no square brackets outside links, each line under 255 bytes, the marker in each language, and
-//! the options: own lines shown, others' hidden, quiet while everyone runs Polestar.
+//! the options: own lines shown, others' hidden, quiet while everyone runs PolestarPlus.
 
 use forge_addontest::{emitted, lua_string, Addon, RunAddon};
 use serde_json::{json, Value};
 
 const FILES: &[&str] = &["Core/Core.xml", "Quests/Party.lua", "Quests/PartyChat.lua", "Quests/QuestLogLink.lua"];
 const STUBS: &[&str] = &["stub_world.lua", "stub_party.lua"];
-const DEFAULTS: &str = "PolestarDB = { schema = 1 }";
-const MARK: &str = "{rt1} Polestar: ";
-const ICON: &str = "|TInterface\\AddOns\\Polestar\\Media\\UI\\logo:0|t";
+const DEFAULTS: &str = "PolestarPlusDB = { schema = 1 }";
+const MARK: &str = "{rt1} PolestarPlus: ";
+const ICON: &str = "|TInterface\\AddOns\\PolestarPlus\\Media\\UI\\logo:0|t";
 
 const HELPERS: &str = r#"
 local w, p = stub.world, stub.party
@@ -33,8 +33,8 @@ fn run_full(script: &str, login: bool, saved: &str, before: &str) -> Vec<Value> 
 	emitted(&RunAddon {
 		stubs: STUBS.to_vec(),
 		before: before.to_string(),
-		saved: vec![("Polestar".to_string(), saved.to_string())],
-		addons: vec![Addon::files("Polestar", FILES)],
+		saved: vec![("PolestarPlus".to_string(), saved.to_string())],
+		addons: vec![Addon::files("PolestarPlus", FILES)],
 		login,
 		script: format!("{HELPERS}\n{script}"),
 	})
@@ -51,7 +51,7 @@ fn live(script: &str) -> Vec<Value> {
 
 // Logged in with these party settings ("chatEcho = true").
 fn with_settings(script: &str, party: &str) -> Vec<Value> {
-	run_with(script, true, &format!("PolestarDB = {{ schema = 1, settings = {{ party = {{ {party} }} }} }}"))
+	run_with(script, true, &format!("PolestarPlusDB = {{ schema = 1, settings = {{ party = {{ {party} }} }} }}"))
 }
 
 // Logged in on a client in `locale`.
@@ -336,7 +336,7 @@ fn party_chat_the_first_line_says_once_where_to_turn_it_off() {
 		r#"
 local function told()
 	local n = 0
-	for _, m in ipairs(stub.messages) do if m:find("Polestar told your party", 1, true) then n = n + 1 end end
+	for _, m in ipairs(stub.messages) do if m:find("PolestarPlus told your party", 1, true) then n = n + 1 end end
 	return n
 end
 p.join("Ana")
@@ -346,7 +346,7 @@ w.accept(33, plagued(), "Plagued Lands")
 stub.advance(1)
 w.progress(33, 1, 1); stub.advance(5)
 w.progress(33, 2, 5); stub.advance(3)
-emit(before); emit(told()); emit(#p.chat); emit(PolestarDB.partyChatTold == true)"#,
+emit(before); emit(told()); emit(#p.chat); emit(PolestarPlusDB.partyChatTold == true)"#,
 	);
 	assert_eq!(out, vec![json!(0), json!(1), json!(2), json!(true)]);
 }
@@ -364,16 +364,16 @@ stub.advance(1)
 w.progress(33, 2, 5); stub.advance(5)
 emit(chat())"#;
 	for (locale, mark) in [
-		("enUS", "{rt1} Polestar: "),
-		("frFR", "{rt1} Polestar : "),
-		("ruRU", "{звезда} Polestar: "),
-		("deDE", "{rt1} Polestar: "),
-		("esES", "{rt1} Polestar: "),
-		("esMX", "{rt1} Polestar: "),
-		("ptBR", "{rt1} Polestar: "),
-		("koKR", "{rt1} Polestar: "),
-		("zhCN", "{rt1} Polestar: "),
-		("zhTW", "{rt1} Polestar: "),
+		("enUS", "{rt1} PolestarPlus: "),
+		("frFR", "{rt1} PolestarPlus : "),
+		("ruRU", "{звезда} PolestarPlus: "),
+		("deDE", "{rt1} PolestarPlus: "),
+		("esES", "{rt1} PolestarPlus: "),
+		("esMX", "{rt1} PolestarPlus: "),
+		("ptBR", "{rt1} PolestarPlus: "),
+		("koKR", "{rt1} PolestarPlus: "),
+		("zhCN", "{rt1} PolestarPlus: "),
+		("zhTW", "{rt1} PolestarPlus: "),
 	] {
 		let out = in_locale(script, locale);
 		let all = lines(&out[0]);
@@ -385,11 +385,11 @@ emit(chat())"#;
 	}
 	let shown = live(
 		r#"
-for _, m in ipairs({ "{rt1} Polestar: x", "{rt1} Polestar : x", "{звезда} Polestar: x" }) do
+for _, m in ipairs({ "{rt1} PolestarPlus: x", "{rt1} PolestarPlus : x", "{звезда} PolestarPlus: x" }) do
 	emit(p.show("CHAT_MSG_PARTY", m, "Ana-TestRealm") or "dropped")
 end"#,
 	);
-	assert_eq!(shown, vec![json!(format!("{ICON} Polestar: x")), json!(format!("{ICON} Polestar : x")), json!(format!("{ICON} Polestar: x"))]);
+	assert_eq!(shown, vec![json!(format!("{ICON} PolestarPlus: x")), json!(format!("{ICON} PolestarPlus : x")), json!(format!("{ICON} PolestarPlus: x"))]);
 }
 
 #[test]
@@ -397,7 +397,7 @@ fn party_chat_looting_an_item_that_starts_a_quest_says_the_item_and_the_quest() 
 	let script = r#"
 w.titles[77] = "The Dark Iron War"
 w.titles[78] = "A Done Deal"
-Polestar.QuestDB = { StartedBy = function(id)
+PolestarPlus.QuestDB = { StartedBy = function(id)
 	if id == 9001 then return { 77 } end
 	if id == 9002 then return { 78 } end
 end }
@@ -418,32 +418,32 @@ emit(chat())"#;
 	let solo = live(&script.replace("p.join(\"Ana\")", ""));
 	assert_eq!(lines(&solo[0]), NONE, "solo");
 	let fr = in_locale(script, "frFR");
-	assert_eq!(lines(&fr[0]), vec![format!("PARTY {{rt1}} Polestar : a ramassé {}, qui lance «\u{a0}The Dark Iron War\u{a0}»", item_link(9001, "Mysterious Letter"))]);
+	assert_eq!(lines(&fr[0]), vec![format!("PARTY {{rt1}} PolestarPlus : a ramassé {}, qui lance «\u{a0}The Dark Iron War\u{a0}»", item_link(9001, "Mysterious Letter"))]);
 }
 
 #[test]
 fn party_chat_the_filter_hides_your_own_lines_unless_asked_and_others_on_request() {
 	let script = r#"
-local mine = "{rt1} Polestar: |cffffff00|Hquest:33:0|h[Plagued Lands]|h|r is ready to turn in"
+local mine = "{rt1} PolestarPlus: |cffffff00|Hquest:33:0|h[Plagued Lands]|h|r is ready to turn in"
 emit(p.show("CHAT_MSG_PARTY", mine, "Testchar") or "dropped")
-emit(p.show("CHAT_MSG_PARTY_LEADER", "{rt1} Polestar: x", "Ana-TestRealm") or "dropped")
-emit(p.show("CHAT_MSG_INSTANCE_CHAT", "{звезда} Polestar: x", "Ana-TestRealm") or "dropped")
-emit(p.show("CHAT_MSG_INSTANCE_CHAT_LEADER", "{rt1} Polestar: x", "Ana-TestRealm") or "dropped")
+emit(p.show("CHAT_MSG_PARTY_LEADER", "{rt1} PolestarPlus: x", "Ana-TestRealm") or "dropped")
+emit(p.show("CHAT_MSG_INSTANCE_CHAT", "{звезда} PolestarPlus: x", "Ana-TestRealm") or "dropped")
+emit(p.show("CHAT_MSG_INSTANCE_CHAT_LEADER", "{rt1} PolestarPlus: x", "Ana-TestRealm") or "dropped")
 emit(p.show("CHAT_MSG_PARTY", "{rt1} pull now", "Ana-TestRealm") or "dropped")"#;
 	let out = live(script);
 	assert_eq!(
 		out,
-		vec![json!("dropped"), json!(format!("{ICON} Polestar: x")), json!(format!("{ICON} Polestar: x")), json!(format!("{ICON} Polestar: x")), json!("{rt1} pull now")],
-		"own lines dropped by default; others' with Polestar's star; other lines untouched"
+		vec![json!("dropped"), json!(format!("{ICON} PolestarPlus: x")), json!(format!("{ICON} PolestarPlus: x")), json!(format!("{ICON} PolestarPlus: x")), json!("{rt1} pull now")],
+		"own lines dropped by default; others' with PolestarPlus's star; other lines untouched"
 	);
 	let echo = with_settings(script, "chatEcho = true");
-	assert_eq!(echo[0], json!(format!("{ICON} Polestar: |cffffff00|Hquest:33:0|h[Plagued Lands]|h|r is ready to turn in")));
+	assert_eq!(echo[0], json!(format!("{ICON} PolestarPlus: |cffffff00|Hquest:33:0|h[Plagued Lands]|h|r is ready to turn in")));
 	let hide = with_settings(script, "chatHideOthers = true");
 	assert_eq!(hide, vec![json!("dropped"), json!("dropped"), json!("dropped"), json!("dropped"), json!("{rt1} pull now")]);
 }
 
 #[test]
-fn party_chat_only_when_someone_lacks_polestar_stays_quiet_while_everyone_runs_it() {
+fn party_chat_only_when_someone_lacks_polestarplus_stays_quiet_while_everyone_runs_it() {
 	let script = r#"
 p.join("Ana")
 p.receive("Ana-TestRealm", "1Y|0.3.5")
@@ -457,7 +457,7 @@ stub.advance(6)
 w.progress(33, 1, 1); stub.advance(3)
 emit(all); emit(chat())"#;
 	let on = with_settings(script, "chatOnlyNeeded = true");
-	assert_eq!(lines(&on[0]), NONE, "everyone runs Polestar");
+	assert_eq!(lines(&on[0]), NONE, "everyone runs PolestarPlus");
 	assert_eq!(lines(&on[1]), vec![ready(33, "Plagued Lands")], "Ben does not");
 	let off = live(script);
 	assert_eq!(lines(&off[0]), vec![objectives("Plagued Hide 5/5", 33, "Plagued Lands")], "the option off");

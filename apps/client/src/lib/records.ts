@@ -76,7 +76,7 @@ const FIELDS: Record<string, string> = {
 	region: 'region',
 	ruleset: 'ruleset',
 	recorderVersion: 'Recorder',
-	polestarVersion: 'Polestar',
+	polestarplusVersion: 'PolestarPlus',
 	packs: 'guides',
 	map: 'map',
 	x: 'x',

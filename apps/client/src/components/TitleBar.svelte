@@ -31,7 +31,7 @@
 			<button class="control" aria-label="Minimize" onclick={() => win?.minimize()}>
 				<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1 5.5h8" /></svg>
 			</button>
-			<button class="control close" aria-label="Close to the tray" title="Close (Polestar Client keeps running in the tray)" onclick={() => win?.close()}>
+			<button class="control close" aria-label="Close to the tray" title="Close (PolestarPlus Client keeps running in the tray)" onclick={() => win?.close()}>
 				<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" /></svg>
 			</button>
 		</div>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-<!-- Polestar Client's app icon: the brand avatar (docs/assets/avatar.svg, the emblem on the night sky) on a rounded tile. `pnpm tauri icon src-tauri/icons/app-icon.svg` makes every size; icon.icns comes from app-icon-macos.svg (README). -->
+<!-- PolestarPlus Client's app icon: the brand avatar (docs/assets/avatar.svg, the emblem on the night sky) on a rounded tile. `pnpm tauri icon src-tauri/icons/app-icon.svg` makes every size; icon.icns comes from app-icon-macos.svg (README). -->
 <defs><clipPath id="tile"><rect x="40" y="40" width="944" height="944" rx="211"/></clipPath></defs>
 <g clip-path="url(#tile)"><svg x="40" y="40" width="944" height="944" viewBox="0 0 512 512">
 <defs>

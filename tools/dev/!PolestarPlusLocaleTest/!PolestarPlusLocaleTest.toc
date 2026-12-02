@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: PolestarPlus locale test (developers only)
+## Notes: Makes PolestarPlus load as on a client in another language (deDE). Remove it after the test.
+## Author: PolestarPlus
+## Version: dev
+## X-License: GPL-3.0-only
+
+PolestarPlusLocaleTest.lua

@@ -1,4 +1,4 @@
-//! Polestar.Gear upgrade advice (addon/Polestar/Gear): the tooltip upgrade line's decisions (usable or not,
+//! PolestarPlus.Gear upgrade advice (addon/PolestarPlus/Gear): the tooltip upgrade line's decisions (usable or not,
 //! two-hand vs one-hand, rings and trinkets against the weaker one, unique items, empty slots), the reward pick
 //! on quest choices and its tooltip line, racials, every spec's shipped weights, laziness (no ItemDB load at
 //! login) and the cost of one tooltip show.
@@ -37,7 +37,7 @@ const LEVELING: &str = r#"{
 	npcs = {}, zones = { [12] = "Elwynn Forest" },
 }"#;
 
-const LINE: &str = r#"local function line(link) for _, l in ipairs(g.showTooltip(GameTooltip, link)) do if l:find("^Polestar") then return l end end return false end"#;
+const LINE: &str = r#"local function line(link) for _, l in ipairs(g.showTooltip(GameTooltip, link)) do if l:find("^PolestarPlus") then return l end end return false end"#;
 
 struct Opts {
 	cls: &'static str,
@@ -63,16 +63,16 @@ fn run_with(script: &str, o: Opts) -> Vec<Value> {
 		o.cls, o.class_name, o.class_id, o.level, o.race, o.race, o.race_id, o.faction, o.locale
 	);
 	let register = if o.register {
-		[r#"Polestar.ItemDB.Register({ schema = 1, build = "test" }, "#, ITEMS, ")\n", r#"Polestar.ItemDB.RegisterLeveling({ source = "test" }, "#, LEVELING, ")"].concat()
+		[r#"PolestarPlus.ItemDB.Register({ schema = 1, build = "test" }, "#, ITEMS, ")\n", r#"PolestarPlus.ItemDB.RegisterLeveling({ source = "test" }, "#, LEVELING, ")"].concat()
 	} else {
 		String::new()
 	};
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_gear.lua"],
 		before,
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Gear/Gear.xml"])],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml", "Gear/Gear.xml"])],
 		login: true,
-		script: format!("G = Polestar.Gear\n{register}\nG.RefreshPlayer()\n{LINE}\n{script}"),
+		script: format!("G = PolestarPlus.Gear\n{register}\nG.RefreshPlayer()\n{LINE}\n{script}"),
 		..Default::default()
 	})
 }
@@ -122,12 +122,12 @@ fn upgrade_line_unusable_items_say_why_class_restricted_the_downgrade_in_red_equ
 	let cls_only = run(r#"emit(line("item:9150"))"#).remove(0);
 	let worn = run(r#"g.equip(1, "item:9101"); emit(line("item:9101"))"#).remove(0);
 	assert_eq!(mail, false, "the worn helm itself");
-	assert_eq!(mage_line, "Polestar | armor you cannot wear");
-	assert_eq!(cls_only, "Polestar | not for your class");
+	assert_eq!(mage_line, "PolestarPlus | armor you cannot wear");
+	assert_eq!(cls_only, "PolestarPlus | not for your class");
 	assert_eq!(worn, false);
 }
 
-// #3785 (imp, a Warrior): Vindicator's Belt, a Paladin-only item from Pix Xizzix, showed as an upgrade. Polestar.ItemDB
+// #3785 (imp, a Warrior): Vindicator's Belt, a Paladin-only item from Pix Xizzix, showed as an upgrade. PolestarPlus.ItemDB
 // has no entry for Forever's newer items, so the class list it reads was never there. An item ItemDB gives no class
 // list reads the "Classes:" line of its own tooltip (C_TooltipInfo), the class names in the client's language. Here
 // 9900 is such an item, cloth any class can wear, for Paladins only; 9901 is the same with no such line.
@@ -146,13 +146,13 @@ const CLASS_LINE_ITEMS: &str = r#"
 "#;
 
 #[test]
-fn an_item_polestar_has_no_entry_for_reads_its_classes_line_paladin_only_is_not_a_warriors_upgrade_3785() {
+fn an_item_polestarplus_has_no_entry_for_reads_its_classes_line_paladin_only_is_not_a_warriors_upgrade_3785() {
 	let script = format!("{CLASS_LINE_ITEMS}\nemit({{ line(\"item:9900\"), line(\"item:9901\") }})");
 	let warrior = run(&script).remove(0);
-	assert_eq!(warrior[0], "Polestar | not for your class", "a Warrior: Paladins and Priests only");
-	assert_ne!(warrior[1], "Polestar | not for your class", "no Classes line: any class");
+	assert_eq!(warrior[0], "PolestarPlus | not for your class", "a Warrior: Paladins and Priests only");
+	assert_ne!(warrior[1], "PolestarPlus | not for your class", "no Classes line: any class");
 	let paladin = run_with(&script, Opts { cls: "PALADIN", class_name: "Paladin", class_id: 2, ..Default::default() }).remove(0);
-	assert_ne!(paladin[0], "Polestar | not for your class", "a Paladin may wear it ({paladin})");
+	assert_ne!(paladin[0], "PolestarPlus | not for your class", "a Paladin may wear it ({paladin})");
 	assert_eq!(paladin[0], paladin[1], "and it scores as the same belt with no Classes line");
 }
 
@@ -161,8 +161,8 @@ fn upgrade_line_why_an_item_is_unusable_is_in_the_client_language() {
 	let es = fake_locale("itIT", &[("armor you cannot wear", "armadura que no puedes llevar"), ("not for your class", "no es para tu clase")]);
 	let mage_line = run_with(r#"emit(line("item:9101"))"#, Opts { locale: es.clone(), ..mage() }).remove(0);
 	let cls = run_with(r#"emit(line("item:9150"))"#, Opts { locale: es, ..Default::default() }).remove(0);
-	assert_eq!(mage_line, "Polestar | armadura que no puedes llevar");
-	assert_eq!(cls, "Polestar | no es para tu clase");
+	assert_eq!(mage_line, "PolestarPlus | armadura que no puedes llevar");
+	assert_eq!(cls, "PolestarPlus | no es para tu clase");
 }
 
 #[test]
@@ -176,9 +176,9 @@ fn two_hand_vs_one_hand_a_two_hander_against_main_off_hand_a_one_hander_against_
 	"#);
 	let (two_hand, one_hand, main_hand) = (text(&out[0]), text(&out[1]), text(&out[2]));
 	// The slot is the client's word for it (MAINHANDSLOT).
-	assert!(is_match(two_hand, r"^Polestar \| \+[\d.]+% upgrade · "));
+	assert!(is_match(two_hand, r"^PolestarPlus \| \+[\d.]+% upgrade · "));
 	assert!(two_hand.ends_with(&format!(" · {main_hand}")), "{two_hand}");
-	assert!(is_match(one_hand, r"^Polestar \| -[\d.]+% downgrade · "));
+	assert!(is_match(one_hand, r"^PolestarPlus \| -[\d.]+% downgrade · "));
 	assert!(one_hand.ends_with(&format!(" · {main_hand}")), "{one_hand}");
 }
 
@@ -194,10 +194,10 @@ fn rings_and_trinkets_against_the_weaker_equipped_one_a_unique_ring_only_against
 		emit(line("item:9131"))
 	"#);
 	// 9122 (str 2) against the weaker ring 9120 (str 4): -50%
-	assert_eq!(out[0], "Polestar | -50% downgrade · Finger");
-	assert_eq!(out[1], "Polestar | +50% upgrade · Finger");
-	assert_eq!(out[2], "Polestar | big upgrade · Trinket");
-	assert_eq!(out[3], "Polestar | upgrade (empty slot)");
+	assert_eq!(out[0], "PolestarPlus | -50% downgrade · Finger");
+	assert_eq!(out[1], "PolestarPlus | +50% upgrade · Finger");
+	assert_eq!(out[2], "PolestarPlus | big upgrade · Trinket");
+	assert_eq!(out[3], "PolestarPlus | upgrade (empty slot)");
 }
 
 #[test]
@@ -270,7 +270,7 @@ fn reward_item_tooltips_best_pick_on_an_upgrade_pick_reward_pick_naming_it_on_th
 		emit(g.showTooltip(GameTooltip, "item:9101"))
 		g.equip(1, "item:9102")
 		G.Invalidate("equipment")
-		Polestar.Set("gear.pickTooltip", false)
+		PolestarPlus.Set("gear.pickTooltip", false)
 		emit(g.showTooltip(GameTooltip, "item:9101"))
 	"#);
 	let (best, other, none, off) = (&out[0], &out[1], &out[2], &out[3]);
@@ -296,7 +296,7 @@ fn stats_lines(lines: &Value) -> usize {
 	lines.as_array().map_or(0, |l| l.iter().filter(|l| text(l) == STATS).count())
 }
 
-// #2229: a Hunter's melee weapon counts for its stats, said once, right under Polestar's score line, on a quest
+// #2229: a Hunter's melee weapon counts for its stats, said once, right under PolestarPlus's score line, on a quest
 // reward choice (Hidden Enemies' staff).
 #[test]
 fn a_hunters_melee_reward_choice_says_once_under_the_score_line_that_its_stats_count_not_its_damage() {
@@ -304,16 +304,16 @@ fn a_hunters_melee_reward_choice_says_once_under_the_score_line_that_its_stats_c
 		r#"
 		emit(g.showTooltip(GameTooltip, "item:9140"))
 		emit(g.showTooltip(GameTooltip, "item:9110"))
-		Polestar.Set("gear.pickTooltip", false)
+		PolestarPlus.Set("gear.pickTooltip", false)
 		emit(g.showTooltip(GameTooltip, "item:9140")) -- no pick line, skill unknown: nothing to explain
-		Polestar.Set("gear.pickTooltip", true); Polestar.Set("gear.tooltip", false)
+		PolestarPlus.Set("gear.pickTooltip", true); PolestarPlus.Set("gear.tooltip", false)
 		emit(g.showTooltip(GameTooltip, "item:9140")) -- no score line to sit under
 	"#,
 		hunter(),
 	);
 	for lines in &out[..2] {
 		let l = lines.as_array().unwrap();
-		assert!(text(&l[0]).starts_with("Polestar | "), "{lines}");
+		assert!(text(&l[0]).starts_with("PolestarPlus | "), "{lines}");
 		assert_eq!(text(&l[1]), STATS, "{lines}");
 		assert_eq!(stats_lines(lines), 1, "{lines}");
 		assert!(l.iter().any(|l| is_match(text(l), r"^(Best|Reward) pick \| ")), "{lines}");
@@ -328,7 +328,7 @@ fn a_hunters_melee_reward_choice_says_once_under_the_score_line_that_its_stats_c
 fn a_hunters_melee_weapon_says_it_while_its_skill_is_under_half_its_cap_whatever_the_rank_the_score_stays() {
 	let out = run_with(
 		r#"
-		Polestar.Set("gear.pickTooltip", false)
+		PolestarPlus.Set("gear.pickTooltip", false)
 		for _, rank in ipairs({ 1, 54, 55, 110 }) do
 			w.learnSkill(173, "Daggers", rank, 110); w.learnSkill(172, "Two-Handed Axes", rank, 110)
 			local lines = {}
@@ -425,7 +425,7 @@ fn the_shipped_racial_traits_are_named_trait_lists() {
 }
 
 #[test]
-fn lazy_login_loads_no_item_data_and_reads_no_bags_the_first_tooltip_loads_polestar_itemdb_once() {
+fn lazy_login_loads_no_item_data_and_reads_no_bags_the_first_tooltip_loads_polestarplus_itemdb_once() {
 	let out = run_with(
 		r#"
 		local calls, bagReads = 0, 0
@@ -433,7 +433,7 @@ fn lazy_login_loads_no_item_data_and_reads_no_bags_the_first_tooltip_loads_poles
 		local slots = C_Container.GetContainerItemLink
 		C_Container.GetContainerItemLink = function(...) bagReads = bagReads + 1; return slots(...) end
 		stub.login()
-		local atLogin = { calls, bagReads, Polestar.ItemDB.IsLoaded() }
+		local atLogin = { calls, bagReads, PolestarPlus.ItemDB.IsLoaded() }
 		g.showTooltip(GameTooltip, "item:9101")
 		emit({ atLogin = atLogin, after = calls })
 	"#,

@@ -1,5 +1,5 @@
 //! The client's heart: finds the game, watches each WoW account's
-//! `SavedVariables/Polestar_Recorder.lua`, uploads new chunks, writes the
+//! `SavedVariables/PolestarPlus_Recorder.lua`, uploads new chunks, writes the
 //! addon's ack file and publishes a status snapshot to the window and tray.
 //!
 //! One background task owns the loop (`run`); commands from the window read
@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-use polestar_recording::{ack, api, install, record, scrub, summary, sv};
+use polestarplus_recording::{ack, api, install, record, scrub, summary, sv};
 use serde::Serialize;
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Emitter};
@@ -737,20 +737,20 @@ impl Engine {
 		}
 	}
 
-	/// Puts Polestar's newest releases from the last check into the Polestar folder's ClientInfo.lua
+	/// Puts PolestarPlus's newest releases from the last check into the PolestarPlus folder's ClientInfo.lua
 	/// (docs/RECORDING.md "Client info"), for the addon's update card. After each check, after
-	/// Polestar is installed or updated (the release ships the file empty) and after every look for
-	/// the game (which also catches a Polestar updated another way); only a changed file is written,
-	/// and never into a folder named Polestar that isn't Polestar.
+	/// PolestarPlus is installed or updated (the release ships the file empty) and after every look for
+	/// the game (which also catches a PolestarPlus updated another way); only a changed file is written,
+	/// and never into a folder named PolestarPlus that isn't PolestarPlus.
 	pub fn sync_client_info(&self) {
 		let state = self.lock();
 		let Some(addons_dir) = state.install.as_ref().map(|i| i.addons_dir()) else { return };
-		let Some(info) = state.catalog.as_ref().and_then(|c| crate::clientinfo::info(c.releases.get("polestar").into_iter().flatten(), c.at / 1000)) else { return };
+		let Some(info) = state.catalog.as_ref().and_then(|c| crate::clientinfo::info(c.releases.get("polestarplus").into_iter().flatten(), c.at / 1000)) else { return };
 		drop(state);
-		if crate::addons::product("polestar").is_some_and(|p| crate::addons::foreign(&addons_dir, p)) {
+		if crate::addons::product("polestarplus").is_some_and(|p| crate::addons::foreign(&addons_dir, p)) {
 			return;
 		}
-		if let Err(e) = crate::clientinfo::write(&addons_dir.join("Polestar"), &info) {
+		if let Err(e) = crate::clientinfo::write(&addons_dir.join("PolestarPlus"), &info) {
 			eprintln!("could not write ClientInfo.lua: {e}");
 		}
 	}
@@ -995,7 +995,7 @@ impl Batch {
 /// What went wrong with a request that got no answer, with the underlying cause (a DNS failure,
 /// a refused or reset connection, a TLS failure) and what to try. The server answers every request
 /// it gets, so a connect failure is between this PC and the server: a firewall or antivirus
-/// blocking Polestar Client, a VPN or proxy, or the network. Players saw only "check your
+/// blocking PolestarPlus Client, a VPN or proxy, or the network. Players saw only "check your
 /// internet connection" while their browser was online.
 pub(crate) fn describe_reqwest(e: &reqwest::Error) -> String {
 	let cause = crate::net::cause(e);
@@ -1005,7 +1005,7 @@ pub(crate) fn describe_reqwest(e: &reqwest::Error) -> String {
 		"The server took too long to answer.".to_owned()
 	} else if e.is_connect() {
 		let check = e.url().map(|u| format!("{}/v1/stats", u.origin().ascii_serialization())).unwrap_or_else(|| "the recording server's address".to_owned());
-		format!("Can't reach the recording server from this PC ({cause}). If your browser opens {check}, a firewall, antivirus, VPN or proxy is probably blocking Polestar Client: allow it there.")
+		format!("Can't reach the recording server from this PC ({cause}). If your browser opens {check}, a firewall, antivirus, VPN or proxy is probably blocking PolestarPlus Client: allow it there.")
 	} else {
 		format!("The request did not get through ({cause}).")
 	}
@@ -1014,7 +1014,7 @@ pub(crate) fn describe_reqwest(e: &reqwest::Error) -> String {
 /// A non-success answer without the recording server's `{"error": ...}`: it came from something
 /// between this PC and the server (a proxy, a VPN, a network filter, the server's front end).
 pub(crate) fn not_from_server(status: reqwest::StatusCode) -> String {
-	format!("The answer was {status}, not from the recording server itself: a proxy, VPN or network filter on the way may be blocking it, or the server's front end is briefly down. Polestar Client keeps trying.")
+	format!("The answer was {status}, not from the recording server itself: a proxy, VPN or network filter on the way may be blocking it, or the server's front end is briefly down. PolestarPlus Client keeps trying.")
 }
 
 /// The server's `{"error": ...}`, from at most [`MAX_ANSWER`] bytes of its answer.
@@ -1093,7 +1093,7 @@ fn old_recorder(installed: Option<&str>, latest: Option<&str>) -> (&'static str,
 	match latest {
 		Some(l) if records_schema2(l) && installed.is_none_or(|have| addons::newer(l, have)) => ("attention", "The Recorder is out of date", "Update it so it records in the format the server reads.", Some("update")),
 		_ if installed.is_some_and(records_schema2) => ("waiting", "Waiting for the new Recorder to run", "Log in (or /reload) with the Recorder on to start recording in the new format.", None),
-		Some(_) => ("attention", "The Recorder is out of date", "It records in an older format the server no longer reads. The new Recorder comes with the next Polestar update.", None),
+		Some(_) => ("attention", "The Recorder is out of date", "It records in an older format the server no longer reads. The new Recorder comes with the next PolestarPlus update.", None),
 		None => ("attention", "The Recorder is out of date", "It records in an older format the server no longer reads. Check for addon updates to get the new one.", None),
 	}
 }
@@ -1129,7 +1129,7 @@ fn status(state: &State, game: &GameView, pending: u64, now: i64) -> StatusView 
 		next_retry: None,
 	};
 	if !state.settings.consent {
-		return make("off", "Sharing is off", "Nothing is sent. Start sharing under Recording to help improve Polestar's guides.".into(), None);
+		return make("off", "Sharing is off", "Nothing is sent. Start sharing under Recording to help improve PolestarPlus's guides.".into(), None);
 	}
 	if state.settings.paused {
 		let detail = if pending > 0 { "Your new play waits on this PC until you resume. The Recorder keeps recording in the game." } else { "Nothing is sent until you resume. The Recorder keeps recording in the game." };
@@ -1139,7 +1139,7 @@ fn status(state: &State, game: &GameView, pending: u64, now: i64) -> StatusView 
 		return make("attention", "Your WoW folder needs a look", format!("{}: {problem}", path.display()), Some("locate"));
 	}
 	let Some(addon) = &game.addon else {
-		return make("attention", "World of Warcraft: Forever not found", "Show Polestar Client where the game is installed.".into(), Some("locate"));
+		return make("attention", "World of Warcraft: Forever not found", "Show PolestarPlus Client where the game is installed.".into(), Some("locate"));
 	};
 	if !addon.installed {
 		return make("attention", "The Recorder addon is not installed", "Install it, then log in to the game. While sharing is on, the Recorder records by itself.".into(), Some("install"));
@@ -1155,7 +1155,7 @@ fn status(state: &State, game: &GameView, pending: u64, now: i64) -> StatusView 
 		return make("attention", "The server turned the upload away", message.clone(), Some("retry"));
 	}
 	if state.registering {
-		return make("uploading", "Setting up", "Setting up this PC with the Polestar server. It takes a few seconds, once.".into(), None);
+		return make("uploading", "Setting up", "Setting up this PC with the PolestarPlus server. It takes a few seconds, once.".into(), None);
 	}
 	if let Some(n) = state.uploading {
 		return make("uploading", "Sending", format!("Sending your latest play ({n} {}).", plural(n as u64, "part", "parts")), None);
@@ -1177,7 +1177,7 @@ fn status(state: &State, game: &GameView, pending: u64, now: i64) -> StatusView 
 		// The game writes the Recorder's on/off state only at a logout or /reload, so this is the
 		// state then: a /psrec on since shows only after the next one (#1453).
 		let detail = if state.game_running {
-			"The game tells Polestar Client only when you log out or type /reload. Turned it on since (/psrec on)? Type /reload in the game and what's recorded is sent."
+			"The game tells PolestarPlus Client only when you log out or type /reload. Turned it on since (/psrec on)? Type /reload in the game and what's recorded is sent."
 		} else {
 			"It turns on at your next login (or /reload) while sharing is on, unless you turned it off with /psrec off: then type /psrec on, and /reload to send what's recorded."
 		};
@@ -1415,7 +1415,7 @@ mod tests {
 		for name in ["World of Warcraft Launcher.exe", "World of Warcraft Launcher", "World of Warcraft.exe", "Battle.net Helper.exe", "Agent.exe"] {
 			assert!(!is_game_process(name), "{name}");
 		}
-		for name in ["WowUp-CF.exe", "WowUp.exe", "wowup.exe", "Battle.net.exe", "polestar-client.exe"] {
+		for name in ["WowUp-CF.exe", "WowUp.exe", "wowup.exe", "Battle.net.exe", "polestarplus-client.exe"] {
 			assert!(!is_game_process(name), "{name}");
 		}
 	}
@@ -1589,7 +1589,7 @@ mod tests {
 	/// An account folder as `poll_files` leaves it: no file, a file read, or one it can't read.
 	fn account(sv: Option<sv::SavedVars>, error: Option<sv::Error>) -> Account {
 		let seen = (sv.is_some() || error.is_some()).then_some((UNIX_EPOCH, 1));
-		Account { sv: sv.map(Arc::new), error, seen, ..Account::new_empty("WOW1", Path::new("Polestar_Recorder.lua")) }
+		Account { sv: sv.map(Arc::new), error, seen, ..Account::new_empty("WOW1", Path::new("PolestarPlus_Recorder.lua")) }
 	}
 
 	fn recording(optout: bool) -> Option<sv::SavedVars> {
@@ -1639,7 +1639,7 @@ mod tests {
 		assert_eq!(action(Some("0.3.1"), Some("0.3.0")), None);
 		// No published release records schema 2 yet: never reinstall the same old one.
 		let (_, _, detail, action) = old_recorder(Some("0.2.6"), Some("0.2.6"));
-		assert!(detail.contains("next Polestar update") && action.is_none(), "{detail}");
+		assert!(detail.contains("next PolestarPlus update") && action.is_none(), "{detail}");
 		assert_eq!(old_recorder(Some("0.2.5"), Some("0.2.6")).3, None);
 		assert_eq!(old_recorder(Some("0.2.6"), None).3, None);
 	}

@@ -5,14 +5,14 @@
 # crates/forge-addontest/tests/scenes). Unpacks the zip (and the Recorder's zip beside it, when there) into a
 # fresh AddOns folder, the live release's zip into another for the update scene, and runs every scene once,
 # timing budgets enforced, nothing else on the machine.
-#   rust/scripts/scenes.sh dist/Polestar-0.4.2.zip --previous <Polestar-0.4.1.1.zip of the live release>
+#   rust/scripts/scenes.sh dist/PolestarPlus-0.4.2.zip --previous <PolestarPlus-0.4.1.1.zip of the live release>
 #   rust/scripts/scenes.sh --dir <AddOns folder> --previous-dir <AddOns folder>   (already unpacked)
 # The last line is `scenes: PASS <n>/<n>` (exit 0) or `scenes: FAIL ...` (exit 1); 2 for a usage error.
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)" || exit 2
 
 usage() {
-	echo "usage: rust/scripts/scenes.sh <Polestar-x.y.z.zip> --previous <live release's Polestar zip> [-- <cargo test filter>]" >&2
+	echo "usage: rust/scripts/scenes.sh <PolestarPlus-x.y.z.zip> --previous <live release's PolestarPlus zip> [-- <cargo test filter>]" >&2
 	echo "       rust/scripts/scenes.sh --dir <AddOns> --previous-dir <AddOns> [-- <filter>]" >&2
 	exit 2
 }
@@ -38,7 +38,7 @@ unpack() { # <zip> <AddOns folder>: the zip and its Recorder zip beside it
 	[ -f "$z" ] || { echo "scenes: FAIL no zip at $z"; exit 1; }
 	mkdir -p "$out"
 	unzip -q "$z" -d "$out" || { echo "scenes: FAIL could not unpack $z"; exit 1; }
-	rec=$(dirname "$z")/$(basename "$z" | sed 's/^Polestar-/Polestar_Recorder-/')
+	rec=$(dirname "$z")/$(basename "$z" | sed 's/^PolestarPlus-/PolestarPlus_Recorder-/')
 	[ -f "$rec" ] && unzip -q -o "$rec" -d "$out"
 	return 0
 }
@@ -52,12 +52,12 @@ if [ -n "$prev" ]; then
 	unpack "$prev" "$prevdir"
 fi
 echo "scenes.sh ${zip:-"--dir $dir"} --previous ${prev:-"--previous-dir $prevdir"}"
-[ -f "$dir/Polestar/Polestar.toc" ] || { echo "scenes: FAIL no Polestar/Polestar.toc in $dir"; exit 1; }
-[ -f "$prevdir/Polestar/Polestar.toc" ] || { echo "scenes: FAIL no Polestar/Polestar.toc in $prevdir"; exit 1; }
+[ -f "$dir/PolestarPlus/PolestarPlus.toc" ] || { echo "scenes: FAIL no PolestarPlus/PolestarPlus.toc in $dir"; exit 1; }
+[ -f "$prevdir/PolestarPlus/PolestarPlus.toc" ] || { echo "scenes: FAIL no PolestarPlus/PolestarPlus.toc in $prevdir"; exit 1; }
 
-unset POLESTAR_TIMING_BUDGETS
+unset POLESTARPLUS_TIMING_BUDGETS
 log=$tmp/scenes.log
-(cd rust && POLESTAR_ADDON_DIR=$(realpath "$dir") POLESTAR_PREVIOUS_ADDON_DIR=$(realpath "$prevdir") \
+(cd rust && POLESTARPLUS_ADDON_DIR=$(realpath "$dir") POLESTARPLUS_PREVIOUS_ADDON_DIR=$(realpath "$prevdir") \
 	cargo test --profile quick --locked -p forge-addontest --test scenes -- --test-threads 1 "${filter[@]}") 2>&1 | tee "$log"
 rc=${PIPESTATUS[0]}
 

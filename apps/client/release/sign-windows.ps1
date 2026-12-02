@@ -24,7 +24,7 @@ try {
 	& java -jar 'jar/code_sign_tool-1.3.2.jar' sign `
 		"-username=$env:ES_USERNAME" "-password=$env:ES_PASSWORD" `
 		"-credential_id=$env:ES_CREDENTIAL_ID" "-totp_secret=$env:ES_TOTP_SECRET" `
-		'-program_name=Polestar Client' "-input_file_path=$File" -override
+		'-program_name=PolestarPlus Client' "-input_file_path=$File" -override
 	if ($LASTEXITCODE -ne 0) { throw "CodeSignTool exited with $LASTEXITCODE on $File" }
 } finally {
 	Pop-Location

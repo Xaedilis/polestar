@@ -1,9 +1,9 @@
 'use strict';
-// The Journey in the guide window's preview (addon/Polestar_Options/UI/Looks/
+// The Journey in the guide window's preview (addon/PolestarPlus_Options/UI/Looks/
 // GuideWindow.lua): its sample route takes a hotspot like the window's other
 // parts (the pointer outlines it and names Journey style, a click opens that
 // row) and lights with the Journey's rows, under Atlas folded on the card
-// joined below the window as in Polestar's own layout. Against the real
+// joined below the window as in PolestarPlus's own layout. Against the real
 // addon's modules and the fakes of tests/lua/stub_ui.lua.
 
 const { test } = require('node:test');
@@ -12,13 +12,13 @@ const { runAddon } = require('./helpers/lua');
 
 const preview = (layout) => runAddon({
 	stubs: ['stub_world.lua', 'stub_ui.lua'],
-	addons: ['Polestar', 'Polestar_Skins'],
-	script: `Polestar.UI.LoadOptions()
+	addons: ['PolestarPlus', 'PolestarPlus_Skins'],
+	script: `PolestarPlus.UI.LoadOptions()
 		uistub.install()
 		stub.login()
-		Polestar.Set("nav.journeySteps", true)
-		${layout ? `Polestar.Set("ui.skin", "atlas"); Polestar.Theme.SetLayout("atlas")` : ''}
-		local UI = Polestar.UI
+		PolestarPlus.Set("nav.journeySteps", true)
+		${layout ? `PolestarPlus.Set("ui.skin", "atlas"); PolestarPlus.Theme.SetLayout("atlas")` : ''}
+		local UI = PolestarPlus.UI
 		local f = UI.GuideWindowPreview(UIParent)
 		f:SetSize(420, 600)
 		f:Layout(420, 600)
@@ -35,10 +35,10 @@ const preview = (layout) => runAddon({
 			style = P.LightUp(host, "guideWindow.journeyStyle"), steps = P.LightUp(host, "nav.journeySteps") })`,
 }).emitted[0];
 
-test("the Journey in the preview takes a hotspot for Journey style, in Polestar's own layout and under Atlas", () => {
+test("the Journey in the preview takes a hotspot for Journey style, in PolestarPlus's own layout and under Atlas", () => {
 	for (const atlas of [false, true]) {
 		const out = preview(atlas);
-		const where = atlas ? 'Atlas' : "Polestar's own";
+		const where = atlas ? 'Atlas' : "PolestarPlus's own";
 		assert.equal(out.journey && out.shown, true, `${where}: the preview draws its sample Journey`);
 		assert.equal(out.atlasCard, atlas, `${where}: ${atlas ? 'on the card joined below the window' : 'in the window'}`);
 		assert.equal(out.key, 'guideWindow.journeyStyle', `${where}: the Journey has a hotspot naming Journey style`);

@@ -1,8 +1,8 @@
-# polestar-ingest
+# polestarplus-ingest
 
-The server side of Polestar's recording program. Polestar Client registers
+The server side of PolestarPlus's recording program. PolestarPlus Client registers
 with it for a token, then sends it the Recorder's chunks; it checks every
-chunk with the recording library (`rust/crates/polestar-recording`), stores
+chunk with the recording library (`rust/crates/polestarplus-recording`), stores
 it, and serves the totals, each contributor's own view and deletion, the
 maintainer export that `forge record pull` reads, and moderation. What is
 recorded and the API itself are specified in
@@ -158,7 +158,7 @@ method, path and status.
 | Per cohort | 60 MiB a UTC day across every contributor in the cohort (429), so tokens gathered over a month on one network add nothing |
 | Uploads | the body is read first; then at most 4 are decoded and stored at once, others answered `503` with `Retry-After: 30`; at most 256 chunks (400) |
 | Chunks | at most 64 KiB of text and 4096 records, else rejected; decoded whole, any malformed record rejects the chunk, with the reason; the `chunk` record's seq must match the uploaded seq; uiMapIDs below 100000; at most 64 records of unknown kinds, which are dropped from the stored text; implausible ones are stored suspect |
-| Storage | uploads answer `503 {"error":"server busy, try later"}` with `Retry-After: 3600` while the database is over `INGEST_MAX_DB_MB` or the data volume has under `INGEST_MIN_FREE_GB` free (Polestar Client retries with backoff); a warning is logged at most once an hour meanwhile |
+| Storage | uploads answer `503 {"error":"server busy, try later"}` with `Retry-After: 3600` while the database is over `INGEST_MAX_DB_MB` or the data volume has under `INGEST_MIN_FREE_GB` free (PolestarPlus Client retries with backoff); a warning is logged at most once an hour meanwhile |
 | `/healthz` | `ok` when the database answers within 2 s, else 503; 404 with `CF-Connecting-IP` (through the tunnel) |
 | `/v1/stats` | rebuilt at most once a minute, by one request at a time; a stale answer is served while it is rebuilt; blocked contributors left out |
 | `/v1/export` | maintainer key; `after` (default 0), `limit` (default 500, at most 1000; a page also stops after 8 MiB of chunk text, always holding at least one line), `include=suspect` adds suspect chunks (with `suspect` and `suspectReasons`); NDJSON, streamed, adds `cohort`, `flagged`, `contributorSince`, `contributorChunks`, `uploadDays` and `instance` to the documented fields; blocked contributors' chunks are never exported |
@@ -234,7 +234,7 @@ services/ingest/deploy.sh <ssh-target> [remote-dir] [git-ref]
 ```
 
 This sends the committed `services/ingest` and
-`rust/crates/polestar-recording` to `remote-dir` (default `polestar-ingest`
+`rust/crates/polestarplus-recording` to `remote-dir` (default `polestarplus-ingest`
 in the ssh user's home) and runs `docker compose up -d --build` there. The
 host needs `remote-dir/.env` (chmod 600) first:
 
@@ -250,11 +250,11 @@ COMPOSE_PROFILES=tunnel
 cohorts from then on (contributors keep the cohort they have); tokens stay
 valid.
 
-The container (Compose project `polestar-ingest`) runs read-only as a
+The container (Compose project `polestarplus-ingest`) runs read-only as a
 non-root user (uid 65532) with a 512 MiB memory cap and no swap beyond it,
 at most 64 processes, and keeps its database in the named volume
-`polestar-ingest_data`. Its healthcheck is the binary itself
-(`polestar-ingest healthcheck`). The tunnel runs as uid 65533, with 128 MiB
+`polestarplus-ingest_data`. Its healthcheck is the binary itself
+(`polestarplus-ingest healthcheck`). The tunnel runs as uid 65533, with 128 MiB
 and at most 32 processes.
 
 The recording server's public hostname, `data.polestar.guide`, comes
@@ -269,13 +269,13 @@ To try the server from the host without the tunnel, run a client on the
 project network and send the header Cloudflare would:
 
 ```sh
-docker run --rm --network polestar-ingest_default curlimages/curl \
+docker run --rm --network polestarplus-ingest_default curlimages/curl \
 	-s -H 'CF-Connecting-IP: 192.0.2.1' http://polestar-ingest:8080/v1/stats
 ```
 
 ## Backups
 
-`polestar-ingest backup <path>` writes a consistent copy of the live
+`polestarplus-ingest backup <path>` writes a consistent copy of the live
 database (SQLite's online backup) to `<path>`, gzipped and mode 600, and
 keeps the newest 7 `ingest-*.sqlite.gz` in that folder. The copy leaves out
 `day_salt`, `registrations` and the instance id, and is compacted
@@ -287,7 +287,7 @@ nightly into the `/backup` mount (`INGEST_BACKUP_MOUNT`), fetches it with
 `BACKUP_PASSPHRASE_FILE`, required), uploads it with rclone when
 `BACKUP_REMOTE` is set (`rclone copyto`, a new object per night, never
 overwritten), and keeps 7 locally (`BACKUP_DIR`, default
-`~/backups/polestar`). The script deletes nothing remotely: the bucket
+`~/backups/polestarplus`). The script deletes nothing remotely: the bucket
 expires objects with a lifecycle rule (30 days) and an object lock (14 days)
 keeps them from being deleted or overwritten before, even with the
 uploader's key. The plain copy in the mount is
@@ -296,7 +296,7 @@ than `BACKUP_MIN_FREE_MB` (default 1024) free beyond the backup. Its
 settings go in the deploy folder's `.env`:
 
 ```sh
-INGEST_BACKUP_MOUNT=/home/<user>/backups/polestar/incoming
+INGEST_BACKUP_MOUNT=/home/<user>/backups/polestarplus/incoming
 BACKUP_PASSPHRASE_FILE=<path>     # required
 BACKUP_REMOTE=<remote:bucket/dir> # optional
 BACKUP_MIN_FREE_MB=1024           # optional
@@ -308,12 +308,12 @@ database at once, from the local backups 7 days later and from the remote
 ones 30 days later. Both are encrypted.
 
 The mount folder must be writable by the server's uid (65532) and nobody
-else, e.g. `mkdir -p ~/backups/polestar/incoming && chmod 700
-~/backups/polestar ~/backups/polestar/incoming && setfacl -m u:65532:rwx
-~/backups/polestar/incoming`. Cron:
+else, e.g. `mkdir -p ~/backups/polestarplus/incoming && chmod 700
+~/backups/polestarplus ~/backups/polestarplus/incoming && setfacl -m u:65532:rwx
+~/backups/polestarplus/incoming`. Cron:
 
 ```sh
-45 3 * * * $HOME/polestar-ingest/services/ingest/backup.sh >> $HOME/backups/polestar/backup.log 2>&1
+45 3 * * * $HOME/polestarplus-ingest/services/ingest/backup.sh >> $HOME/backups/polestarplus/backup.log 2>&1
 ```
 
 To restore: decrypt (`gpg -d`), `gunzip`, stop the container and put the

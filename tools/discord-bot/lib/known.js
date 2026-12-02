@@ -97,7 +97,7 @@ const AREAS = [
 	['navigation', 'Arrow and travel'],
 	['engine', 'Guide engine'],
 	['lua-error', 'Errors'],
-	['client', 'Polestar Client'],
+	['client', 'PolestarPlus Client'],
 ];
 
 // An issue's area: its guide (the first guide: label), else navigation,
@@ -179,7 +179,7 @@ function grouped(entries) {
 function boardBlocks({ repo, entries, forumId, now, cap = MAX_KNOWN }) {
 	const { known, next, released, latest } = entries;
 	const blocks = [
-		`**Known issues in Polestar${latest ? ' ' + version(latest) : ''}**`,
+		`**Known issues in PolestarPlus${latest ? ' ' + version(latest) : ''}**`,
 		`${UPDATED}<t:${Math.floor(now / 1000)}:f>`,
 		`Problems we know about and are fixing, with what to do meanwhile. Something else wrong? Report it in ${forumId ? `<#${forumId}>` : '#bugs'}.`,
 	];

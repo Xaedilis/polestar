@@ -1,34 +1,34 @@
-//! The skins in the download (addon/Polestar_Skins/Skins, one folder since 0.4.3): each registers
+//! The skins in the download (addon/PolestarPlus_Skins/Skins, one folder since 0.4.3): each registers
 //! through the Skin API with nothing refused and nothing corrected (its
-//! colours legible as given), is listed in the picker as Polestar's, and paints the whole addon (the guide
+//! colours legible as given), is listed in the picker as PolestarPlus's, and paints the whole addon (the guide
 //! window, its progress and title, the arrow, the pins, the toasts) in every variant it has without its
 //! painters or hooks raising: a skin that raised would be switched off for the session.
 
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
 
-// Each skin's id, the addon the picker names (Polestar: ours, all in Polestar_Skins/Skins), and its variants
+// Each skin's id, the addon the picker names (PolestarPlus: ours, all in PolestarPlus_Skins/Skins), and its variants
 // (none: the skin alone). Also read by ui-switch.rs.
 pub(crate) const SKINS: &[(&str, &str, &[&str])] = &[
-	("vellum", "Polestar", &[]),
-	("lumen", "Polestar", &[]),
-	("beacon", "Polestar", &[]),
-	("aurora", "Polestar", &[]),
-	("hairline", "Polestar", &[]),
-	("umbra", "Polestar", &["flat", "forever", "blizzard", "classic"]),
-	("waymark", "Polestar", &[]),
-	("lanterns", "Polestar", &["forge", "tidepool", "glade", "hoarfrost", "duskrose", "starfall", "ashen", "highsun", "gloam", "plain"]),
-	("sheen", "Polestar", &[]),
+	("vellum", "PolestarPlus", &[]),
+	("lumen", "PolestarPlus", &[]),
+	("beacon", "PolestarPlus", &[]),
+	("aurora", "PolestarPlus", &[]),
+	("hairline", "PolestarPlus", &[]),
+	("umbra", "PolestarPlus", &["flat", "forever", "blizzard", "classic"]),
+	("waymark", "PolestarPlus", &[]),
+	("lanterns", "PolestarPlus", &["forge", "tidepool", "glade", "hoarfrost", "duskrose", "starfall", "ashen", "highsun", "gloam", "plain"]),
+	("sheen", "PolestarPlus", &[]),
 ];
 
-/// Polestar and the folder that holds our skins.
+/// PolestarPlus and the folder that holds our skins.
 pub(crate) fn with_skins() -> Vec<Addon> {
-	vec![Addon::name("Polestar"), Addon::name("Polestar_Skins")]
+	vec![Addon::name("PolestarPlus"), Addon::name("PolestarPlus_Skins")]
 }
 
-/// Polestar and one of our skins' files alone (its folder in Polestar_Skins/Skins).
+/// PolestarPlus and one of our skins' files alone (its folder in PolestarPlus_Skins/Skins).
 fn with_skin(skin: &str) -> Vec<Addon> {
-	vec![Addon::name("Polestar"), Addon::Files("Polestar_Skins".into(), vec![format!("Skins/{skin}/{skin}.lua")])]
+	vec![Addon::name("PolestarPlus"), Addon::Files("PolestarPlus_Skins".into(), vec![format!("Skins/{skin}/{skin}.lua")])]
 }
 
 fn run() -> Value {
@@ -42,26 +42,26 @@ fn run() -> Value {
 		.join(",\n");
 	let script = format!(
 		r#"
-local T = Polestar.Theme
+local T = PolestarPlus.Theme
 local SKINS = {{ {list} }}
 local out = {{ notes = {{}}, skins = {{}} }}
 -- What the registrations said: a refusal, or grounds corrected for legibility.
-for _, l in ipairs(Polestar.DebugLog(800)) do
-	if tostring(l):find("(Polestar)", 1, true) then out.notes[#out.notes + 1] = tostring(l) end
+for _, l in ipairs(PolestarPlus.DebugLog(800)) do
+	if tostring(l):find("(PolestarPlus)", 1, true) then out.notes[#out.notes + 1] = tostring(l) end
 end
 local listed = {{}}
 for _, c in ipairs(T.SkinChoices()) do listed[c.value] = c.addon or false end
-Polestar.Set("ui.shown", true)
+PolestarPlus.Set("ui.shown", true)
 local function paint()
-	Polestar.UI.GuideFrame.Layout()
-	if Polestar.Nav and Polestar.Nav.alerts and Polestar.Nav.alerts.ShowSample then Polestar.Nav.alerts.ShowSample() end
+	PolestarPlus.UI.GuideFrame.Layout()
+	if PolestarPlus.Nav and PolestarPlus.Nav.alerts and PolestarPlus.Nav.alerts.ShowSample then PolestarPlus.Nav.alerts.ShowSample() end
 	stub.advance(1)
 end
 for _, s in ipairs(SKINS) do
 	local runs = #s.variants > 0 and s.variants or {{ false }}
 	for _, v in ipairs(runs) do
-		if v then Polestar.Set("ui.skinVariants." .. s.id, v) end
-		Polestar.Set("ui.skin", s.id)
+		if v then PolestarPlus.Set("ui.skinVariants." .. s.id, v) end
+		PolestarPlus.Set("ui.skin", s.id)
 		paint()
 		local info = T.SkinInfo(s.id)
 		out.skins[#out.skins + 1] = {{
@@ -72,7 +72,7 @@ for _, s in ipairs(SKINS) do
 			legible = T.Legibility(T.Palette()) >= 1,
 		}}
 	end
-	Polestar.Set("ui.skin", "polestar")
+	PolestarPlus.Set("ui.skin", "polestarplus")
 	paint()
 end
 emit(out)
@@ -83,7 +83,7 @@ emit(out)
 }
 
 #[test]
-fn every_bundled_skin_registers_as_given_and_paints_polestar_in_each_variant_without_raising() {
+fn every_bundled_skin_registers_as_given_and_paints_polestarplus_in_each_variant_without_raising() {
 	let out = run();
 	// An empty Lua table comes back as {} or [].
 	let notes = &out["notes"];
@@ -102,16 +102,16 @@ fn every_bundled_skin_registers_as_given_and_paints_polestar_in_each_variant_wit
 	}
 }
 
-// Aurora's own light (Polestar_Skins/Skins/Aurora/Media): the aurora over the guide window's band, flipped when the bars
+// Aurora's own light (PolestarPlus_Skins/Skins/Aurora/Media): the aurora over the guide window's band, flipped when the bars
 // sit at the window's foot, the veil on a window with no band (the transport banner), and both put away by the
 // transparent style and by another skin.
 #[test]
 fn aurora_lays_its_aurora_over_the_band_the_veil_on_other_windows_and_puts_both_away() {
 	let script = r#"
-local T = Polestar.Theme
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.skin", "aurora")
-local function layout() Polestar.UI.GuideFrame.Layout(); stub.advance(1) end
+local T = PolestarPlus.Theme
+PolestarPlus.Set("ui.shown", true)
+PolestarPlus.Set("ui.skin", "aurora")
+local function layout() PolestarPlus.UI.GuideFrame.Layout(); stub.advance(1) end
 layout()
 local P = T.GuideParts()
 local own = T.SkinKit.store(P.window)
@@ -121,24 +121,24 @@ local out = { inUse = T.SkinId() == "aurora" }
 -- The texture's top coordinate as set (SetTexCoord(left, right, top, bottom)): 1 is the picture upside down.
 local function top(t) return t and t.texCoord and t.texCoord[3] or false end
 out.band = { curtain = on(own.curtain), tex = tex(own.curtain), veil = on(own.veil), top = top(own.curtain) }
-Polestar.Set("ui.growUp", true)
-Polestar.Set("ui.barsBottom", true)
+PolestarPlus.Set("ui.growUp", true)
+PolestarPlus.Set("ui.barsBottom", true)
 layout()
 out.foot = { curtain = on(own.curtain), top = top(own.curtain) }
-Polestar.Set("ui.barsBottom", nil)
-Polestar.Set("ui.growUp", nil)
+PolestarPlus.Set("ui.barsBottom", nil)
+PolestarPlus.Set("ui.growUp", nil)
 layout()
-Polestar.Nav.alerts.ShowSample()
+PolestarPlus.Nav.alerts.ShowSample()
 stub.advance(1)
-local a = T.SkinKit.store(PolestarAlert)
+local a = T.SkinKit.store(PolestarPlusAlert)
 out.toast = { veil = on(a.veil), tex = tex(a.veil), curtain = on(a.curtain) }
-Polestar.Set("ui.style", "transparent")
+PolestarPlus.Set("ui.style", "transparent")
 layout()
 out.bare = { curtain = on(own.curtain), veil = on(own.veil), progress = on(own.progress), rule = on(own.ruleLine) }
-Polestar.Set("ui.style", nil)
+PolestarPlus.Set("ui.style", nil)
 layout()
 out.back = on(own.curtain)
-Polestar.Set("ui.skin", "polestar")
+PolestarPlus.Set("ui.skin", "polestarplus")
 layout()
 out.other = { curtain = on(own.curtain), veil = on(own.veil), toast = on(a.veil) }
 emit(out)
@@ -155,7 +155,7 @@ emit(out)
 }
 
 // The arrow's lines are drawn over the 3D world, never on a skin's ground. Vellum's dark ink vanished there over a
-// night zone (its label read at 1.1:1); on a light skin Polestar draws them in the skin's paper, outlined and
+// night zone (its label read at 1.1:1); on a light skin PolestarPlus draws them in the skin's paper, outlined and
 // shadowed in its ink. Every bundled skin's distance and label read at 7:1 on a night zone (#16191f, a dark zone's
 // ground as the renders show it), its secondary line at 4.5:1, and the shadow is darker than the text.
 #[test]
@@ -163,14 +163,14 @@ fn every_bundled_skin_s_arrow_text_reads_over_a_night_zone() {
 	let list = SKINS.iter().map(|(id, _, _)| format!("{id:?}")).collect::<Vec<_>>().join(", ");
 	let script = format!(
 		r#"
-local T, N = Polestar.Theme, Polestar.Nav
+local T, N = PolestarPlus.Theme, PolestarPlus.Nav
 local A = N.arrow
 local out = {{}}
 local function rgb(fs) local r, g, b = fs:GetTextColor(); return {{ r, g, b }} end
 local NIGHT = {{ 0x16 / 255, 0x19 / 255, 0x1f / 255 }}
 local function ratio(c) return math.floor(T.Contrast(c, NIGHT) * 10 + 0.5) / 10 end
-for _, id in ipairs({{ "polestar", {list} }}) do
-	Polestar.Set("ui.skin", id)
+for _, id in ipairs({{ "polestarplus", {list} }}) do
+	PolestarPlus.Set("ui.skin", id)
 	N.SetTarget(1429, 30, 30, "Somewhere")
 	stub.advance(1.1)
 	local sr, sg, sb = A.distText:GetShadowColor()
@@ -183,7 +183,7 @@ emit(out)
 	);
 	let addons = with_skins();
 	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons, login: true, script, ..Default::default() }).remove(0);
-	for id in std::iter::once("polestar").chain(SKINS.iter().map(|(id, _, _)| *id)) {
+	for id in std::iter::once("polestarplus").chain(SKINS.iter().map(|(id, _, _)| *id)) {
 		let s = &out[id];
 		let n = |k: &str| s[k].as_f64().unwrap();
 		assert_eq!(s["inUse"], true, "{id}: in use");
@@ -193,9 +193,9 @@ emit(out)
 	}
 }
 
-// Polestar's lines on the game's tooltip sit on the tooltip's own dark ground (the client's
+// PolestarPlus's lines on the game's tooltip sit on the tooltip's own dark ground (the client's
 // TOOLTIP_DEFAULT_BACKGROUND_COLOR, 0.09 0.09 0.19) whatever the look: Vellum's dim ink read there at 1.5:1, so its
-// lines on an item (the upgrade line, the reward pick) and the hint under every Polestar button were all but gone.
+// lines on an item (the upgrade line, the reward pick) and the hint under every PolestarPlus button were all but gone.
 // Theme.TipColor lifts a light look's ink toward its paper until it reads, as the arrow's lines over the world are.
 // In every look (the built-in ones, each colour scheme, every bundled skin and variant), W.Tooltip's lines and Gear's
 // lines on an item tooltip (every kind of upgrade line, both kinds of reward pick) read at 4.5:1 there.
@@ -211,11 +211,11 @@ fn every_look_s_lines_on_the_game_s_tooltip_read_at_4_5_1_on_its_dark_ground() {
 		.join(",\n");
 	let script = format!(
 		r#"
-local T, W, G = Polestar.Theme, Polestar.Widgets, Polestar.Gear
+local T, W, G = PolestarPlus.Theme, PolestarPlus.Widgets, PolestarPlus.Gear
 local GROUND = {{ 0.09, 0.09, 0.19 }}
-Polestar.Set("gear.enabled", true)
-Polestar.Set("gear.tooltip", true)
-Polestar.Set("gear.pickTooltip", true)
+PolestarPlus.Set("gear.enabled", true)
+PolestarPlus.Set("gear.tooltip", true)
+PolestarPlus.Set("gear.pickTooltip", true)
 -- Every kind of upgrade line: an upgrade, a downgrade, the same, one for a later level, an empty slot, one the
 -- character can't use; the best pick and another reward pick.
 local CMP = {{
@@ -257,21 +257,21 @@ local function worst(key, id)
 end
 local out = {{}}
 for _, id in ipairs(T.SKIN_ORDER) do
-	Polestar.Set("ui.skin", id)
+	PolestarPlus.Set("ui.skin", id)
 	stub.advance(0.1)
 	out[#out + 1] = worst(id, id)
 end
-Polestar.Set("ui.skin", "polestar")
+PolestarPlus.Set("ui.skin", "polestarplus")
 for _, key in ipairs(T.SCHEME_ORDER) do
-	Polestar.Set("ui.scheme", key)
+	PolestarPlus.Set("ui.scheme", key)
 	stub.advance(0.1)
-	out[#out + 1] = worst("polestar/" .. key, "polestar")
+	out[#out + 1] = worst("polestarplus/" .. key, "polestarplus")
 end
-Polestar.Set("ui.scheme", nil)
+PolestarPlus.Set("ui.scheme", nil)
 for _, s in ipairs({{ {skins} }}) do
 	for _, v in ipairs(#s.variants > 0 and s.variants or {{ false }}) do
-		if v then Polestar.Set("ui.skinVariants." .. s.id, v) end
-		Polestar.Set("ui.skin", s.id)
+		if v then PolestarPlus.Set("ui.skinVariants." .. s.id, v) end
+		PolestarPlus.Set("ui.skin", s.id)
 		stub.advance(0.1)
 		out[#out + 1] = worst(s.id .. (v and ("/" .. v) or ""), s.id)
 	end
@@ -293,15 +293,15 @@ emit(out)
 	assert!(looks.iter().any(|l| l["key"] == "vellum" && l["light"] == true), "Vellum, a light look, is among them");
 }
 
-// Vellum's check boxes are printed boxes: ruled in its ink on the paper, not the grey square Polestar's own fill of
+// Vellum's check boxes are printed boxes: ruled in its ink on the paper, not the grey square PolestarPlus's own fill of
 // shade drew there. The box's inside stays clear: its ground lies over the tick, and a light one paled the tick to a
 // faint pink, so a done goal read as barely ticked. The tick is the sealing-wax accent at full strength.
 #[test]
 fn vellum_s_check_boxes_are_ruled_in_ink_on_the_paper_with_the_tick_whole() {
 	let script = r#"
-local T = Polestar.Theme
-Polestar.Set("ui.skin", "vellum")
-local c = Polestar.Widgets.Checkbox(UIParent)
+local T = PolestarPlus.Theme
+PolestarPlus.Set("ui.skin", "vellum")
+local c = PolestarPlus.Widgets.Checkbox(UIParent)
 c:SetChecked(true)
 local box = c.psSkin.box
 local function hex(r, g, b) return string.format("%02x%02x%02x", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5)) end
@@ -319,14 +319,14 @@ emit({ inUse = T.SkinId() == "vellum", fill = piece(box.psSkin.bg)[2], edge = pi
 
 // Aurora's active tab stood in the aurora's ribbons, its teal line lost in them: with the band showing, the night
 // is drawn over the light behind the active tab (the sky at 60 %, the aurora there at two fifths) and its line is a
-// paler accent; without the band the tab keeps Polestar's own wash.
+// paler accent; without the band the tab keeps PolestarPlus's own wash.
 #[test]
 fn aurora_s_active_tab_dims_the_aurora_behind_it_and_pales_its_line() {
 	let script = r#"
-local T = Polestar.Theme
-Polestar.Set("ui.shown", true)
-Polestar.Set("ui.skin", "aurora")
-Polestar.UI.GuideFrame.Layout()
+local T = PolestarPlus.Theme
+PolestarPlus.Set("ui.shown", true)
+PolestarPlus.Set("ui.skin", "aurora")
+PolestarPlus.UI.GuideFrame.Layout()
 stub.advance(1)
 local function hex(t)
 	local r, g, b, a = t:GetVertexColor()
@@ -339,7 +339,7 @@ parts.selected:SetVertexColor(1, 1, 1, 0.1)
 T.SkinHook("guideTab", b, parts, true)
 local out = { inUse = T.SkinId() == "aurora", selected = hex(parts.selected), bar = hex(parts.bar), sky = hex(select(1, (function()
 	local t = b:CreateTexture(); t:SetVertexColor(T.Color("sky")); return t end)())) }
-Polestar.Set("ui.band", false)
+PolestarPlus.Set("ui.band", false)
 parts.selected:SetVertexColor(1, 1, 1, 0.1)
 T.SkinHook("guideTab", b, parts, true)
 out.noBand = hex(parts.selected)
@@ -364,7 +364,7 @@ emit(out)
 #[test]
 fn menus_popups_and_the_tooltip_are_never_see_through_in_any_look_or_variant() {
 	let script = r#"
-local T, W = Polestar.Theme, Polestar.Widgets
+local T, W = PolestarPlus.Theme, PolestarPlus.Widgets
 T._testShowHidden = true
 local host = CreateFrame("Frame", nil, UIParent)
 host:SetSize(120, 24)
@@ -388,14 +388,14 @@ local out = {}
 for _, c in ipairs(T.SkinChoices()) do
 	local runs = T.SkinVariants(c.value) or { false }
 	for _, v in ipairs(runs) do
-		if v then Polestar.Set("ui.skinVariants." .. c.value, v.id) end
-		Polestar.Set("ui.skin", c.value)
+		if v then PolestarPlus.Set("ui.skinVariants." .. c.value, v.id) end
+		PolestarPlus.Set("ui.skin", c.value)
 		W.ShowMenu(host, { { text = "One" }, { text = "Two" } })
 		W.Tip(host, "Title", { "A line" })
 		stub.advance(1)
 		local _, _, _, token = T.Color("menuBg")
 		out[#out + 1] = { key = c.value .. (v and ("/" .. v.id) or ""), inUse = T.SkinId() == c.value, token = token,
-			menu = ground(PolestarMenu), tip = alphaOf(PolestarTip.Ground) }
+			menu = ground(PolestarPlusMenu), tip = alphaOf(PolestarPlusTip.Ground) }
 		W.HideMenu()
 		W.TipHide(host)
 	end
@@ -414,7 +414,7 @@ emit(out)
 		for part in ["token", "menu", "tip"] {
 			assert!(l[part].as_f64().unwrap() >= 0.97, "{key}: the {part} ground is see-through: {l}");
 		}
-		if ["polestar", "halo", "hearth", "forever", "blizzard", "classic"].contains(&key) {
+		if ["polestarplus", "halo", "hearth", "forever", "blizzard", "classic"].contains(&key) {
 			assert_eq!(l["token"].as_f64().unwrap(), 1.0, "{key}: a built-in look's menus are fully solid: {l}");
 		}
 	}
@@ -428,20 +428,20 @@ emit(out)
 fn the_guide_list_s_star_ground_holds_only_the_glyphs_it_backs() {
 	let script = r#"
 local out = {}
-for _, id in ipairs({ "polestar", "halo", "forever", "blizzard", "classic" }) do
-	Polestar.Set("ui.skin", id)
-	Polestar.UI.ShowPicker()
+for _, id in ipairs({ "polestarplus", "halo", "forever", "blizzard", "classic" }) do
+	PolestarPlus.Set("ui.skin", id)
+	PolestarPlus.UI.ShowPicker()
 	stub.advance(0.5)
-	local d = Polestar.UI.Picker.details
+	local d = PolestarPlus.UI.Picker.details
 	local _, rel = d.Scrim:GetPoint(1)
-	out[id] = { width = d.Scrim:GetWidth(), on = rel == d.Star and "star" or rel == PolestarPicker.Close and "close" or "other",
-		close = PolestarPicker.Close:IsShown() }
+	out[id] = { width = d.Scrim:GetWidth(), on = rel == d.Star and "star" or rel == PolestarPlusPicker.Close and "close" or "other",
+		close = PolestarPlusPicker.Close:IsShown() }
 end
 emit(out)
 "#;
-	let addons = vec![Addon::name("Polestar")];
+	let addons = vec![Addon::name("PolestarPlus")];
 	let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], addons, login: true, script: script.into(), ..Default::default() }).remove(0);
-	for id in ["polestar", "halo"] {
+	for id in ["polestarplus", "halo"] {
 		assert_eq!(out[id], serde_json::json!({ "width": 100, "on": "close", "close": true }), "{id}: the size button, the star and the close: {out}");
 	}
 	for id in ["forever", "blizzard", "classic"] {
@@ -466,20 +466,20 @@ fn every_look_shows_the_tab_strip_with_two_guides_open_normal_and_compact_at_eve
 		.join(",\n");
 	let script = format!(
 		r#"
-local T, E, GF = Polestar.Theme, Polestar.Engine, Polestar.UI.GuideFrame
-Polestar.RegisterPack({{ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" }})
+local T, E, GF = PolestarPlus.Theme, PolestarPlus.Engine, PolestarPlus.UI.GuideFrame
+PolestarPlus.RegisterPack({{ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" }})
 for _, id in ipairs({{ "a", "b" }}) do
-	Polestar.RegisterGuide({{ id = "test/" .. id, pack = "test", title = "Guide " .. id:upper(), minLevel = 1, maxLevel = 60,
+	PolestarPlus.RegisterGuide({{ id = "test/" .. id, pack = "test", title = "Guide " .. id:upper(), minLevel = 1, maxLevel = 60,
 		steps = {{ {{ title = "Step", goals = {{ {{ t = "note", text = "Read this" }} }} }} }} }})
 end
-Polestar.Set("ui.shown", true)
+PolestarPlus.Set("ui.shown", true)
 E.OpenTab("test/a"); E.OpenTab("test/b"); stub.advance(1)
 local function probe(key, id)
 	local rows = {{}}
 	for _, compact in ipairs({{ false, true }}) do
 		for _, scale in ipairs({{ 0.64, 1, 1.5 }}) do
-			Polestar.Set("ui.compact", compact)
-			Polestar.Set("ui.scale", scale)
+			PolestarPlus.Set("ui.compact", compact)
+			PolestarPlus.Set("ui.scale", scale)
 			GF.Layout(); stub.advance(0.1)
 			local strip, tabs = GF.parts.strip, {{}}
 			for _, b in ipairs(GF.tabs) do
@@ -499,18 +499,18 @@ for _, s in ipairs(BUNDLED) do bundled[s.id] = true end
 -- SKIN_ORDER lists the bundled skins too once registered: those go below, each variant.
 for _, id in ipairs(T.SKIN_ORDER) do
 	if not bundled[id] then
-		Polestar.Set("ui.skin", id)
+		PolestarPlus.Set("ui.skin", id)
 		add(probe(id, id))
 	end
 end
 for _, s in ipairs(BUNDLED) do
 	for _, v in ipairs(#s.variants > 0 and s.variants or {{ false }}) do
-		if v then Polestar.Set("ui.skinVariants." .. s.id, v) end
-		Polestar.Set("ui.skin", s.id)
+		if v then PolestarPlus.Set("ui.skinVariants." .. s.id, v) end
+		PolestarPlus.Set("ui.skin", s.id)
 		add(probe(s.id .. (v and ("/" .. v) or ""), s.id))
 	end
 end
-Polestar.Set("ui.skin", "polestar"); Polestar.Set("ui.scale", 1); Polestar.Set("ui.compact", true)
+PolestarPlus.Set("ui.skin", "polestarplus"); PolestarPlus.Set("ui.scale", 1); PolestarPlus.Set("ui.compact", true)
 E.CloseTab(2); GF.Layout(); stub.advance(0.1)
 out.oneCompact = GF.parts.strip:IsVisible()
 emit(out)
@@ -534,7 +534,7 @@ emit(out)
 	assert_eq!(out["oneCompact"], false, "one guide in compact mode: no strip");
 }
 
-// #3881: loading Polestar_Skins builds none of its ten skins; applying Atlas (skin and layout) builds Atlas alone, the
+// #3881: loading PolestarPlus_Skins builds none of its ten skins; applying Atlas (skin and layout) builds Atlas alone, the
 // nine others still waiting; the settings' list builds the rest. Fitz's preview5 froze 1.2 s while the folder built
 // all ten at once.
 #[test]
@@ -543,7 +543,7 @@ fn applying_atlas_builds_atlas_alone_and_the_settings_list_builds_the_rest() {
 	ids.push("\"atlas\"".to_string());
 	let script = format!(
 		r#"
-local T = Polestar.Theme
+local T = PolestarPlus.Theme
 local IDS = {{ {} }}
 local function waiting()
 	local out = {{}}
@@ -551,7 +551,7 @@ local function waiting()
 	return out
 end
 local atLoad = #waiting()
-Polestar.Set("ui.skin", "atlas")
+PolestarPlus.Set("ui.skin", "atlas")
 T.SetLayout("atlas")
 local afterAtlas = waiting()
 local inUse = T.SkinId()

@@ -1,5 +1,5 @@
 'use strict';
-// The Polestar Client release's latest.json (apps/client/release/latest-json.sh, run by
+// The PolestarPlus Client release's latest.json (apps/client/release/latest-json.sh, run by
 // .github/workflows/client.yml): every installed copy must be offered the file of the bundle it
 // was installed from. tauri-plugin-updater looks up `{os}-{arch}-{bundle}`, then `{os}-{arch}`,
 // and installs the download as its own bundle; a .deb copy offered the AppImage failed with
@@ -15,22 +15,22 @@ const { tmpdir } = require('./helpers/tmp');
 const SCRIPT = path.join(__dirname, '../apps/client/release/latest-json.sh');
 const BASE = 'https://github.com/fitzforge/polestar/releases/download/client-v0.1.5';
 const FILES = [
-	'Polestar.Client_0.1.5_amd64.AppImage',
-	'Polestar.Client_0.1.5_aarch64.AppImage',
-	'Polestar.Client_0.1.5_amd64.deb',
-	'Polestar.Client_0.1.5_arm64.deb',
-	'Polestar.Client_0.1.5_x64_en-US.msi',
-	'Polestar.Client.app_universal.app.tar.gz',
+	'PolestarPlus.Client_0.1.5_amd64.AppImage',
+	'PolestarPlus.Client_0.1.5_aarch64.AppImage',
+	'PolestarPlus.Client_0.1.5_amd64.deb',
+	'PolestarPlus.Client_0.1.5_arm64.deb',
+	'PolestarPlus.Client_0.1.5_x64_en-US.msi',
+	'PolestarPlus.Client.app_universal.app.tar.gz',
 ];
 
 function release(files = FILES) {
-	const dir = tmpdir('polestar-client-release-');
+	const dir = tmpdir('polestarplus-client-release-');
 	for (const f of files) {
 		fs.writeFileSync(path.join(dir, f), 'installer');
 		fs.writeFileSync(path.join(dir, `${f}.sig`), `sig of ${f}`);
 	}
 	// What the release job also has in out/ and must not pick up.
-	fs.writeFileSync(path.join(dir, 'Polestar.Client_0.1.5_universal.dmg'), 'dmg');
+	fs.writeFileSync(path.join(dir, 'PolestarPlus.Client_0.1.5_universal.dmg'), 'dmg');
 	return dir;
 }
 
@@ -78,8 +78,8 @@ test('a release missing a .deb or a signature gets no latest.json', () => {
 	assert.match(run.stderr, /no \*_arm64\.deb/);
 
 	const unsigned = release();
-	fs.rmSync(path.join(unsigned, 'Polestar.Client_0.1.5_amd64.deb.sig'));
+	fs.rmSync(path.join(unsigned, 'PolestarPlus.Client_0.1.5_amd64.deb.sig'));
 	run = spawnSync('bash', [SCRIPT, unsigned, '0.1.5', BASE], { encoding: 'utf8' });
 	assert.notEqual(run.status, 0);
-	assert.match(run.stderr, /Polestar\.Client_0\.1\.5_amd64\.deb has no \.sig/);
+	assert.match(run.stderr, /PolestarPlus\.Client_0\.1\.5_amd64\.deb has no \.sig/);
 });

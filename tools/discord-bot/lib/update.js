@@ -1,21 +1,21 @@
 'use strict';
-// The update reply: a report from an older Polestar than the latest full
+// The update reply: a report from an older PolestarPlus than the latest full
 // release is told at once to update and say whether it still happens. The
 // bot tells a #bugs post as it files it (in the thread and on the issue);
 // the issue workflow tells an issue opened on GitHub with the bug forms'
-// "Polestar version" field (on the issue). Once per issue: the bot files a
+// "PolestarPlus version" field (on the issue). Once per issue: the bot files a
 // post once, and the issue comment carries UPDATE_MARK, so a re-run finds it.
 
 const I = require('./issue');
 
-const UPDATE_MARK = '<!-- polestar-bot:update -->';
+const UPDATE_MARK = '<!-- polestarplus-bot:update -->';
 const DOWNLOAD_URL = 'https://www.curseforge.com/wow/addons/polestar';
 // How long the latest release is kept before GitHub is asked again.
 const LATEST_TTL = 10 * 60 * 1000;
 
 const VERSION = /^v?(\d{1,3})\.(\d{1,3})\.(\d{1,3})(?:-([0-9A-Za-z]{1,20}(?:\.[0-9A-Za-z]{1,20}){0,3}))?$/;
 // A full addon release's tag: v0.3.7 (not a prerelease's v0.3.8-rc.1, nor
-// Polestar Client's client-v0.1.7, Forge's forge-v*, the data's data-v*).
+// PolestarPlus Client's client-v0.1.7, Forge's forge-v*, the data's data-v*).
 const FULL_TAG = /^v\d{1,3}\.\d{1,3}\.\d{1,3}$/;
 
 // A version as { core: [major, minor, patch], pre: [...identifiers], text },
@@ -51,7 +51,7 @@ function compareVersions(a, b) {
 
 // The latest published full release of the addon: { version, tag, url }, or
 // null. GitHub's releases/latest (never a draft or a prerelease); when that is
-// another of the repository's releases (Polestar Client's), the newest addon
+// another of the repository's releases (PolestarPlus Client's), the newest addon
 // one among the recent releases.
 async function latestFullRelease(github) {
 	const full = (r) => (r && !r.draft && !r.prerelease && FULL_TAG.test(r.tag_name || '') ? { version: parseVersion(r.tag_name), tag: r.tag_name, url: r.html_url } : null);
@@ -90,11 +90,11 @@ function updateText(version, latest) {
 const discordUpdate = (text) => `${text} Download it from CurseForge: <${DOWNLOAD_URL}>`;
 const githubUpdate = (text) => `${text}\n\nDownload it from CurseForge: ${DOWNLOAD_URL}\n\n${UPDATE_MARK}`;
 
-// The "Polestar version" field of an issue opened with a bug form (GitHub
-// writes it as a `### Polestar version` heading, the answer below), as a
+// The "PolestarPlus version" field of an issue opened with a bug form (GitHub
+// writes it as a `### PolestarPlus version` heading, the answer below), as a
 // version or null ("0.3.6 Beta" gives 0.3.6; "dev" or no answer, null).
 function formVersion(body) {
-	const field = /^###[ \t]+Polestar version[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*(\S[^\r\n]*)/m.exec(String(body || ''));
+	const field = /^###[ \t]+PolestarPlus version[ \t]*\r?\n(?:[ \t]*\r?\n)*[ \t]*(\S[^\r\n]*)/m.exec(String(body || ''));
 	if (!field) return null;
 	const v = /(?:^|[^\w.])(v?\d{1,3}\.\d{1,3}\.\d{1,3}(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)(?![\w.])/.exec(field[1]);
 	return v && parseVersion(v[1]) ? v[1] : null;

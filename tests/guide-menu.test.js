@@ -17,8 +17,8 @@ const FILES = ['Core/Core.xml', 'Theme/Theme.xml', 'UI/UI.xml'];
 function run(script) {
 	return runAddon({
 		stubs: ['stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: FILES }],
-		script: `uistub.install()\nstub.login()\nlocal GF, UI, W = Polestar.UI.GuideFrame, Polestar.UI, Polestar.Widgets\n${script}`,
+		addons: [{ name: 'PolestarPlus', files: FILES }],
+		script: `uistub.install()\nstub.login()\nlocal GF, UI, W = PolestarPlus.UI.GuideFrame, PolestarPlus.UI, PolestarPlus.Widgets\n${script}`,
 	}).emitted;
 }
 
@@ -88,16 +88,16 @@ test('rows the header shows as buttons stay out of the menu, and come back when 
 	assert.equal(where('Report a problem'), where('Settings'));
 });
 
-test('paused, the bar lights Pause and its caption says Polestar is paused, in the warning colour', () => {
-	const [{ bar }] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nPolestar.TogglePaused()\nemit(menu())`);
+test('paused, the bar lights Pause and its caption says PolestarPlus is paused, in the warning colour', () => {
+	const [{ bar }] = run(`uistub.setGuide(uistub.elwynn, 3)\n${MENU}\nPolestarPlus.TogglePaused()\nemit(menu())`);
 	assert.deepEqual(bar.entries.find((e) => e.text === 'Pause'), { text: 'Pause', checked: true });
-	assert.equal(bar.caption, 'Polestar is paused');
+	assert.equal(bar.caption, 'PolestarPlus is paused');
 	assert.equal(bar.color, 'warning');
 });
 
 test('a pin row wears a pin glyph that ships with the addon', () => {
 	const [icon] = run(`
-		local C, E = Polestar.Compat, Polestar.Engine
+		local C, E = PolestarPlus.Compat, PolestarPlus.Engine
 		C.IsOnQuest = function() return true end
 		C.IsQuestReadyForTurnIn = function() return false end
 		C.GetQuestTitle = function() return "Kobold Camp Cleanup" end
@@ -106,8 +106,8 @@ test('a pin row wears a pin glyph that ships with the addon', () => {
 		local rows = GF.PinItems({ goals = { { quest = 7 } } })
 		emit(rows[1] and rows[1].icon or false)`);
 	assert.ok(icon, 'the step\'s quest has a pin row');
-	const file = icon.replace(/^Interface\\AddOns\\Polestar\\/, '').split('\\').join('/');
-	assert.ok(fs.existsSync(path.join(__dirname, '..', 'addon', 'Polestar', `${file}.tga`)), `${icon} is a texture in Media`);
+	const file = icon.replace(/^Interface\\AddOns\\PolestarPlus\\/, '').split('\\').join('/');
+	assert.ok(fs.existsSync(path.join(__dirname, '..', 'addon', 'PolestarPlus', `${file}.tga`)), `${icon} is a texture in Media`);
 });
 
 test('a toggle bar: its buttons light while on, hovering one names it and its state in the caption, a click acts and closes', () => {
@@ -125,7 +125,7 @@ test('a toggle bar: its buttons light while on, hovering one names it and its st
 			{ separator = true },
 			{ text = "Options" },
 		}, { short = true })
-		local m = PolestarMenu
+		local m = PolestarPlusMenu
 		local bar = m.Bar
 		local b = bar.buttons
 		local function cap() return bar.Caption:GetText() end
@@ -180,8 +180,8 @@ test('a short menu shows every row past 12, with no filter box', () => {
 		for i = 1, 16 do items[i] = { text = "Row " .. i } end
 		W.ShowMenu(anchor, items, { short = true })
 		local shown = 0
-		for _, r in ipairs(PolestarMenu.rows) do if r:IsShown() then shown = shown + 1 end end
-		local filter = rawget(PolestarMenu, "Filter")
+		for _, r in ipairs(PolestarPlusMenu.rows) do if r:IsShown() then shown = shown + 1 end end
+		local filter = rawget(PolestarPlusMenu, "Filter")
 		emit({ shown = shown, filter = filter ~= nil and filter:IsShown() })`);
 	assert.deepEqual(out, { shown: 16, filter: false });
 });

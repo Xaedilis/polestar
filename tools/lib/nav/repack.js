@@ -16,13 +16,13 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const MANIFEST = 'Polestar_Nav/PACK.json';
-const SIDECARS = ['Polestar_Nav/Nav/TerminalGround.lua', 'Polestar_Nav_EK/TerminalGround.lua', 'Polestar_Nav_Kalimdor/TerminalGround.lua'];
-// The folders that hold nothing but the packed maps (Polestar_Nav's own code lives beside Nav/).
-const PACK_DIRS = ['Polestar_Nav/Nav', 'Polestar_Nav_EK', 'Polestar_Nav_Kalimdor'];
+const MANIFEST = 'PolestarPlus_Nav/PACK.json';
+const SIDECARS = ['PolestarPlus_Nav/Nav/TerminalGround.lua', 'PolestarPlus_Nav_EK/TerminalGround.lua', 'PolestarPlus_Nav_Kalimdor/TerminalGround.lua'];
+// The folders that hold nothing but the packed maps (PolestarPlus_Nav's own code lives beside Nav/).
+const PACK_DIRS = ['PolestarPlus_Nav/Nav', 'PolestarPlus_Nav_EK', 'PolestarPlus_Nav_Kalimdor'];
 
 const sha = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex');
-const full = (key) => (key.startsWith('Nav/') ? `Polestar_Nav/${key}` : key);
+const full = (key) => (key.startsWith('Nav/') ? `PolestarPlus_Nav/${key}` : key);
 const manifestOf = (dir) => JSON.parse(fs.readFileSync(path.join(dir, MANIFEST), 'utf8'));
 
 // A file of a pack, checked against that pack's manifest.

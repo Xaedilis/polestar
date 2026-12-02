@@ -113,14 +113,14 @@ local ROUTE = { { 389, "Ragefire Chasm" }, { 3065, "The Hall of Thanes" }, { 299
 	{ 3039, "Krol'dok Stronghold" }, { 209, "Zul'Farrak" }, { 349, "Maraudon" }, { 109, "Sunken Temple" },
 	{ 2994, "Alcaz Prison" }, { 230, "Blackrock Depths" }, { 229, "Blackrock Spire" }, { 429, "Dire Maul" },
 	{ 2974, "Blackmaw Hold" }, { 329, "Stratholme" }, { 289, "Scholomance" }, { 3001, "The Shaper's Terrace" } }
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 local steps = { { title = "Marshal McBride", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 } } } }
 for _, d in ipairs(ROUTE) do
 	steps[#steps + 1] = { title = d[2], when = { { k = "dungeon", name = d[2], map = d[1] } }, goals = { { t = "task", text = "Run " .. d[2] } } }
 end
 steps[#steps + 1] = { title = "Level up", goals = { { t = "level", level = 60 } } }
-Polestar.RegisterGuide({ id = "test/dungeons", pack = "test", title = "Dungeons", minLevel = 1, maxLevel = 60, steps = steps })
-Polestar.Engine.SetGuide("test/dungeons")
+PolestarPlus.RegisterGuide({ id = "test/dungeons", pack = "test", title = "Dungeons", minLevel = 1, maxLevel = 60, steps = steps })
+PolestarPlus.Engine.SetGuide("test/dungeons")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(0.6)
 "#;
@@ -152,7 +152,7 @@ end
 // -> emit({ bad = { "id: why", ... }, n = checked, logins = { { id, key, default, value }, ... } })
 const RUNNER: &str = r#"
 local G = __GROUP
-local W = Polestar.Widgets
+local W = PolestarPlus.Widgets
 local function labelOf(c) if type(c.label) == "function" then return c.label() end return c.label end
 -- A control's id: its setting key, its binding's action, or for a control with neither its page's name and its
 -- label (two pages may have a "Position" button).
@@ -177,7 +177,7 @@ for _, spec in ipairs(W.OptionsRegistry or {}) do
 	if spec.toggle then put(spec.toggle, spec.page) end
 	for _, c in ipairs(spec.controls or {}) do put(c, spec.page) end
 end
-local O = Polestar.UI and Polestar.UI.Options
+local O = PolestarPlus.UI and PolestarPlus.UI.Options
 if O and O.AllControls then for _, c in ipairs(O.AllControls()) do put(c) end end
 for id, c in pairs(refs) do specs[id] = specs[id] or c end
 -- The value now, and another one the control could write (than `cur`, when given: a login check's default). A
@@ -185,7 +185,7 @@ for id, c in pairs(refs) do specs[id] = specs[id] or c end
 -- use; deathskips, off on Hardcore).
 local function current(c)
 	if c.get then return c.get() end
-	if c.key then return Polestar.Get(c.key) end
+	if c.key then return PolestarPlus.Get(c.key) end
 end
 local function other(c, cur)
 	if cur == nil then cur = current(c) end
@@ -211,7 +211,7 @@ local function other(c, cur)
 	end
 end
 local function write(c, v)
-	if c.set then c.set(v) elseif c.key then Polestar.Set(c.key, v) end
+	if c.set then c.set(v) elseif c.key then PolestarPlus.Set(c.key, v) end
 end
 -- A value as Lua source (the saved variables of a reload).
 local function ser(v)
@@ -233,8 +233,8 @@ local KEPT = { schema = true, settings = true, profile = true, profileActive = t
 	lineStyleKept = true, whatsNewSeen = true, gamepad = true }
 local function savedNow()
 	local t = {}
-	for k, v in pairs(PolestarDB) do if KEPT[k] then t[k] = v end end
-	return "PolestarDB = " .. ser(t)
+	for k, v in pairs(PolestarPlusDB) do if KEPT[k] then t[k] = v end end
+	return "PolestarPlusDB = " .. ser(t)
 end
 local settle = G.settle or 0.1
 local function wait() stub.advance(settle) end
@@ -256,13 +256,13 @@ for _, id in ipairs(ids) do
 		if not c then return "no control has it here" end
 		if e.login then
 			if not c.key then return "a login check needs a setting key" end
-			local default, v = Polestar.GetDefault(c.key), e.value
+			local default, v = PolestarPlus.GetDefault(c.key), e.value
 			if v == nil then v = other(c, default) end
 			if v == nil then return "no other value to write" end
 			logins[#logins + 1] = { id = id, key = c.key, default = default, value = v }
 			return
 		end
-		for k, v in pairs(e.with or {}) do was[k] = Polestar.Get(k); Polestar.Set(k, v) end
+		for k, v in pairs(e.with or {}) do was[k] = PolestarPlus.Get(k); PolestarPlus.Set(k, v) end
 		if e.prepare then e.prepare() end
 		wait()
 		local before = e.probe()
@@ -274,7 +274,7 @@ for _, id in ipairs(ids) do
 			if same(before, after) then return "pressing it changes nothing: " .. show(before) end
 		elseif e.bind then
 			-- What the binding row does with a key pressed, then right-clicked (UI/GamepadGuide.lua).
-			local Gp = Polestar.Gamepad
+			local Gp = PolestarPlus.Gamepad
 			local key = type(e.bind) == "string" and e.bind or "F9"
 			if not (Gp and Gp.Bind(c.action, key)) then return "the key was refused" end
 			wait()
@@ -306,7 +306,7 @@ for _, id in ipairs(ids) do
 			if c.key and not e.restore and not e.once then
 				write(c, v)
 				wait()
-				local db = Polestar.DB()
+				local db = PolestarPlus.DB()
 				local function copy(t) if type(t) ~= "table" then return t end local o = {} for k, x in pairs(t) do o[k] = copy(x) end return o end
 				local mine, other = db.settings, copy(db.settings)
 				local keys, node = {}, other
@@ -314,11 +314,11 @@ for _, id in ipairs(ids) do
 				for i = 1, #keys - 1 do node = type(node) == "table" and node[keys[i]] or nil end
 				if type(node) == "table" then node[keys[#keys]] = nil end
 				db.settings = other
-				Polestar.Fire("SETTING_CHANGED", "", nil)
+				PolestarPlus.Fire("SETTING_CHANGED", "", nil)
 				wait()
 				local blank = e.probe()
 				db.settings = mine
-				Polestar.Fire("SETTING_CHANGED", "", nil)
+				PolestarPlus.Fire("SETTING_CHANGED", "", nil)
 				wait()
 				local again = e.probe()
 				write(c, nil)
@@ -332,7 +332,7 @@ for _, id in ipairs(ids) do
 	-- Whatever happened: the check's own state undone, then the group's.
 	pcall(function()
 		if e.cleanup then e.cleanup() end
-		for k, v in pairs(was) do Polestar.Set(k, v) end
+		for k, v in pairs(was) do PolestarPlus.Set(k, v) end
 		if G.cleanup then G.cleanup() end
 		wait()
 	end)
@@ -353,12 +353,12 @@ struct Env {
 
 fn env(name: &str) -> Env {
 	let page = |p: &str| forge_addontest::run::addons_dir().join(p).to_string_lossy().into_owned();
-	let nav = |files: &[&str], prelude: &str| Env { stubs: vec!["stub_nav.lua"], before: "", addons: vec![Addon::files("Polestar", files)], login: true, prelude: prelude.into() };
+	let nav = |files: &[&str], prelude: &str| Env { stubs: vec!["stub_nav.lua"], before: "", addons: vec![Addon::files("PolestarPlus", files)], login: true, prelude: prelude.into() };
 	match name {
 		// Arrow and pin controls on Testshire: a direct bearing, not a pending walking search.
 		"nav" => nav(
-			&["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", &page("Polestar_Options/Nav/ArrowOptions.lua"), &page("Polestar_Options/Nav/PinsOptions.lua")],
-			"Polestar.Set(\"nav.navRouting\", false)\nstub.advance(1)\n",
+			&["Core/Init.lua", "Theme/Theme.xml", "Nav/Nav.xml", &page("PolestarPlus_Options/Nav/ArrowOptions.lua"), &page("PolestarPlus_Options/Nav/PinsOptions.lua")],
+			"PolestarPlus.Set(\"nav.navRouting\", false)\nstub.advance(1)\n",
 		),
 		// The route lines and their page (nav-route-look.rs).
 		"routes" => nav(
@@ -370,33 +370,33 @@ fn env(name: &str) -> Env {
 				"Maps/RouteStrokes.lua",
 				"Maps/RouteSparkle.lua",
 				"Maps/RouteLines.lua",
-				&page("Polestar_Options/Maps/RouteOptions.lua"),
+				&page("PolestarPlus_Options/Maps/RouteOptions.lua"),
 			],
 			"stub.advance(1)\n",
 		),
 		// The UI stub, its own login, then the settings window's addon (ui-look-theme.rs); the game menu (Esc)
-		// exists before Polestar loads, as in the client (ui-game-menu.rs).
+		// exists before PolestarPlus loads, as in the client (ui-game-menu.rs).
 		"ui" => Env {
 			stubs: vec!["stub_ui.lua"],
 			before: "GameMenuFrame = CreateFrame(\"Frame\", \"GameMenuFrame\", UIParent)\nGameMenuFrame:SetSize(195, 248)\nGameMenuFrame:Hide()\n",
-			addons: vec![Addon::files("Polestar", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
+			addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml", "Theme/Theme.xml", "UI/UI.xml"])],
 			login: false,
-			prelude: "uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\n".into(),
+			prelude: "uistub.install()\nstub.login()\nPolestarPlus.UI.LoadOptions()\n".into(),
 		},
 		// The "ui" environment with our skins' folder loaded (the Atlas layout is in it since 0.4.3), for a setting
 		// only that layout draws.
 		"atlas" => {
 			let mut e = env("ui");
-			e.addons.push(Addon::name("Polestar_Skins"));
+			e.addons.push(Addon::name("PolestarPlus_Skins"));
 			e
 		}
 		// The whole addon with EllesmereUI installed before it loads (theme.rs).
 		"eui" => Env { before: "stub.withEllesmere()\n", ..env("world") },
 		// The whole addon with a guide that has a step for every dungeon in the route (Dungeons.ROUTE's, read from
 		// the settings' addon's list without it: the group's own list), registered before the settings window's
-		// addon loads, so Discovery > Dungeons has a row for each (Polestar_Options/Dungeons/Options.lua). Dungeons in
+		// addon loads, so Discovery > Dungeons has a row for each (PolestarPlus_Options/Dungeons/Options.lua). Dungeons in
 		// the route turned on first: held back as they ship (Core/Init.lua's switch), no row shows.
-		"dungeonroute" => Env { prelude: format!("Polestar.dungeonRoute = true\nstub.advance(1)\n{DUNGEON_ROUTE_GUIDE}\nassert(Polestar.UI.LoadOptions())\n"), ..env("world") },
+		"dungeonroute" => Env { prelude: format!("PolestarPlus.dungeonRoute = true\nstub.advance(1)\n{DUNGEON_ROUTE_GUIDE}\nassert(PolestarPlus.UI.LoadOptions())\n"), ..env("world") },
 		// The real QoL against tests/lua/stub_qol.lua's client and its fake Engine, Nav and Pins (qol.rs,
 		// qol-items.rs, ui-look-buttons.rs), with its rows (the settings' addon's QoL/Options.lua) and the Buttons
 		// page that sets the action buttons' looks. The whole addon's guide window can't draw the fake Engine's
@@ -405,14 +405,14 @@ fn env(name: &str) -> Env {
 			stubs: vec!["stub_qol.lua"],
 			before: "",
 			addons: vec![Addon::files(
-				"Polestar",
-				&["Core/Init.lua", "Core/Compat.lua", "Core/Hooks.lua", "Theme/Theme.xml", "QoL/QoL.xml", &page("Polestar_Options/QoL/Options.lua"), &page("Polestar_Options/QoL/ButtonsOptions.lua")],
+				"PolestarPlus",
+				&["Core/Init.lua", "Core/Compat.lua", "Core/Hooks.lua", "Theme/Theme.xml", "QoL/QoL.xml", &page("PolestarPlus_Options/QoL/Options.lua"), &page("PolestarPlus_Options/QoL/ButtonsOptions.lua")],
 			)],
 			login: true,
 			prelude: "stub.advance(1)\n".into(),
 		},
 		// The whole addon on the world stub, the settings window's addon loaded.
-		_ => Env { stubs: vec!["stub_world.lua"], before: "", addons: vec![Addon::name("Polestar")], login: true, prelude: "stub.advance(1)\nassert(Polestar.UI.LoadOptions())\n".into() },
+		_ => Env { stubs: vec!["stub_world.lua"], before: "", addons: vec![Addon::name("PolestarPlus")], login: true, prelude: "stub.advance(1)\nassert(PolestarPlus.UI.LoadOptions())\n".into() },
 	}
 }
 
@@ -477,7 +477,7 @@ fn reload_read(g: &Group, id: &str, saved: &str) -> Value {
 		stubs: r.e.stubs,
 		before: r.before,
 		addons: r.e.addons,
-		saved: vec![("Polestar".into(), saved.into())],
+		saved: vec![("PolestarPlus".into(), saved.into())],
 		login: r.e.login,
 		script: format!(
 			"{}__GROUP = (function() {} end)()\nlocal __e = __GROUP.probes[{}]\nif type(__e) == \"function\" then __e = {{ probe = __e }} end\nif __GROUP.setup then __GROUP.setup() end\nstub.advance(__GROUP.settle or 0.1)\nif __e.prepare then __e.prepare() end\nstub.advance(__GROUP.settle or 0.1)\nemit({{ read = __e.probe() }})",
@@ -519,7 +519,7 @@ fn reload_check(g: &Group, l: &Value) -> Option<String> {
 fn login_read(g: &Group, id: &str, key: &str, value: &Value) -> Value {
 	let r = ready(g);
 	let pre = format!(
-		"__GROUP = (function() {} end)()\nlocal __e = __GROUP.probes[{}]\nfor k, v in pairs(__e.with or {{}}) do Polestar.Set(k, v) end\nif __e.prepare then __e.prepare() end\nPolestar.Set({}, {})\n",
+		"__GROUP = (function() {} end)()\nlocal __e = __GROUP.probes[{}]\nfor k, v in pairs(__e.with or {{}}) do PolestarPlus.Set(k, v) end\nif __e.prepare then __e.prepare() end\nPolestarPlus.Set({}, {})\n",
 		g.src,
 		lua_string(id),
 		lua_string(key),
@@ -846,7 +846,7 @@ fn every_control_has_an_effect_check() {
 	}
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		login: true,
 		script: format!(
 			r#"
@@ -854,11 +854,11 @@ fn every_control_has_an_effect_check() {
 			-- Guides with steps for every dungeon this character may run (never a city dungeon of the other faction,
 			-- Engine.EnemyCityDungeon): each one's row on Discovery > Dungeons is a control too (dungeons in
 			-- the route turned on: held back as they ship, Core/Init.lua's switch).
-			Polestar.dungeonRoute = true
-			Polestar.Engine.GuideDungeons = function() return setmetatable({{}}, {{ __index = function(_, map) return not Polestar.Engine.EnemyCityDungeon(map) end }}) end
-			assert(Polestar.UI.LoadOptions())
+			PolestarPlus.dungeonRoute = true
+			PolestarPlus.Engine.GuideDungeons = function() return setmetatable({{}}, {{ __index = function(_, map) return not PolestarPlus.Engine.EnemyCityDungeon(map) end }}) end
+			assert(PolestarPlus.UI.LoadOptions())
 			{pending}
-			local O = Polestar.UI.Options
+			local O = PolestarPlus.UI.Options
 			local function labelOf(c) if type(c.label) == "function" then return c.label() end return c.label end
 			-- An id is due a check unless every control with it is pending.
 			local ids, seen, owes = {{}}, {{}}, {{}}

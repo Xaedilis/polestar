@@ -21,7 +21,7 @@ use crate::spawns::{SpawnOptions, DEFAULTS};
 use crate::tables::{self, Source};
 
 /// Bumped when the output for the same inputs changes (forge build's stage key).
-pub const VERSION: &str = "polestar-data 1";
+pub const VERSION: &str = "polestarplus-data 1";
 
 /// What the data build does with a placeholder name a player would read (#2614), one the corrections
 /// give no words.
@@ -242,7 +242,7 @@ pub struct Output {
 	pub corrections: Vec<crate::corrections::Entry>,
 }
 
-const QUESTIE_LICENSE: &str = "No license file in Questie/Questie or Questie/QuestieDB; CurseForge lists GPL-3.0, and the maintainers ask that it be treated as all rights reserved (https://github.com/Questie/Questie/issues/4447). Read from the local install; facts only (quest, NPC, object and item facts, no code or text) ship in Polestar's packs, credited here, and come out if the maintainers ask (data build --no-questie).";
+const QUESTIE_LICENSE: &str = "No license file in Questie/Questie or Questie/QuestieDB; CurseForge lists GPL-3.0, and the maintainers ask that it be treated as all rights reserved (https://github.com/Questie/Questie/issues/4447). Read from the local install; facts only (quest, NPC, object and item facts, no code or text) ship in PolestarPlus's packs, credited here, and come out if the maintainers ask (data build --no-questie).";
 
 /// Id-keyed table, one entry per line.
 pub fn serialize_table(o: &Obj) -> String {
@@ -375,7 +375,7 @@ fn so(v: &Option<String>) -> V {
 
 pub fn run(o: &Options, log: &dyn Fn(&str)) -> Result<Output, String> {
 	let t0 = std::time::Instant::now();
-	let times = std::env::var_os("POLESTAR_DATA_TIMES").is_some();
+	let times = std::env::var_os("POLESTARPLUS_DATA_TIMES").is_some();
 	let lap = |what: &str| {
 		if times {
 			eprintln!("[{:.2}s] {what}", t0.elapsed().as_secs_f64())
@@ -1053,10 +1053,10 @@ pub fn run(o: &Options, log: &dyn Fn(&str)) -> Result<Output, String> {
 	}
 	if !recordings.is_empty() {
 		sources.push(obj_of(vec![
-			("name", s("Polestar recordings")),
+			("name", s("PolestarPlus recordings")),
 			("url", V::Null),
 			("revision", s(&revision)),
-			("license", s("Polestar original work")),
+			("license", s("PolestarPlus original work")),
 			("copyright", V::Null),
 			("sessions", arr(recordings.names().map(s).collect())),
 		]));

@@ -31,13 +31,13 @@ const PLAY: &str = r#"
 ${loads}
 stub.login()
 stub.fire("QUEST_LOG_UPDATE")
-Polestar.Set("behavior.autoAccept", false)
-Polestar.Set("behavior.autoTurnin", false)
-Polestar.Set("behavior.groupQuests", "skip")
-local E, G, w = Polestar.Engine, Polestar.Guides, stub.world
+PolestarPlus.Set("behavior.autoAccept", false)
+PolestarPlus.Set("behavior.autoTurnin", false)
+PolestarPlus.Set("behavior.groupQuests", "skip")
+local E, G, w = PolestarPlus.Engine, PolestarPlus.Guides, stub.world
 local ENDS, LEFTS = {}, {}
-Polestar.On("GUIDE_END", function(id, i) ENDS[#ENDS + 1] = { id = id, undone = i.undone } end)
-Polestar.On("GUIDE_STEPS_LEFT", function(id, i) LEFTS[#LEFTS + 1] = { id = id, left = i.left } end)
+PolestarPlus.On("GUIDE_END", function(id, i) ENDS[#ENDS + 1] = { id = id, undone = i.undone } end)
+PolestarPlus.On("GUIDE_STEPS_LEFT", function(id, i) LEFTS[#LEFTS + 1] = { id = id, left = i.left } end)
 E.SetGuide(@ID@)
 stub.advance(3)
 local g = G.Get(@ID@)
@@ -109,7 +109,7 @@ local function satisfy(s, again)
 				if goal.location then w.setZone(goal.location, goal.location) end
 			elseif t == "getfp" then
 				-- The flight map records the node (Nav/Travel.lua) as the game shows it.
-				local f = Polestar.CharState().flags
+				local f = PolestarPlus.CharState().flags
 				f.taxi = type(f.taxi) == "table" and f.taxi or {}
 				if goal.node then f.taxi[goal.node] = true end
 				w.taxi(goal.npc or 0, goal.location); w.close()
@@ -204,7 +204,7 @@ fn every_leveling_guide_ends_when_its_last_step_is_done_ahead_of_the_live_step()
 	let sources: Vec<(&str, &str)> = texts.iter().map(|(f, t)| (f.as_str(), t.as_str())).collect();
 	let compiled = compile_with(&sources, &data, None);
 	let pack = write_test_pack(&compiled.guides, &data, &our_manifest());
-	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"Polestar_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
+	let lines: Vec<String> = pack.scripts.iter().map(|f| format!("assert(loadfile({}))(\"PolestarPlus_Guides\", ns)", serde_json::to_string(f).unwrap())).collect();
 	let loads = format!("do local ns = {{}}\n{}\nend", lines.join("\n"));
 	let mut maps = String::new();
 	for era in ["forever", "era"] {
@@ -287,7 +287,7 @@ fn every_leveling_guide_ends_when_its_last_step_is_done_ahead_of_the_live_step()
 				f = faction
 			);
 			let script = PLAY.replace("${loads}", &loads).replace("@ID@", &serde_json::to_string(&id).unwrap());
-			let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("Polestar")], script, ..Default::default() });
+			let out = emitted(&RunAddon { stubs: vec!["stub_world.lua"], before, addons: vec![Addon::name("PolestarPlus")], script, ..Default::default() });
 			let r: Value = out.into_iter().next().unwrap_or(Value::Null);
 			let kinds: Vec<String> = r["kinds"].as_array().map(|a| a.iter().map(|k| k.as_str().unwrap_or("").to_string()).collect()).unwrap_or_default();
 			let who = format!("{id} ({race} {class})");
@@ -321,7 +321,7 @@ fn every_leveling_guide_ends_when_its_last_step_is_done_ahead_of_the_live_step()
 		}
 	}
 	let report = rows.join("\n");
-	let _ = std::fs::write(std::env::temp_dir().join("polestar-guides-end.txt"), &report);
+	let _ = std::fs::write(std::env::temp_dir().join("polestarplus-guides-end.txt"), &report);
 	eprintln!("{report}");
 	assert!(fails.is_empty(), "{}", fails.join("\n"));
 }

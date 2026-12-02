@@ -14,11 +14,11 @@ w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 42.5, 36.0)
 w.setLevel(${o.level})
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/lvl", pack = "test", title = "Leveling", category = "Leveling", minLevel = 1, maxLevel = 60,
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.Set("behavior.suggestFrom", "test")
+PolestarPlus.RegisterGuide({ id = "test/lvl", pack = "test", title = "Leveling", category = "Leveling", minLevel = 1, maxLevel = 60,
 	steps = { { goals = { { t = "goto", map = 1429, x = 70, y = 70 } } } } })
-local D = Polestar.Dungeons
+local D = PolestarPlus.Dungeons
 D.IsEnabled = function() return true end
 D.List = function()
 	return { { key = "hall", name = "The Hall", kind = "dungeon", minLevel = ${o.floor}, maxLevel = ${o.floor + 8}, floor = ${o.floor}, quests = { A = 1, H = 0 } } }
@@ -34,9 +34,9 @@ end
 D.PreDone = function() return ${o.done === false ? 'false' : 'true'} end
 D.Giver = function(pq) if pq.id == 71 then return { kind = "npc", id = 241, name = "Brother Anton", map = 1429, x = 42.2, y = 35.4 } end end
 stub.login()
-Polestar.Set("behavior.whileHereDungeons", ${o.on ? 'true' : 'false'}); Polestar.Set("behavior.whileHereTurnins", true); Polestar.Set("ui.shown", true)
+PolestarPlus.Set("behavior.whileHereDungeons", ${o.on ? 'true' : 'false'}); PolestarPlus.Set("behavior.whileHereTurnins", true); PolestarPlus.Set("ui.shown", true)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-local E = Polestar.Engine
+local E = PolestarPlus.Engine
 E.OpenTab("test/lvl", true)
 stub.advance(0.6); stub.advance(0.6)
 local here = {}
@@ -46,7 +46,7 @@ end
 emit({ here = here })`;
 
 const run = (o) => {
-	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(o) }).emitted[0];
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['PolestarPlus'], script: script(o) }).emitted[0];
 	return { here: Array.isArray(out.here) ? out.here : Object.values(out.here || {}) };
 };
 
@@ -83,14 +83,14 @@ test("a chain's first open quest shows in its place, once its own prerequisites 
 test('after a hand-in the list builds again one dungeon a call, the last list standing meanwhile', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua'],
-		addons: ['Polestar'],
+		addons: ['PolestarPlus'],
 		login: true,
 		script: `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 42.5, 36.0)
 w.setLevel(20)
-local D = Polestar.Dungeons
+local D = PolestarPlus.Dungeons
 D.IsEnabled = function() return true end
 local keys = { "hall", "keep", "vault" }
 D.List = function()

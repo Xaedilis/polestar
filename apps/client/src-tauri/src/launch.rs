@@ -43,7 +43,7 @@ impl Launch {
 			return true;
 		}
 		if self.hidden {
-			eprintln!("Polestar Client: started into the tray");
+			eprintln!("PolestarPlus Client: started into the tray");
 			return false;
 		}
 		show(app, "launch");
@@ -52,7 +52,7 @@ impl Launch {
 }
 
 fn show(app: &AppHandle, why: &str) {
-	eprintln!("Polestar Client: window shown ({why})");
+	eprintln!("PolestarPlus Client: window shown ({why})");
 	tray::show_main(app);
 }
 

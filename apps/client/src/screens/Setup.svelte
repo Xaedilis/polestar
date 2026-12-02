@@ -72,7 +72,7 @@
 			<div class="polaris"><Emblem size={56} glow target /></div>
 			<div class="titles">
 				<h1 in:rise={{ y: 10, duration: 420 }}>Find World of Warcraft: Forever</h1>
-				<p class="note" in:rise={{ y: 8, delay: 60, duration: 420 }}>Polestar Client installs and updates Polestar's addons in the game folder. It reads nothing outside it.</p>
+				<p class="note" in:rise={{ y: 8, delay: 60, duration: 420 }}>PolestarPlus Client installs and updates PolestarPlus's addons in the game folder. It reads nothing outside it.</p>
 			</div>
 		</div>
 	</Band>
@@ -96,7 +96,7 @@
 					<p class="note">Looking for the game on this PC…</p>
 				</div>
 			{:else if game.candidates.length > 0}
-				<p class="note intro" in:rise>{saved ? 'Polestar Client found these on this PC instead. Pick the one you play on:' : game.candidates.length === 1 ? 'Found on this PC:' : 'Found on this PC. Pick the one you play on:'}</p>
+				<p class="note intro" in:rise>{saved ? 'PolestarPlus Client found these on this PC instead. Pick the one you play on:' : game.candidates.length === 1 ? 'Found on this PC:' : 'Found on this PC. Pick the one you play on:'}</p>
 				<div class="cards" role="radiogroup" aria-label="WoW: Forever installs">
 					{#each game.candidates as c, i (c.dir)}
 						{@const on = game.dir === c.dir}
@@ -132,7 +132,7 @@
 			{:else}
 				<div class="locate" in:rise>
 					<h2>{saved ? 'And no other install turned up' : "We couldn't find WoW: Forever on this PC"}</h2>
-					<p class="note">Show Polestar Client where you installed it: the World of Warcraft folder itself, or the <span class="code">_forever_</span> folder inside it.</p>
+					<p class="note">Show PolestarPlus Client where you installed it: the World of Warcraft folder itself, or the <span class="code">_forever_</span> folder inside it.</p>
 					<button class="btn primary" onclick={locate} disabled={busy}><Glyph name="folder" size={13} color="var(--onAccent)" />Locate your World of Warcraft folder</button>
 				</div>
 			{/if}

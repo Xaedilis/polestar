@@ -17,7 +17,7 @@ const NVIDIA_GBM: u32 = 560;
 /// Chooses the renderer; call first thing in `main`, before any thread starts.
 pub fn choose() {
 	let text = pick();
-	eprintln!("Polestar Client rendering: {text}");
+	eprintln!("PolestarPlus Client rendering: {text}");
 	let _ = RENDERER.set(text);
 }
 

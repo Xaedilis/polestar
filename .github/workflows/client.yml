@@ -1,11 +1,11 @@
 name: Client release
 
-# A tag `client-v<version>` (e.g. client-v0.1.0) builds Polestar Client
+# A tag `client-v<version>` (e.g. client-v0.1.0) builds PolestarPlus Client
 # (apps/client) for Linux x64 and arm64 (AppImage, deb), Windows x64 (msi; it
 # also runs on Windows on Arm) and macOS (universal dmg for
 # Apple silicon and Intel) and attaches them, with the updater's signatures and
 # latest.json, to a DRAFT release. The maintainer publishes it (not as the
-# repo's "latest", which stays Polestar's); the app's updater only sees
+# repo's "latest", which stays PolestarPlus's); the app's updater only sees
 # published, non-prerelease client-v* releases.
 #
 # The Linux builds hold no secrets: they build unsigned with a read-only token.
@@ -427,4 +427,4 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#client-v}"
           gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --draft --verify-tag --latest=false \
-            --title "Polestar Client $version (beta)" --notes-file notes.md
+            --title "PolestarPlus Client $version (beta)" --notes-file notes.md

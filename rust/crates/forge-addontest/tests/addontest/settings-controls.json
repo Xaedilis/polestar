@@ -1,14 +1,14 @@
 {
  "_about": "Every control of the settings window in a release (its setting key, its binding's action, or the English label of a control without either), with where that release showed it. tests/addontest/settings-coverage.rs fails when one is no longer reachable in the settings window. A release's list is checked once this build is that release or later. Written from each release's own window (every page, tab and section it registered).",
  "_retired": {
-		"qol.trainAll": "0.3.7.1 removed trainer bulk purchases (Train All); a saved value is ignored and Polestar never buys at a trainer",
+		"qol.trainAll": "0.3.7.1 removed trainer bulk purchases (Train All); a saved value is ignored and PolestarPlus never buys at a trainer",
 		"qol.trainAllButton": "0.3.7.1 removed trainer bulk purchases (Train All button)",
 		"maps.flightArcade": "0.4.3 replaced Freedoom Arcade's offer on flights with the flight game picker (arcade.game); a profile that had the offer off offers no game",
 		"ui.pickerFaction": "0.4.0 removed the guide menu's faction filter (#2462): the menu lists the character's own side only; a saved value is ignored"
 	},
 	"0.3.6": [
   {
-   "id": "action:CLICK PolestarHearthButton:LeftButton",
+   "id": "action:CLICK PolestarPlusHearthButton:LeftButton",
    "kind": "binding",
    "label": "Use Hearthstone",
    "at": [
@@ -16,7 +16,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarQuestItemButton:LeftButton",
+   "id": "action:CLICK PolestarPlusQuestItemButton:LeftButton",
    "kind": "binding",
    "label": "Use quest item",
    "at": [
@@ -24,7 +24,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarRareButton:LeftButton",
+   "id": "action:CLICK PolestarPlusRareButton:LeftButton",
    "kind": "binding",
    "label": "Target rare",
    "at": [
@@ -32,7 +32,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarStepButton:LeftButton",
+   "id": "action:CLICK PolestarPlusStepButton:LeftButton",
    "kind": "binding",
    "label": "Use the step button",
    "at": [
@@ -40,7 +40,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarTargetButton:LeftButton",
+   "id": "action:CLICK PolestarPlusTargetButton:LeftButton",
    "kind": "binding",
    "label": "Target quest mob",
    "at": [
@@ -48,7 +48,7 @@
    ]
   },
   {
-   "id": "action:CLICK PolestarTravelButton:LeftButton",
+   "id": "action:CLICK PolestarPlusTravelButton:LeftButton",
    "kind": "binding",
    "label": "Use the travel button",
    "at": [
@@ -56,7 +56,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_FOCUS",
+   "id": "action:POLESTARPLUS_FOCUS",
    "kind": "binding",
    "label": "Browse the guide with the gamepad",
    "at": [
@@ -64,7 +64,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_MENU",
+   "id": "action:POLESTARPLUS_MENU",
    "kind": "binding",
    "label": "Open the guide menu",
    "at": [
@@ -72,7 +72,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_NEXT",
+   "id": "action:POLESTARPLUS_NEXT",
    "kind": "binding",
    "label": "Next step",
    "at": [
@@ -80,7 +80,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_NEXT_WAYPOINT",
+   "id": "action:POLESTARPLUS_NEXT_WAYPOINT",
    "kind": "binding",
    "label": "Next waypoint",
    "at": [
@@ -88,15 +88,15 @@
    ]
   },
   {
-   "id": "action:POLESTAR_OPTIONS",
+   "id": "action:POLESTARPLUS_OPTIONS",
    "kind": "binding",
-   "label": "Open Polestar settings",
+   "label": "Open PolestarPlus settings",
    "at": [
     "Gamepad > Key bindings > Windows"
    ]
   },
   {
-   "id": "action:POLESTAR_PREV",
+   "id": "action:POLESTARPLUS_PREV",
    "kind": "binding",
    "label": "Previous step",
    "at": [
@@ -104,7 +104,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_PREV_WAYPOINT",
+   "id": "action:POLESTARPLUS_PREV_WAYPOINT",
    "kind": "binding",
    "label": "Previous waypoint",
    "at": [
@@ -112,7 +112,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_REOPEN_TAB",
+   "id": "action:POLESTARPLUS_REOPEN_TAB",
    "kind": "binding",
    "label": "Reopen closed tab",
    "at": [
@@ -120,7 +120,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_REPORT",
+   "id": "action:POLESTARPLUS_REPORT",
    "kind": "binding",
    "label": "Report a problem",
    "at": [
@@ -128,7 +128,7 @@
    ]
   },
   {
-   "id": "action:POLESTAR_TOGGLE",
+   "id": "action:POLESTARPLUS_TOGGLE",
    "kind": "binding",
    "label": "Toggle guide window",
    "at": [
@@ -341,7 +341,7 @@
   {
    "id": "gamepad.navigate",
    "kind": "toggle",
-   "label": "Navigate Polestar's windows",
+   "label": "Navigate PolestarPlus's windows",
    "at": [
     "Gamepad > Navigation > Your gamepad"
    ]
@@ -1134,7 +1134,7 @@
   {
    "id": "party.chatHideOthers",
    "kind": "toggle",
-   "label": "Hide other players' Polestar lines",
+   "label": "Hide other players' PolestarPlus lines",
    "at": [
     "Questing > Quests > Group"
    ]
@@ -1150,7 +1150,7 @@
   {
    "id": "party.chatOnlyNeeded",
    "kind": "toggle",
-   "label": "Only when someone in the party doesn't have Polestar",
+   "label": "Only when someone in the party doesn't have PolestarPlus",
    "at": [
     "Questing > Quests > Group"
    ]
@@ -1784,7 +1784,7 @@
   {
    "id": "rares.founder",
    "kind": "toggle",
-   "label": "Say when Polestar's founder is nearby",
+   "label": "Say when PolestarPlus's founder is nearby",
    "at": [
     "Discovery > Rares > When a rare shows up"
    ]
@@ -2248,9 +2248,9 @@
  ],
  "0.3.7": [
   {
-   "id": "action:POLESTAR_HIDE",
+   "id": "action:POLESTARPLUS_HIDE",
    "kind": "binding",
-   "label": "Hide/show Polestar",
+   "label": "Hide/show PolestarPlus",
    "at": [
     "Gamepad > Key bindings > The guide"
    ]
@@ -2348,7 +2348,7 @@
   {
    "id": "update.card",
    "kind": "toggle",
-   "label": "Tell me when a newer Polestar is out",
+   "label": "Tell me when a newer PolestarPlus is out",
    "at": [
     "Guide > Window > What it shows"
    ]
@@ -2356,7 +2356,7 @@
   {
    "id": "update.probe",
    "kind": "toggle",
-   "label": "Ask other players' Polestar which version it is",
+   "label": "Ask other players' PolestarPlus which version it is",
    "at": [
     "Questing > Quests > Group"
    ]

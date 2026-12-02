@@ -1,4 +1,4 @@
-//! Navigation (addon/Polestar/Nav): target model, arrow geometry and states, minimap projection, world map
+//! Navigation (addon/PolestarPlus/Nav): target model, arrow geometry and states, minimap projection, world map
 //! pins, TomTom/Blizzard bridges, live settings. Runs the real Core/Init.lua + Nav/Nav.xml against
 //! tests/lua/stub_nav.lua.
 
@@ -8,9 +8,9 @@ use std::f64::consts::PI;
 
 // Shared Lua locals for every script.
 const PRELUDE: &str = r#"
-local N = Polestar.Nav
+local N = PolestarPlus.Nav
 local A = N.arrow
-local Pins = Polestar.Pins
+local Pins = PolestarPlus.Pins
 local function targetPin() return Pins.GetMinimapFrames("nav.target")[1] end
 local nav = stub.nav
 local function target(wx, wy, label)
@@ -31,7 +31,7 @@ local function pinPoint()
 end
 "#;
 
-const COMPASS: &str = "Polestar.Set(\"nav.navRouting\", false)\n";
+const COMPASS: &str = "PolestarPlus.Set(\"nav.navRouting\", false)\n";
 
 fn run(script: &str) -> Value {
 	run_scene(&["Core/Init.lua", "Nav/Nav.xml"], "", script)
@@ -46,7 +46,7 @@ fn themed_compass(script: &str) -> Value {
 }
 
 fn run_scene(files: &[&str], mode: &str, script: &str) -> Value {
-	emitted(&RunAddon { stubs: vec!["stub_nav.lua"], addons: vec![Addon::files("Polestar", files)], login: true, script: format!("{PRELUDE}{mode}{script}"), ..Default::default() }).remove(0)
+	emitted(&RunAddon { stubs: vec!["stub_nav.lua"], addons: vec![Addon::files("PolestarPlus", files)], login: true, script: format!("{PRELUDE}{mode}{script}"), ..Default::default() }).remove(0)
 }
 
 fn num(v: &Value) -> f64 {
@@ -100,7 +100,7 @@ fn arrow_points_at_the_target_relative_to_facing_in_all_four_quadrants_in_both_s
 		}
 		local out = {}
 		for _, style in ipairs({ "3d", "flat" }) do
-			Polestar.Set("nav.arrowStyle", style)
+			PolestarPlus.Set("nav.arrowStyle", style)
 			for _, c in ipairs(cases) do
 				nav.facing = c[4]
 				target(c[2], c[3])
@@ -186,7 +186,7 @@ fn leaving_enemy_ground_does_not_point_the_player_back_into_town() {
 		r#"
 		nav.useGameGround()
 		nav.faction = "Horde"
-		Polestar.Set("nav.travel", false)
+		PolestarPlus.Set("nav.travel", false)
 		-- An Alliance boundary near Stormwind. The same waypoint stays on the safe side
 		-- while the player passes it, steps onto enemy ground and turns back out.
 		local wx, edge = -8143-1/3, 600
@@ -222,8 +222,8 @@ fn turning_onto_a_tangent_beside_enemy_ground_eases_as_on_friendly_ground() {
 	let out = run_compass(
 		r#"
 		nav.useGameGround()
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("nav.arrowStyle", "flat")
+		PolestarPlus.Set("nav.travel", false)
+		PolestarPlus.Set("nav.arrowStyle", "flat")
 		nav.maps[1429] = { c = 0, top = -8100, bottom = -8200, left = 700, right = 500 }
 		local x, y = -8133-1/3+.551, 590 -- just outside the shoulder margin along Stormwind's edge
 		local tx, ty = nav.Compat.WorldToMap(0, x, y-12, 1429)
@@ -321,7 +321,7 @@ fn the_3d_arrow_cross_fades_the_two_frames_either_side_of_its_heading_by_where_t
 		end
 		stub.advance(1)
 		r.stillCalls = calls
-		Polestar.Set("nav.arrowStyle", "flat")
+		PolestarPlus.Set("nav.arrowStyle", "flat")
 		r.flat = { A.sheet:IsShown(), A.sheet2:IsShown(), A.sheetSpec:IsShown(), A.sheetSpec2:IsShown() }
 		emit(r)"#,
 	);
@@ -537,16 +537,16 @@ fn switching_nav_arrowstyle_live_keeps_heading_colour_and_the_arrived_state() {
 		target(0, 100)                      -- west: heading +90 degrees
 		stub.advance(1)
 		r.solid = snap()
-		Polestar.Set("nav.arrowStyle", "flat")
+		PolestarPlus.Set("nav.arrowStyle", "flat")
 		r.flat = snap()
-		Polestar.Set("nav.arrowStyle", "3d")
+		PolestarPlus.Set("nav.arrowStyle", "3d")
 		r.back = snap()
 		nav.place(0, 96)                    -- arrive
 		stub.advance(0.2)
 		r.arrived3d = snap()
-		Polestar.Set("nav.arrowStyle", "flat")
+		PolestarPlus.Set("nav.arrowStyle", "flat")
 		r.arrivedFlat = snap()
-		r.default = Polestar.GetDefault("nav.arrowStyle")
+		r.default = PolestarPlus.GetDefault("nav.arrowStyle")
 		emit(r)"#,
 	);
 	assert_eq!(out["default"], "skin", "the skin's arrow by default: the 3D one in the house style");
@@ -595,7 +595,7 @@ fn in_metres_the_arrow_redraws_its_distance_at_once_without_waiting_for_it_to_ch
 		target(300, 400)                   -- 500 yd
 		stub.advance(0.2)
 		local yards = A.distText:GetText()
-		Polestar.Set("nav.distanceUnit", "metres")
+		PolestarPlus.Set("nav.distanceUnit", "metres")
 		emit({ yards = yards, metres = A.distText:GetText() })"#,
 	);
 	assert_eq!(out, json!({ "yards": "500 yd", "metres": "457 m" }));
@@ -606,7 +606,7 @@ fn era_frame_targets_convert_through_the_registered_era_bounds() {
 	let out = run_compass(
 		r#"
 		-- Era frame of map 9000 is offset from the live one: era (50, 50) is world (30, -40).
-		Polestar.RegisterMapFrames({ era = { [9000] = { c = 0, top = 1030, bottom = -970, left = 960, right = -1040 } } })
+		PolestarPlus.RegisterMapFrames({ era = { [9000] = { c = 0, top = 1030, bottom = -970, left = 960, right = -1040 } } })
 		N.SetTarget(9000, 50, 50, "Era point", "e")
 		local era = N.GetDistance()
 		local _, _, rel = N.Sample()
@@ -624,7 +624,7 @@ fn reaching_the_target_switches_to_the_arrived_state_with_hysteresis_one_chime_a
 	let out = run_compass(
 		r#"
 		local seen, arrivals = {}, 0
-		Polestar.On("NAV_ARRIVED", function(t) if t == N.GetTarget() then arrivals = arrivals + 1 end end)
+		PolestarPlus.On("NAV_ARRIVED", function(t) if t == N.GetTarget() then arrivals = arrivals + 1 end end)
 		target(20, 0)
 		stub.advance(0.2)
 		seen[#seen + 1] = { A.GetMode(), A.distText:GetText(), #stub.sounds }
@@ -637,7 +637,7 @@ fn reaching_the_target_switches_to_the_arrived_state_with_hysteresis_one_chime_a
 		nav.place(0, 0)                    -- 20 yd: travelling again
 		stub.advance(0.2)
 		seen[#seen + 1] = { A.GetMode(), A.distText:GetText(), A.ring:IsShown() }
-		Polestar.Set("nav.arrivalSound", false)
+		PolestarPlus.Set("nav.arrivalSound", false)
 		nav.place(18, 0)
 		stub.advance(0.2)
 		seen[#seen + 1] = { A.GetMode(), #stub.sounds }
@@ -927,7 +927,7 @@ fn a_guard_post_on_the_ground_approach_refuses_nothing_and_leaves_the_flight_and
 		local direct = { N.Sample(), #N.GetRouteGeometry().legs }
 		hubs[0] = nil
 		nav.useTravelWorld()
-		Polestar.CharState().flags.taxi = { [1] = true, [2] = true }
+		PolestarPlus.CharState().flags.taxi = { [1] = true, [2] = true }
 		nav.place(0, 600)
 		target(0, -780)
 		local function pathCounts()
@@ -967,13 +967,13 @@ fn during_the_catch_up_the_arrow_shows_an_hourglass_turning_over_then_comes_back
 		local function tex(t) return (t:GetTexture() or ""):match("([^\\]+)$") end
 		target(300, 400)
 		stub.advance(0.2)
-		Polestar.Fire("CATCH_UP", true)
+		PolestarPlus.Fire("CATCH_UP", true)
 		local busy = { glass = A.glass:IsShown(), dial = A.dial:GetAlpha(), text = A.distText:GetAlpha(), tex = tex(A.glassBody), sand = tex(A.glassSand), busy = A.IsBusy() }
 		stub.advance(0.3)
 		local upright = A.glassBody:GetRotation()
 		stub.advance(0.35)
 		local turning = A.glassBody:GetRotation()
-		Polestar.Fire("CATCH_UP", false)
+		PolestarPlus.Fire("CATCH_UP", false)
 		emit({ busy = busy, upright = upright, turning = turning, after = { glass = A.glass:IsShown(), dial = A.dial:GetAlpha(), text = A.distText:GetAlpha(), busy = A.IsBusy() } })"#,
 	);
 	assert_eq!(out["busy"], json!({ "glass": true, "dial": 0, "text": 0, "tex": "hourglass", "sand": "hourglass-sand", "busy": true }));
@@ -993,22 +993,22 @@ fn the_skins_darts_the_skin_s_arrow_by_default_accent_far_and_arrival_green_with
 		target(300, 400)
 		stub.advance(0.2)
 		out.house = A.GetStyle()
-		Polestar.Set("ui.skin", "halo")
+		PolestarPlus.Set("ui.skin", "halo")
 		stub.advance(0.2)
 		out.halo = { style = A.GetStyle(), dart = A.dart:IsShown(), sheet = A.sheet:IsShown(), tint = rgb(A.dart), edge = rgb(A.dartEdge) }
 		nav.place(300, 360)                -- 40 yd away: inside 40 m
 		stub.advance(0.2)
 		out.haloNear = { tint = rgb(A.dart), edge = rgb(A.dartEdge) }
-		Polestar.Set("ui.skin", "hearth")
+		PolestarPlus.Set("ui.skin", "hearth")
 		nav.place(300, 0)
 		stub.advance(0.2)
 		out.bliz = { style = A.GetStyle(), tex = tex(A.dart), tint = rgb(A.dart), edge = rgb(A.dartEdge) }
 		-- The game's looks draw Hearth's design with their own dart (WoW Forever's: its quest arrow), in its own colours.
-		Polestar.Theme._testShowHidden = true
-		Polestar.Set("ui.skin", "forever")
+		PolestarPlus.Theme._testShowHidden = true
+		PolestarPlus.Set("ui.skin", "forever")
 		stub.advance(0.2)
 		out.lookFar = { style = A.GetStyle(), atlas = A.dart:GetAtlas(), tint = rgb(A.dart), edge = A.dartEdge:IsShown() }
-		Polestar.Set("ui.skin", "hearth")
+		PolestarPlus.Set("ui.skin", "hearth")
 		stub.advance(0.2)
 		nav.place(300, 360)
 		stub.advance(0.2)
@@ -1018,12 +1018,12 @@ fn the_skins_darts_the_skin_s_arrow_by_default_accent_far_and_arrival_green_with
 		out.arrived = { mode = A.GetMode(), ring = A.skinRing:IsShown(), houseRing = A.ring:IsShown(), check = A.skinCheck:IsShown(), dart = A.dart:IsShown() }
 		stub.advance(0.7)
 		out.checked = A.skinCheck:IsShown()
-		Polestar.Set("nav.arrowStyle", "flat")
+		PolestarPlus.Set("nav.arrowStyle", "flat")
 		out.flat = A.GetStyle()
-		Polestar.Set("nav.arrowStyle", "skin")
+		PolestarPlus.Set("nav.arrowStyle", "skin")
 		out.looks = {}
 		for _, k in ipairs({ "forever", "blizzard", "classic" }) do
-			Polestar.Set("ui.skin", k)
+			PolestarPlus.Set("ui.skin", k)
 			out.looks[#out.looks + 1] = A.GetStyle()
 		end
 		emit(out)"#,
@@ -1055,24 +1055,24 @@ fn the_skins_darts_the_skin_s_arrow_by_default_accent_far_and_arrival_green_with
 	assert_eq!(out["looks"], json!(["hearth", "hearth", "hearth"]), "the game's looks draw Hearth's design");
 }
 
-// Skin API 2: a skin's own dart and its edge (media.dart, media.dartEdge) stand in for Polestar's in the skin
+// Skin API 2: a skin's own dart and its edge (media.dart, media.dartEdge) stand in for PolestarPlus's in the skin
 // arrow styles, tinted like the house dart (never the baked gold, even on a game look's base); the next skin's dart
 // is its own again (WoW Forever's quest arrow, with no edge).
 #[test]
-fn a_skin_s_own_dart_and_edge_stand_in_for_polestar_s_tinted_never_the_baked_gold() {
+fn a_skin_s_own_dart_and_edge_stand_in_for_polestarplus_s_tinted_never_the_baked_gold() {
 	let out = themed_compass(
 		r#"
 		local function rgb(t) local r, g, b = t:GetVertexColor() return { r, g, b } end
 		local function tex(t) return (t:GetTexture() or ""):match("([^\\]+)$") end
-		local ok, why = Polestar.Theme.RegisterSkin("darts", { name = "Darts", addon = "Test", base = "forever",
+		local ok, why = PolestarPlus.Theme.RegisterSkin("darts", { name = "Darts", addon = "Test", base = "forever",
 			media = { dart = "Interface\\AddOns\\Test\\my-dart", dartEdge = "Interface\\AddOns\\Test\\my-edge" } })
 		target(300, 400)
 		stub.advance(0.2)
-		Polestar.Set("ui.skin", "darts")
+		PolestarPlus.Set("ui.skin", "darts")
 		nav.place(300, 0)
 		stub.advance(0.2)
 		local far = { ok = ok, style = A.GetStyle(), tex = tex(A.dart), edge = tex(A.dartEdge), white = table.concat(rgb(A.dart), ",") == "1,1,1" }
-		Polestar.Set("ui.skin", "forever")
+		PolestarPlus.Set("ui.skin", "forever")
 		stub.advance(0.2)
 		emit({ far = far, back = { atlas = A.dart:GetAtlas(), edge = A.dartEdge:IsShown() } })"#,
 	);
@@ -1083,14 +1083,14 @@ fn a_skin_s_own_dart_and_edge_stand_in_for_polestar_s_tinted_never_the_baked_gol
 // The game's looks draw their own waypoint arrow and map pins, through the parts a skin addon gives (Skin API 2's
 // media, read by Theme.SkinMedia; Theme/Looks/Parts.lua): Classic the world map's arrow (the vanilla silver arrow,
 // the client's sharpest) and the minimap's dark disc, WoW Forever its quest arrow and the campaign quest's shield,
-// Blizzard Polestar's own dart in the damage meter's light grey (its accent), edged in its black, and the quest
+// Blizzard PolestarPlus's own dart in the damage meter's light grey (its accent), edged in its black, and the quest
 // marker. The client's darts show in their own colours with no edge while far; every dart is tinted up close and in
-// the player's own arrow colour. Every look's dart points straight up, as Polestar's does, so each turns by the
+// the player's own arrow colour. Every look's dart points straight up, as PolestarPlus's does, so each turns by the
 // heading alone, with no offset of its own (up, a quarter right, right). The client's art sits in a margin of its
-// own, so each of its parts is drawn larger than its square to show at Polestar's size. Polestar's own look, Hearth
-// and a skin addon keep theirs: a skin on a game look's base draws its own parts, or Polestar's where it brings none.
+// own, so each of its parts is drawn larger than its square to show at PolestarPlus's size. PolestarPlus's own look, Hearth
+// and a skin addon keep theirs: a skin on a game look's base draws its own parts, or PolestarPlus's where it brings none.
 #[test]
-fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_polestar_hearth_and_skin_addons_keep_theirs() {
+fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_polestarplus_hearth_and_skin_addons_keep_theirs() {
 	let out = themed_compass(
 		r#"
 		local function rgb(t) local r, g, b = t:GetVertexColor() return string.format("%.2f,%.2f,%.2f", r, g, b) end
@@ -1107,10 +1107,10 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 		local out = {}
 		target(300, 400)
 		stub.advance(0.2)
-		out.polestar = look()
-		Polestar.Theme._testShowHidden = true
+		out.polestarplus = look()
+		PolestarPlus.Theme._testShowHidden = true
 		for _, k in ipairs({ "hearth", "blizzard", "classic", "forever" }) do -- the files first: see the turn below
-			Polestar.Set("ui.skin", k)
+			PolestarPlus.Set("ui.skin", k)
 			stub.advance(0.2)
 			out[k] = look()
 		end
@@ -1118,16 +1118,16 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 		stub.advance(0.2)
 		out.near = look()
 		nav.place(300, 0)
-		Polestar.Set("nav.arrowColor", { 0.2, 0.6, 1 })
+		PolestarPlus.Set("nav.arrowColor", { 0.2, 0.6, 1 })
 		stub.advance(0.2)
 		out.own = look()
-		Polestar.Set("nav.arrowColor", nil)
+		PolestarPlus.Set("nav.arrowColor", nil)
 		-- The turn: a sandbox dial (the arrow's own paint, on the arrow's own frame) at three headings, each look's
-		-- dart against Polestar's (the files first: the stub's SetTexture leaves an atlas set before it standing).
-		local d, lk = A.BuildDial(PolestarNavArrow), A.ReadLook({})
+		-- dart against PolestarPlus's (the files first: the stub's SetTexture leaves an atlas set before it standing).
+		local d, lk = A.BuildDial(PolestarPlusNavArrow), A.ReadLook({})
 		out.turn = {}
-		for _, k in ipairs({ "polestar", "blizzard", "classic", "forever" }) do
-			Polestar.Set("ui.skin", k)
+		for _, k in ipairs({ "polestarplus", "blizzard", "classic", "forever" }) do
+			PolestarPlus.Set("ui.skin", k)
 			stub.advance(0.2)
 			A.ReadSkin()
 			local off = {}
@@ -1137,12 +1137,12 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 			end
 			out.turn[k] = art(d.dart) .. " " .. table.concat(off, " ")
 		end
-		local T = Polestar.Theme
+		local T = PolestarPlus.Theme
 		local ok1 = T.RegisterSkin("darts", { name = "Darts", addon = "Test", base = "classic", media = { dart = "Interface\\AddOns\\Test\\my-dart" } })
 		local ok2 = T.RegisterSkin("plain", { name = "Plain", addon = "Test", base = "blizzard" })
 		out.ok = { ok1, ok2 }
-		for _, k in ipairs({ "darts", "plain", "polestar" }) do
-			Polestar.Set("ui.skin", k)
+		for _, k in ipairs({ "darts", "plain", "polestarplus" }) do
+			PolestarPlus.Set("ui.skin", k)
 			stub.advance(0.2)
 			out[k .. "After"] = look()
 		end
@@ -1150,7 +1150,7 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 	);
 	let pick = |k: &str, keys: &[&str]| -> Value { keys.iter().map(|f| ((*f).to_string(), out[k][*f].clone())).collect::<serde_json::Map<_, _>>().into() };
 	const WHITE: &str = "1.00,1.00,1.00";
-	assert_eq!(pick("polestar", &["style", "medal", "medalScale"]), json!({ "style": "3d", "medal": "medallion-polestar", "medalScale": "1.00" }), "Polestar's own look");
+	assert_eq!(pick("polestarplus", &["style", "medal", "medalScale"]), json!({ "style": "3d", "medal": "medallion-polestarplus", "medalScale": "1.00" }), "PolestarPlus's own look");
 	assert_eq!(
 		pick("hearth", &["style", "dart", "tint", "edge", "edgeTint", "medal", "size", "medalScale"]),
 		json!({ "style": "hearth", "dart": "dart", "tint": "1.00,0.58,0.25", "edge": true, "edgeTint": "0.17,0.10,0.00", "medal": "medallion-hearth", "size": "54.0x54.0", "medalScale": "1.00" }),
@@ -1169,17 +1169,17 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 	assert_eq!(
 		pick("blizzard", &["style", "dart", "tint", "edge", "edgeTint", "medalAtlas", "size", "medalScale"]),
 		json!({ "style": "hearth", "dart": "dart", "tint": "0.85,0.85,0.85", "edge": true, "edgeTint": "0.08,0.08,0.08", "medalAtlas": "UI-QuestPoi-QuestNumber", "size": "54.0x54.0", "medalScale": "1.55" }),
-		"Blizzard: Polestar's dart in the meter's light grey, edged in its black, at its own size, and the quest marker, drawn larger"
+		"Blizzard: PolestarPlus's dart in the meter's light grey, edged in its black, at its own size, and the quest marker, drawn larger"
 	);
 	assert_eq!(
 		out["turn"],
 		json!({
-			"polestar": "dart-gold 0.0000 0.0000 0.0000",
+			"polestarplus": "dart-gold 0.0000 0.0000 0.0000",
 			"blizzard": "dart 0.0000 0.0000 0.0000",
 			"classic": "UI-WorldMapArrow 0.0000 0.0000 0.0000",
 			"forever": "Minimap-QuestArrow 0.0000 0.0000 0.0000"
 		}),
-		"each look's dart turns by the heading alone, as Polestar's: no offset of its own"
+		"each look's dart turns by the heading alone, as PolestarPlus's: no offset of its own"
 	);
 	assert_eq!(out["near"]["dartAtlas"], "Minimap-QuestArrow");
 	assert_ne!(out["near"]["tint"], WHITE, "up close the client's dart takes the arrival colour");
@@ -1194,30 +1194,30 @@ fn each_game_look_draws_its_own_arrow_and_map_pins_from_the_client_s_art_and_pol
 	assert_eq!(
 		pick("plainAfter", &["dart", "tint", "edge", "edgeTint", "medal", "size", "medalScale"]),
 		json!({ "dart": "dart-gold", "tint": WHITE, "edge": true, "edgeTint": "0.17,0.10,0.00", "medal": "medallion-hearth", "size": "54.0x54.0", "medalScale": "1.00" }),
-		"one bringing none on Blizzard's base: Polestar's gold dart, its edge and medallion at their own size, as before"
+		"one bringing none on Blizzard's base: PolestarPlus's gold dart, its edge and medallion at their own size, as before"
 	);
-	assert_eq!(pick("polestarAfter", &["style", "medal", "medalScale"]), json!({ "style": "3d", "medal": "medallion-polestar", "medalScale": "1.00" }));
+	assert_eq!(pick("polestarplusAfter", &["style", "medal", "medalScale"]), json!({ "style": "3d", "medal": "medallion-polestarplus", "medalScale": "1.00" }));
 }
 
 // Skin API 2's arrow and pin tokens and masks: a skin's glow token lights the flat arrow's glow and the arrival
-// halo (the player's own ring colour still wins there); its pinRing and pinFill colour the Polestar pin's rim and
+// halo (the player's own ring colour still wins there); its pinRing and pinFill colour the PolestarPlus pin's rim and
 // fill where neither the pin nor the player gives one (nav.medalColor still wins), and its pinFill / pinRim masks
-// stand in for the pin's disc and rim art; Polestar's own look takes them all back.
+// stand in for the pin's disc and rim art; PolestarPlus's own look takes them all back.
 #[test]
 fn a_skin_s_glow_and_pin_tokens_and_masks_reach_the_arrow_and_the_pins_under_the_player_s_own_colours() {
 	let out = themed_compass(
 		r##"
-		local T = Polestar.Theme
+		local T = PolestarPlus.Theme
 		local function hex(r, g, b) return string.format("%02x%02x%02x", math.floor(r * 255 + 0.5), math.floor(g * 255 + 0.5), math.floor(b * 255 + 0.5)) end
 		local function rgb(t) return hex(t:GetVertexColor()) end
 		local function tex(t) return (t:GetTexture() or ""):match("([^\\]+)$") end
-		local ok, why = T.RegisterSkin("lamp", { name = "Lamp", addon = "Test", base = "polestar",
+		local ok, why = T.RegisterSkin("lamp", { name = "Lamp", addon = "Test", base = "polestarplus",
 			tokens = { glow = "#ff8000", pinRing = "#00ff00", pinFill = "#0000ff" },
 			media = { pinFill = "Interface\\AddOns\\Test\\square-fill", pinRim = "Interface\\AddOns\\Test\\square-rim" } })
-		Polestar.Set("nav.arrowStyle", "flat")
+		PolestarPlus.Set("nav.arrowStyle", "flat")
 		target(300, 400)
 		stub.advance(0.2)
-		Polestar.Set("ui.skin", "lamp")
+		PolestarPlus.Set("ui.skin", "lamp")
 		stub.advance(0.2)
 		local f = CreateFrame("Frame")
 		Pins.BuildLook(f)
@@ -1225,16 +1225,16 @@ fn a_skin_s_glow_and_pin_tokens_and_masks_reach_the_arrow_and_the_pins_under_the
 		look()
 		local lamp = { ok = ok, why = why or false, glow = rgb(A.glow), fill = rgb(f.fill), rim = rgb(f.ring), fillTex = tex(f.fill),
 			backTex = tex(f.back), rimTex = tex(f.ring) }
-		Polestar.Set("nav.medalColor", { 1, 1, 1 })
+		PolestarPlus.Set("nav.medalColor", { 1, 1, 1 })
 		look()
 		lamp.ownRim = rgb(f.ring)
-		Polestar.Set("nav.medalColor", false)
+		PolestarPlus.Set("nav.medalColor", false)
 		nav.place(299, 399)
 		stub.advance(0.2)
 		lamp.halo = rgb(A.halo)
 		nav.place(300, 0)
 		stub.advance(0.2)
-		Polestar.Set("ui.skin", "polestar")
+		PolestarPlus.Set("ui.skin", "polestarplus")
 		stub.advance(0.2)
 		look()
 		emit({ lamp = lamp, back = { fill = rgb(f.fill), rim = rgb(f.ring), fillTex = tex(f.fill), rimTex = tex(f.ring),
@@ -1248,7 +1248,7 @@ fn a_skin_s_glow_and_pin_tokens_and_masks_reach_the_arrow_and_the_pins_under_the
 	assert_eq!((lamp["fillTex"].as_str(), lamp["backTex"].as_str(), lamp["rimTex"].as_str()), (Some("square-fill"), Some("square-fill"), Some("square-rim")));
 	assert_eq!(lamp["ownRim"], "ffffff", "the player's medallion colour wins");
 	let back = &out["back"];
-	assert_eq!(back["fill"], out["accent"], "Polestar's pin in the accent again");
+	assert_eq!(back["fill"], out["accent"], "PolestarPlus's pin in the accent again");
 	assert_eq!((back["rim"].as_str(), back["fillTex"].as_str(), back["rimTex"].as_str()), (Some("ffffff"), Some("pin-fill"), Some("pin")));
 	assert_eq!(back["glowSkin"], false);
 }
@@ -1257,14 +1257,14 @@ fn a_skin_s_glow_and_pin_tokens_and_masks_reach_the_arrow_and_the_pins_under_the
 fn chosen_arrow_colours_far_and_near_both_styles_and_the_arrival_ring_the_target_pin_follows_dark_picks_stay_legible() {
 	let out = themed_compass(
 		r#"
-		local T = Polestar.Theme
+		local T = PolestarPlus.Theme
 		local function rgb(t) local r, g, b = t:GetVertexColor() return { r, g, b } end
-		Polestar.Set("nav.arrowColor", { 0.2, 0.45, 1 })
-		Polestar.Set("nav.arrowNearColor", { 1, 0.4, 0.8 })
+		PolestarPlus.Set("nav.arrowColor", { 0.2, 0.45, 1 })
+		PolestarPlus.Set("nav.arrowNearColor", { 1, 0.4, 0.8 })
 		target(300, 400)
 		stub.advance(0.2)
 		local out = { far3d = rgb(A.sheet), pinFar = rgb(targetPin().edge) }
-		Polestar.Set("nav.arrowStyle", "flat")
+		PolestarPlus.Set("nav.arrowStyle", "flat")
 		out.farFlat = rgb(A.body)
 		nav.place(299, 399)
 		stub.advance(0.2)
@@ -1272,20 +1272,20 @@ fn chosen_arrow_colours_far_and_near_both_styles_and_the_arrival_ring_the_target
 		local r, g, b = A.distText:GetTextColor()
 		out.arrivedText, out.nearText = { r, g, b }, { T.Color("arrowNearText") }
 		out.arrivedContrast = T.Contrast(out.arrivedText, T.LightestGround())
-		Polestar.Set("nav.arrowColor", { 0.9, 0.3, 0.1 })
+		PolestarPlus.Set("nav.arrowColor", { 0.9, 0.3, 0.1 })
 		stub.advance(0.1)
 		out.pinLive = rgb(targetPin().edge)
 		-- A navy pick: the arrow keeps it, the text that wears it is lifted.
-		Polestar.Set("nav.arrowNearColor", { 0.05, 0.05, 0.2 })
+		PolestarPlus.Set("nav.arrowNearColor", { 0.05, 0.05, 0.2 })
 		local dark = { T.Color("arrowNear") }
 		local text = { T.Color("arrowNearText") }
 		out.darkKept = { dark[1], dark[2], dark[3] }
 		out.darkContrast = T.Contrast(text, T.LightestGround())
-		Polestar.Set("nav.arrowNearColor", { 0.95, 0.95, 0.85 })
+		PolestarPlus.Set("nav.arrowNearColor", { 0.95, 0.95, 0.85 })
 		local light = { T.Color("arrowNearText") }
 		out.lightText = { light[1], light[2], light[3] }
-		Polestar.Set("nav.arrowColor", nil)
-		Polestar.Set("nav.arrowNearColor", nil)
+		PolestarPlus.Set("nav.arrowColor", nil)
+		PolestarPlus.Set("nav.arrowNearColor", nil)
 		out.resetFar, out.resetNear, out.accent, out.success = { T.Color("arrow") }, { T.Color("arrowNear") }, { T.Accent() }, { T.Color("success") }
 		emit(out)"#,
 	);
@@ -1489,7 +1489,7 @@ fn the_world_map_marks_every_other_spot_of_an_area_objective_clicking_one_search
 		local after = 0
 		for _, pin in ipairs(nav.pins()) do if pin.data.layer.name == "nav.spots" then after = after + 1 end end
 		r.after = after
-		Polestar.Set("nav.worldPins", false)
+		PolestarPlus.Set("nav.worldPins", false)
 		r.off = #nav.pins()
 		emit(r)"#,
 	]
@@ -1597,7 +1597,7 @@ fn a_target_of_exact_points_marks_every_point_once_on_both_maps_checked_ones_fai
 		table.sort(r.traps, function(a, b) return a[1] < b[1] end)
 		r.minimap = #Pins.GetMinimapFrames("nav.spots")
 		r.regions = { Pins.GetLayer("nav.areas") == nil, #nav.pins("hulls") }
-		Polestar.Set("nav.worldPins", false)
+		PolestarPlus.Set("nav.worldPins", false)
 		stub.advance(0.3)
 		r.minimapOnly = { #Pins.GetMinimapFrames("nav.spots"), #nav.pins() }
 		emit(r)"#);
@@ -1662,10 +1662,10 @@ fn the_regions_the_step_s_open_goals_spawn_in_are_on_the_map_the_target_s_goal_s
 		stub.advance(0.3)
 		r.manual = { Pins.GetLayer("nav.areas") ~= nil, #Pins.GetLayer("nav.goalAreas") }
 		N.ReleaseTarget()
-		Polestar.Set("nav.minimapPins", false)
+		PolestarPlus.Set("nav.minimapPins", false)
 		stub.advance(0.3)
 		r.minimapOff = minimap()
-		Polestar.Set("nav.worldPins", false)
+		PolestarPlus.Set("nav.worldPins", false)
 		r.worldOff = #nav.pins("hulls")
 		emit(r)"#,
 	]
@@ -1830,7 +1830,7 @@ fn hidden_on_a_taxi_in_an_instance_and_without_a_target_zone_name_on_another_con
 		nav.taxi = false
 		stub.advance(1.1); snap("landed")
 		nav.instance = true
-		Polestar.Nav.Refresh(); snap("instance")
+		PolestarPlus.Nav.Refresh(); snap("instance")
 		nav.instance = false
 		stub.advance(1.1); snap("left instance")
 		nav.place(0, 0, 1)                 -- other continent
@@ -1903,7 +1903,7 @@ fn the_arrow_label_keeps_a_long_quest_name_on_one_line_and_wraps_a_longer_one_to
 	let out = run(r#"
 		local seen = {}
 		-- The label alone: no walk searched, so none missing to be explained under it (#3409).
-		Polestar.Set("nav.navRouting", false)
+		PolestarPlus.Set("nav.navRouting", false)
 		local function snap(label)
 			target(100, 0, label)
 			stub.advance(0.1)
@@ -1934,7 +1934,7 @@ fn releasetarget_drops_only_the_override_and_guides_to_the_engine_waypoint_again
 fn settarget_overrides_the_engine_waypoint_until_the_step_changes() {
 	let out = run(r#"
 		local announced = {}
-		Polestar.On("WAYPOINT_CHANGED", function(w) announced[#announced + 1] = w and w.label or "nil" end)
+		PolestarPlus.On("WAYPOINT_CHANGED", function(w) announced[#announced + 1] = w and w.label or "nil" end)
 		local seen = {}
 		local function snap() local t = N.GetTarget(); seen[#seen + 1] = t and t.label or "nil" end
 		nav.setWaypoint(wp(100, 0, "Engine A")); snap()
@@ -1953,13 +1953,13 @@ fn settarget_overrides_the_engine_waypoint_until_the_step_changes() {
 }
 
 #[test]
-fn polestar_way_decimal_points_or_commas_in_both_a_comma_separator_labels_range_0_100_empty_clears_a_decimal_comma_in_one_is_refused_it_could_be_x_y_and_a_numeric_label() {
+fn polestarplus_way_decimal_points_or_commas_in_both_a_comma_separator_labels_range_0_100_empty_clears_a_decimal_comma_in_one_is_refused_it_could_be_x_y_and_a_numeric_label() {
 	let out = run(r#"
 		nav.place(0, 0)
 		local function way(line)
 			N.SetTarget(9000, 1, 1, "Before")
 			local before = #stub.messages
-			SlashCmdList.POLESTAR("way " .. line)
+			SlashCmdList.POLESTARPLUS("way " .. line)
 			local t = N.GetTarget()
 			return { t and t.x or false, t and t.y or false, t and t.label or false, #stub.messages > before }
 		end
@@ -2063,15 +2063,15 @@ fn tomtom_mirrors_the_target_one_waypoint_replaced_on_change_removed_when_cleare
 	let out = run_compass(
 		r#"
 		nav.withTomTom()
-		Polestar.RegisterMapFrames({ era = { [9000] = { c = 0, top = 1030, bottom = -970, left = 960, right = -1040 } } })
+		PolestarPlus.RegisterMapFrames({ era = { [9000] = { c = 0, top = 1030, bottom = -970, left = 960, right = -1040 } } })
 		target(100, 0, "First")
 		target(0, 100, "Second")
 		N.SetTarget(9000, 50, 50, "Era", "e")
 		N.ClearTarget()
 		target(-100, 0, "Third")
-		Polestar.Set("nav.useTomTomArrow", true)
+		PolestarPlus.Set("nav.useTomTomArrow", true)
 		local arrowWithTomTom = A.frame:IsShown()
-		Polestar.Set("nav.tomtom", false)
+		PolestarPlus.Set("nav.tomtom", false)
 		emit({ calls = TomTom.calls, arrowWithTomTom = arrowWithTomTom, arrowAfter = A.frame:IsShown() })"#,
 	);
 	let calls: Vec<String> = out["calls"]
@@ -2095,7 +2095,7 @@ fn tomtom_mirrors_the_target_one_waypoint_replaced_on_change_removed_when_cleare
 			"remove#5",
 		]
 	);
-	// Polestar draws its own pins, so TomTom's are off.
+	// PolestarPlus draws its own pins, so TomTom's are off.
 	assert_eq!(out["calls"][0]["minimap"], false);
 	assert_eq!(out["calls"][0]["world"], false);
 	assert_eq!(out["arrowWithTomTom"], false, "TomTom arrow replaces ours");
@@ -2104,28 +2104,28 @@ fn tomtom_mirrors_the_target_one_waypoint_replaced_on_change_removed_when_cleare
 
 // Another addon's TomTom-compatible global with TomTom itself not installed: some waypoint addons answer TomTom's
 // calls with their own arrow and make a waypoint their arrow's when it has none, whatever `crazy` says. No mirror
-// and no TomTom arrow there, so no second arrow on Polestar's target; only TomTom itself gets them (Shortest Path
-// Forever's stand-in and Polestar's own never did, #306).
+// and no TomTom arrow there, so no second arrow on PolestarPlus's target; only TomTom itself gets them (Shortest Path
+// Forever's stand-in and PolestarPlus's own never did, #306).
 #[test]
 fn a_tomtom_compatible_global_without_tomtom_installed_gets_no_mirror_and_never_takes_the_arrow() {
 	let out = run(r#"
 		local adds = 0
 		TomTom = { AddWaypoint = function() adds = adds + 1; return {} end, RemoveWaypoint = function() end }
 		target(100, 0, "First")
-		Polestar.Set("nav.useTomTomArrow", true)
+		PolestarPlus.Set("nav.useTomTomArrow", true)
 		emit({ adds = adds, arrow = A.frame:IsShown(), usingTomTom = N.UsingTomTomArrow() })"#);
 	assert_eq!(out, json!({ "adds": 0, "arrow": true, "usingTomTom": false }));
 }
 
 // #1325: TomTom's arrow hides itself for a waypoint on another continent (it measures no distance there), so
-// with "Use TomTom's arrow" a goal across the sea showed no arrow at all. Polestar's own arrow guides until the
+// with "Use TomTom's arrow" a goal across the sea showed no arrow at all. PolestarPlus's own arrow guides until the
 // player reaches the goal's continent and can hand over a checked bearing.
 #[test]
-fn with_tomtom_s_arrow_polestar_s_guides_to_another_continent_and_gives_way_on_arriving_1325() {
+fn with_tomtom_s_arrow_polestarplus_s_guides_to_another_continent_and_gives_way_on_arriving_1325() {
 	let out = run_compass(
 		r#"
 		nav.withTomTom()
-		Polestar.Set("nav.useTomTomArrow", true)
+		PolestarPlus.Set("nav.useTomTomArrow", true)
 		local out = {}
 		N.SetTarget(9001, 50, 50, "Farland goal") -- the player stands on continent 0
 		out.away, out.guides = A.frame:IsShown(), N.TomTomArrowGuides()
@@ -2138,22 +2138,22 @@ fn with_tomtom_s_arrow_polestar_s_guides_to_another_continent_and_gives_way_on_a
 		out.back = A.frame:IsShown()
 		target(100, 0, "Near goal")
 		out.near = A.frame:IsShown()
-		Polestar.Set("nav.useTomTomArrow", false)
+		PolestarPlus.Set("nav.useTomTomArrow", false)
 		out.off = N.TomTomArrowGuides()
 		emit(out)"#,
 	);
-	assert_eq!(out["away"], true, "Polestar's arrow guides to another continent");
+	assert_eq!(out["away"], true, "PolestarPlus's arrow guides to another continent");
 	assert_eq!(out["guides"], false);
 	assert_eq!(out["calls"], 0, "no active handoff without a walking bearing");
 	assert_eq!(out["arrived"], false, "on the goal's continent TomTom's arrow takes over");
 	assert_eq!(out["guidesThere"], true);
-	assert_eq!(out["back"], true, "leaving the continent brings Polestar's arrow back");
+	assert_eq!(out["back"], true, "leaving the continent brings PolestarPlus's arrow back");
 	assert_eq!(out["near"], false, "a goal on the player's continent is TomTom's");
 	assert_eq!(out["off"], false);
 }
 
 // Waypoint UI's public API (WaypointUIAPI.Navigation) and the game's quest tracking, recording
-// what Polestar asks of them. `log` = quests in the quest log.
+// what PolestarPlus asks of them. `log` = quests in the quest log.
 const WAYPOINT_UI: &str = r#"
 	local calls, current, log, tracked = {}, nil, {}, 0
 	WaypointUIAPI = { Navigation = {
@@ -2179,27 +2179,27 @@ const WAYPOINT_UI: &str = r#"
 fn with_waypoint_ui_a_target_is_a_pin_named_after_it_and_only_ours_is_cleared() {
 	let out = run_compass(&format!(
 		r#"{WAYPOINT_UI}
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		target(100, 0, "Talk to Executor Arren")
 		target(0, 100, "Walk to Brill")
 		N.ClearTarget()
-		-- The player picks their own waypoint in Waypoint UI: Polestar leaves it alone.
+		-- The player picks their own waypoint in Waypoint UI: PolestarPlus leaves it alone.
 		target(-100, 0, "Third")
 		current = {{ name = "Mine", flags = "TomTom_Waypoint" }}
 		N.ClearTarget()
 		target(-100, 0, "Fourth")
-		Polestar.Set("nav.blizzardWaypoint", false)
+		PolestarPlus.Set("nav.blizzardWaypoint", false)
 		emit({{ calls = calls, native = #nav.userWaypoints }})"#
 	));
 	assert_eq!(
 		out["calls"],
 		json!([
 			// A new target replaces our pin; clearing the target clears it.
-			["pin", "Talk to Executor Arren", 9000, 50, 45, "Polestar", true],
-			["pin", "Walk to Brill", 9000, 45, 50, "Polestar", true],
+			["pin", "Talk to Executor Arren", 9000, 50, 45, "PolestarPlus", true],
+			["pin", "Walk to Brill", 9000, 45, 50, "PolestarPlus", true],
 			["clear pin"],
-			["pin", "Third", 9000, 50, 55, "Polestar", true],
-			["pin", "Fourth", 9000, 50, 55, "Polestar", true],
+			["pin", "Third", 9000, 50, 55, "PolestarPlus", true],
+			["pin", "Fourth", 9000, 50, 55, "PolestarPlus", true],
 			["clear pin"]
 		])
 	);
@@ -2211,7 +2211,7 @@ fn with_waypoint_ui_a_target_is_a_pin_named_after_it_and_only_ours_is_cleared() 
 fn with_waypoint_ui_a_quest_goal_in_the_log_tracks_the_quest_and_only_a_quest_we_tracked_is_untracked() {
 	let out = run_compass(&format!(
 		r#"{WAYPOINT_UI}
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		log[376] = true
 		-- Accepting: the quest is not in the log yet, so a named pin.
 		nav.setWaypoint(wp(100, 0, "Accept The Damned", {{ kind = "accept", quest = 376 }}))
@@ -2229,27 +2229,27 @@ fn with_waypoint_ui_a_quest_goal_in_the_log_tracks_the_quest_and_only_a_quest_we
 	assert_eq!(
 		out["calls"],
 		json!([
-			["pin", "Accept The Damned", 9000, 50, 45, "Polestar", true],
+			["pin", "Accept The Damned", 9000, 50, 45, "PolestarPlus", true],
 			["clear pin"],
 			// The objective, then the turn-in of the same quest: tracked once.
 			["quest", 376],
 			["quest", 0],
-			["pin", "Kill for a quest not in the log", 9000, 55, 50, "Polestar", true],
+			["pin", "Kill for a quest not in the log", 9000, 55, 50, "PolestarPlus", true],
 			["clear pin"],
 			["quest", 376],
-			["pin", "Go to Deathknell", 9000, 50, 45, "Polestar", true]
+			["pin", "Go to Deathknell", 9000, 50, 45, "PolestarPlus", true]
 		])
 	);
 	assert_eq!(out["tracked"], 404, "the player's own tracked quest stays tracked");
 }
 
 #[test]
-fn with_waypoint_ui_an_objective_over_an_area_is_a_named_pin_at_polestar_s_spot_not_the_quest() {
+fn with_waypoint_ui_an_objective_over_an_area_is_a_named_pin_at_polestarplus_s_spot_not_the_quest() {
 	let out = run_compass(&format!(
 		r#"{WAYPOINT_UI}
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		log[756] = true
-		-- Collecting among spawns: the game points nowhere inside the area, Polestar's target is a spot.
+		-- Collecting among spawns: the game points nowhere inside the area, PolestarPlus's target is a spot.
 		nav.setWaypoint(wp(100, 0, "Collect for Thunderhorn Totem", {{ kind = "collect", quest = 756, area = 60 }}))
 		-- The turn-in is one NPC: the quest is tracked.
 		nav.setWaypoint(wp(0, 100, "Turn in Thunderhorn Totem", {{ kind = "turnin", quest = 756, area = 0 }}))
@@ -2261,11 +2261,11 @@ fn with_waypoint_ui_an_objective_over_an_area_is_a_named_pin_at_polestar_s_spot_
 	assert_eq!(
 		out["calls"],
 		json!([
-			["pin", "Collect for Thunderhorn Totem", 9000, 50, 45, "Polestar", true],
+			["pin", "Collect for Thunderhorn Totem", 9000, 50, 45, "PolestarPlus", true],
 			["clear pin"],
 			["quest", 756],
 			["quest", 0],
-			["pin", "Turn in Thunderhorn Totem", 9000, 45, 50, "Polestar", true]
+			["pin", "Turn in Thunderhorn Totem", 9000, 45, 50, "PolestarPlus", true]
 		])
 	);
 }
@@ -2277,7 +2277,7 @@ fn a_target_set_before_waypoint_ui_s_api_is_ready_is_named_once_it_is() {
 		-- Waypoint UI is loaded but has not filled its API yet.
 		local api = WaypointUIAPI.Navigation
 		WaypointUIAPI.Navigation = nil
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		target(100, 0, "Talk to Executor Arren")
 		local before = #calls
 		WaypointUIAPI.Navigation = api
@@ -2285,7 +2285,7 @@ fn a_target_set_before_waypoint_ui_s_api_is_ready_is_named_once_it_is() {
 		emit({{ before = before, calls = calls, native = #nav.userWaypoints }})"#
 	));
 	assert_eq!(out["before"], 0);
-	assert_eq!(out["calls"], json!([["pin", "Talk to Executor Arren", 9000, 50, 45, "Polestar", true]]));
+	assert_eq!(out["calls"], json!([["pin", "Talk to Executor Arren", 9000, 50, 45, "PolestarPlus", true]]));
 	assert_eq!(out["native"], 2, "the plain pin first (set and tracked), then Waypoint UI's");
 }
 
@@ -2295,7 +2295,7 @@ fn a_plain_pin_set_before_waypoint_ui_s_api_is_ready_is_cleared_when_the_quest_i
 		r#"{WAYPOINT_UI}
 		local api = WaypointUIAPI.Navigation
 		WaypointUIAPI.Navigation = nil
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		log[376] = true
 		nav.setWaypoint(wp(-100, 0, "Turn in The Damned", {{ kind = "turnin", quest = 376 }}))
 		WaypointUIAPI.Navigation = api
@@ -2310,7 +2310,7 @@ fn a_plain_pin_set_before_waypoint_ui_s_api_is_ready_is_cleared_when_the_quest_i
 fn with_waypoint_ui_a_re_announced_target_is_not_sent_again_a_moved_spot_is() {
 	let out = run_compass(&format!(
 		r#"{WAYPOINT_UI}
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		log[756] = true
 		local collect = {{ kind = "collect", quest = 756, area = 60, search = 40 }}
 		-- The engine announces the same spot again (progress, a refresh): one pin.
@@ -2330,9 +2330,9 @@ fn with_waypoint_ui_a_re_announced_target_is_not_sent_again_a_moved_spot_is() {
 	assert_eq!(
 		out["calls"],
 		json!([
-			["pin", "Collect for Thunderhorn Totem", 9000, 50, 45, "Polestar", true],
-			["pin", "Collect for Thunderhorn Totem", 9000, 45, 50, "Polestar", true],
-			["pin", "Collect for Thunderhorn Totem", 9000, 45, 50, "Polestar", true],
+			["pin", "Collect for Thunderhorn Totem", 9000, 50, 45, "PolestarPlus", true],
+			["pin", "Collect for Thunderhorn Totem", 9000, 45, 50, "PolestarPlus", true],
+			["pin", "Collect for Thunderhorn Totem", 9000, 45, 50, "PolestarPlus", true],
 			["clear pin"],
 			["quest", 756]
 		])
@@ -2343,7 +2343,7 @@ fn with_waypoint_ui_a_re_announced_target_is_not_sent_again_a_moved_spot_is() {
 fn without_waypoint_ui_the_game_waypoint_is_set_as_before() {
 	let out = run_compass(
 		r#"
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		nav.setWaypoint(wp(0, 100, "Kill Young Scavengers", { kind = "kill", quest = 376 }))
 		emit({ native = nav.userWaypoints })"#,
 	);
@@ -2351,7 +2351,7 @@ fn without_waypoint_ui_the_game_waypoint_is_set_as_before() {
 }
 
 // Main, 2026-11-21, Fitz: "go back to our original danger pathing": an external waypoint arrow guides across Stonard
-// for either faction (0.4.2 kept the walk through the enemy town on Polestar's own arrow, saying "unsafe").
+// for either faction (0.4.2 kept the walk through the enemy town on PolestarPlus's own arrow, saying "unsafe").
 #[test]
 fn external_waypoints_guide_across_an_enemy_town_too() {
 	let out = run(&format!(
@@ -2361,11 +2361,11 @@ fn external_waypoints_guide_across_an_enemy_town_too() {
 		nav.maps[town.map] = {{ c = 0, top = -9620.833, bottom = -11150, left = -2222.917, right = -4516.667 }}
 		local start, finish = town.wy - 400, town.wy + 400
 		local x, y = nav.Compat.WorldToMap(0, town.wx, finish, town.map)
-		Polestar.Set("nav.travel", false)
-		Polestar.Set("nav.navRouting", false) -- direct compass mode, independent of the walking engine
+		PolestarPlus.Set("nav.travel", false)
+		PolestarPlus.Set("nav.navRouting", false) -- direct compass mode, independent of the walking engine
 		nav.withTomTom()
-		Polestar.Set("nav.useTomTomArrow", true)
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.useTomTomArrow", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		nav.place(town.wx, start)
 		N.SetTarget(town.map, x, y, "Across Stonard")
 		local function snapshot()
@@ -2392,7 +2392,7 @@ fn external_waypoints_guide_across_an_enemy_town_too() {
 		WaypointUIAPI = nil
 		N.Reapply()
 		out.native = nav.userWaypoints[#nav.userWaypoints]
-		Polestar.Set("nav.useTomTomArrow", false)
+		PolestarPlus.Set("nav.useTomTomArrow", false)
 		local last = TomTom.calls[#TomTom.calls]
 		out.mirror = {{ last.title, last.crazy }}
 		emit(out)"#
@@ -2421,8 +2421,8 @@ fn live_flight_boarding_never_hands_a_walking_beacon_the_destination() {
 		nav.taxiMap = {{ mapID = 1415, nodes = {{ {{ a.id, 0 }}, {{ b.id, 1 }} }} }}
 		stub.fire("TAXIMAP_OPENED", 1)
 		nav.withTomTom()
-		Polestar.Set("nav.useTomTomArrow", true)
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.useTomTomArrow", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		local x, y = nav.Compat.WorldToMap(b.c, b.wx, b.wy, b.map)
 		N.SetTarget(b.map, x, y, b.name)
 		local l = N.travel.CurrentLeg()
@@ -2492,24 +2492,24 @@ fn settings_apply_live_scale_alpha_visibility_pins_position_and_blizzard_waypoin
 		local r = {}
 		target(100, 0)
 		stub.advance(0.1)
-		Polestar.Set("nav.arrowScale", 1.5)
-		Polestar.Set("nav.arrowAlpha", 0.6)
+		PolestarPlus.Set("nav.arrowScale", 1.5)
+		PolestarPlus.Set("nav.arrowAlpha", 0.6)
 		-- A lock saved by an older build is ignored: the arrow takes the mouse and drags.
-		PolestarDB.settings.nav.arrowLocked = true
-		Polestar.Set("nav.arrowScale", 1.5)
+		PolestarPlusDB.settings.nav.arrowLocked = true
+		PolestarPlus.Set("nav.arrowScale", 1.5)
 		r.scale, r.alpha, r.mouse = A.frame:GetScale(), A.frame:GetAlpha(), A.frame:IsMouseEnabled()
 		stub.cursor = { 900, 500 }
 		stub.RunScript(A.frame, "OnMouseDown", "LeftButton")
 		stub.cursor = { 910, 490 }
 		stub.RunScript(A.frame, "OnMouseUp", "LeftButton")
-		r.drags = A.frame:IsMovable() and Polestar.DragMoved(A.frame)
-		Polestar.Set("nav.arrow", false)
+		r.drags = A.frame:IsMovable() and PolestarPlus.DragMoved(A.frame)
+		PolestarPlus.Set("nav.arrow", false)
 		r.hidden = not A.frame:IsShown()
-		Polestar.Set("nav.arrow", true)
+		PolestarPlus.Set("nav.arrow", true)
 		r.back = A.frame:IsShown()
-		Polestar.Set("nav.minimapPins", false)
+		PolestarPlus.Set("nav.minimapPins", false)
 		r.pinOff = targetPin() == nil
-		Polestar.Set("nav.minimapPins", true)
+		PolestarPlus.Set("nav.minimapPins", true)
 		r.pinOn = targetPin() ~= nil and targetPin():IsShown()
 
 		-- Dragging saves the position; it is re-applied from settings.
@@ -2521,18 +2521,18 @@ fn settings_apply_live_scale_alpha_visibility_pins_position_and_blizzard_waypoin
 		stub.cursor = { 920, 470 }
 		stub.RunScript(A.frame, "OnMouseUp", "LeftButton")
 		r.want = { point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = left + 20 / 1.5, y = top - 30 / 1.5 }
-		r.saved = PolestarDB.settings.nav.arrowPos
+		r.saved = PolestarPlusDB.settings.nav.arrowPos
 		A.frame:ClearAllPoints()
-		Polestar.Set("nav.arrowScale", 1)
+		PolestarPlus.Set("nav.arrowScale", 1)
 		local p, _, rp, x, y = A.frame:GetPoint(1)
 		r.reapplied = { p, rp, x, y }
 		N.ResetArrowPosition()
 		p, _, rp, x, y = A.frame:GetPoint(1)
 		r.reset = { p, rp, x, y }
 
-		Polestar.Set("nav.blizzardWaypoint", true)
+		PolestarPlus.Set("nav.blizzardWaypoint", true)
 		target(0, 100, "Blizz")
-		Polestar.Set("nav.blizzardWaypoint", false)
+		PolestarPlus.Set("nav.blizzardWaypoint", false)
 		r.userWaypoints = nav.userWaypoints
 		emit(r)"#,
 	);
@@ -2569,10 +2569,10 @@ fn with_the_lock_on_only_a_shift_drag_moves_the_arrow_and_the_movable_wash_shows
 			stub.RunScript(f, "OnMouseDown", "LeftButton")
 			stub.cursor = { 910, 490 }
 			stub.RunScript(f, "OnMouseUp", "LeftButton")
-			return Polestar.DragMoved(f)
+			return PolestarPlus.DragMoved(f)
 		end
 		r.unlocked = { drag(), hover() }
-		Polestar.Set("ui.lockHud", true)
+		PolestarPlus.Set("ui.lockHud", true)
 		r.locked = { drag(), hover() }
 		r.mouse = f:IsMouseEnabled()
 		stub.keys.shift = true
@@ -2584,7 +2584,7 @@ fn with_the_lock_on_only_a_shift_drag_moves_the_arrow_and_the_movable_wash_shows
 		stub.keys.shift = false
 		stub.cursor = { 980, 520 }
 		stub.RunScript(f, "OnMouseUp", "LeftButton")
-		r.saved = PolestarDB.settings.nav.arrowPos
+		r.saved = PolestarPlusDB.settings.nav.arrowPos
 		r.want = { point = "TOPLEFT", relPoint = "BOTTOMLEFT", x = left + 80, y = top + 20 }
 		emit(r)"#);
 	assert_eq!(out["unlocked"], json!([true, [true, "Drag to move."]]), "off by default: a plain drag moves it");
@@ -2600,7 +2600,7 @@ fn with_the_lock_on_a_drag_that_does_not_move_the_arrow_does_not_save_its_spot()
 		target(100, 0)
 		stub.advance(0.1)
 		local f = A.frame
-		Polestar.Set("ui.lockHud", true)
+		PolestarPlus.Set("ui.lockHud", true)
 		local function drag()
 			stub.cursor = { 900, 500 }
 			stub.RunScript(f, "OnMouseDown", "LeftButton")
@@ -2608,10 +2608,10 @@ fn with_the_lock_on_a_drag_that_does_not_move_the_arrow_does_not_save_its_spot()
 			stub.RunScript(f, "OnMouseUp", "LeftButton")
 		end
 		drag()
-		local refused = Polestar.Get("nav.arrowPos") == nil
+		local refused = PolestarPlus.Get("nav.arrowPos") == nil
 		stub.keys.shift = true
 		drag()
-		emit({ refused = refused, shift = Polestar.Get("nav.arrowPos") ~= nil })"#);
+		emit({ refused = refused, shift = PolestarPlus.Get("nav.arrowPos") ~= nil })"#);
 	assert_eq!(out["refused"], true, "a plain drag on the locked arrow leaves nav.arrowPos alone");
 	assert_eq!(out["shift"], true, "a Shift-drag still saves the spot");
 }
@@ -2630,7 +2630,7 @@ fn eta_appears_while_closing_in_at_running_speed() {
 		local shown, text = A.etaText:IsShown(), A.etaText:GetText()
 		local _, size = A.etaText:GetFont()
 		local color = { A.etaText:GetTextColor() }
-		Polestar.Set("nav.arrowEta", false)
+		PolestarPlus.Set("nav.arrowEta", false)
 		emit({ before = before, shown = shown, text = text, off = not A.etaText:IsShown(), size = size, color = color,
 			mover = { N.Wash("mover") } })"#,
 	);
@@ -2669,10 +2669,10 @@ fn world_map_pins_target_and_open_goals_on_the_viewed_map_with_tooltip_and_click
 		nav.click(pins[2], "LeftButton")
 		r.retarget = N.GetTarget().label
 		r.after = #nav.pins()
-		Polestar.Set("nav.worldPins", false)
+		PolestarPlus.Set("nav.worldPins", false)
 		r.off = #nav.pins()
 		nav.showWorldMap(9001)
-		Polestar.Set("nav.worldPins", true)
+		PolestarPlus.Set("nav.worldPins", true)
 		r.otherMap = #nav.pins()
 		emit(r)"#);
 	assert_eq!(out["count"], 2);
@@ -2740,14 +2740,14 @@ fn a_step_change_waits_for_the_engine_waypoint_no_stale_re_apply_no_second_chime
 	let out = run(r#"
 		nav.withTomTom()
 		local announced = {}
-		Polestar.On("WAYPOINT_CHANGED", function(w) announced[#announced + 1] = w and w.label or "nil" end)
+		PolestarPlus.On("WAYPOINT_CHANGED", function(w) announced[#announced + 1] = w and w.label or "nil" end)
 		-- The real Engine order: STEP_CHANGED while the old waypoint is still stored,
 		-- then the new waypoint and WAYPOINT_CHANGED.
 		local function engineStep(i, w)
 			nav.engine.step = i
-			Polestar.Fire("STEP_CHANGED", i)
+			PolestarPlus.Fire("STEP_CHANGED", i)
 			nav.engine.waypoint = w
-			Polestar.Fire("WAYPOINT_CHANGED", w)
+			PolestarPlus.Fire("WAYPOINT_CHANGED", w)
 		end
 		nav.setWaypoint(wp(20, 0, "Goto A"))
 		nav.place(15, 0)                                 -- arrive at A
@@ -2770,7 +2770,7 @@ fn a_step_change_waits_for_the_engine_waypoint_no_stale_re_apply_no_second_chime
 		-- Same waypoint, no WAYPOINT_CHANGED: the override still goes, after the dispatch.
 		N.SetTarget(m, x, y, "Mine again")
 		nav.engine.step = 4
-		Polestar.Fire("STEP_CHANGED", 4)
+		PolestarPlus.Fire("STEP_CHANGED", 4)
 		r.duringDispatch = N.GetTarget().label
 		stub.advance(0.1)
 		r.settled = N.GetTarget().label
@@ -2809,11 +2809,11 @@ fn the_eta_closing_speed_ignores_out_of_band_refreshes() {
 }
 
 #[test]
-fn polestar_way_without_a_position_here_says_so_not_how_to_type_it() {
+fn polestarplus_way_without_a_position_here_says_so_not_how_to_type_it() {
 	let out = run(r#"
 		local function way(msg)
 			stub.messages = {}
-			SlashCmdList.POLESTAR(msg)
+			SlashCmdList.POLESTARPLUS(msg)
 			local t = N.GetTarget()
 			return { msgs = #stub.messages > 0 and stub.messages or "none", target = t and t.label or "nil" }
 		end
@@ -2827,11 +2827,11 @@ fn polestar_way_without_a_position_here_says_so_not_how_to_type_it() {
 	assert_eq!(
 		out["noPosition"],
 		json!({
-			"msgs": ["|cff4fd1c5Polestar|r: No position here: the game gives none in instances and on some maps."],
+			"msgs": ["|cff4fd1c5PolestarPlus|r: No position here: the game gives none in instances and on some maps."],
 			"target": "nil"
 		})
 	);
-	assert_eq!(out["malformed"], json!({ "msgs": ["|cff4fd1c5Polestar|r: Usage: /polestar way <x> <y> [label]"], "target": "nil" }));
+	assert_eq!(out["malformed"], json!({ "msgs": ["|cff4fd1c5PolestarPlus|r: Usage: /polestarplus way <x> <y> [label]"], "target": "nil" }));
 	assert_eq!(out["valid"], json!({ "msgs": "none", "target": "Mine" }));
 }
 
@@ -2845,10 +2845,10 @@ fn the_steps_ahead_get_numbered_pins_fading_with_distance_steps_together_share_o
 			[6] = { title = "The inn", status = "upcoming", goals = { { map = 1429, x = 42.2, y = 65.1, status = "pending" } } },
 			[7] = { title = "Mine", status = "upcoming", goals = { { map = 1429, x = 38, y = 80, status = "pending" } } },
 		}
-		Polestar.Engine = { GetLiveStep = function() return 3 end, GetStepCount = function() return 7 end, GetStepView = function(i) return views[i] end }
-		Polestar.Set("ui.upcoming", 3)
+		PolestarPlus.Engine = { GetLiveStep = function() return 3 end, GetStepCount = function() return 7 end, GetStepView = function(i) return views[i] end }
+		PolestarPlus.Set("ui.upcoming", 3)
 		local pins = N.upcoming.Build()
-		local out = { off = Polestar.Get("nav.upcomingPins") }
+		local out = { off = PolestarPlus.Get("nav.upcomingPins") }
 		for i, p in ipairs(pins) do out[i] = { text = p.text, tip = p.tooltip, alpha = p.color[4] } end
 		emit(out)"#);
 	assert_eq!(out["off"], false);
@@ -2869,7 +2869,7 @@ do
 	local load = loadfile
 	function loadfile(file)
 		local chunk, err = load(file)
-		if not chunk or not file:match("[/\\]Polestar[/\\]Core[/\\]Init%.lua$") then return chunk, err end
+		if not chunk or not file:match("[/\\]PolestarPlus[/\\]Core[/\\]Init%.lua$") then return chunk, err end
 		return function(name, ns)
 			chunk(name, ns)
 			ns.Compat = stub.nav.Compat
@@ -2889,10 +2889,10 @@ end"#;
 			[4] = { title = "Plain", status = "upcoming", goals = { { map = 1429, x = 20, y = 80, status = "pending" } } },
 			[5] = { title = "Shared", status = "upcoming", goals = { { map = 1429, x = 60.1, y = 20.1, status = "pending", escort = true } } },
 		}
-		Polestar.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 5 end, GetStepView = function(i) return views[i] end }
-		Polestar.Set("ui.upcoming", 4)
+		PolestarPlus.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 5 end, GetStepView = function(i) return views[i] end }
+		PolestarPlus.Set("ui.upcoming", 4)
 		local pins = N.upcoming.Build()
-		local T = Polestar.Theme
+		local T = PolestarPlus.Theme
 		local warn, muted = { T.Color("warning") }, { T.Color("textMuted") }
 		local out = {}
 		for i, p in ipairs(pins) do
@@ -2902,7 +2902,7 @@ end"#;
 		end
 		emit(out)"#
 	);
-	let out = emitted(&RunAddon { stubs: vec!["stub_nav.lua"], before: before.into(), addons: vec![Addon::files("Polestar", &files)], login: true, script, ..Default::default() }).remove(0);
+	let out = emitted(&RunAddon { stubs: vec!["stub_nav.lua"], before: before.into(), addons: vec![Addon::files("PolestarPlus", &files)], login: true, script, ..Default::default() }).remove(0);
 	assert_eq!(out[0]["state"], "group", "{out}");
 	assert_eq!(out[0]["tex"], true);
 	assert_eq!(out[0]["warn"], true);
@@ -2921,7 +2921,7 @@ fn the_numbered_pins_draw_over_the_guide_pins_of_the_same_place_3197() {
 			[1] = { status = "current", goals = { { map = 1429, x = 40, y = 40, status = "active" } } },
 			[2] = { title = "Goldshire", status = "upcoming", goals = { { map = 1429, x = 42, y = 65, status = "pending" } } },
 		}
-		Polestar.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 2 end, GetStepView = function(i) return views[i] end }
+		PolestarPlus.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 2 end, GetStepView = function(i) return views[i] end }
 		local pins = N.upcoming.Build()
 		emit({ priority = pins[1].priority })"#);
 	let p = out["priority"].as_f64().unwrap();
@@ -2938,8 +2938,8 @@ fn a_step_aheads_number_draws_over_the_arrows_target_at_the_same_place_4127() {
 			[1] = { status = "current", goals = { { map = 1429, x = 10, y = 10, status = "active" } } },
 			[2] = { title = "Kobolds", status = "upcoming", goals = { { map = m, x = x, y = y, status = "pending" } } },
 		}
-		Polestar.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 2 end, GetStepView = function(i) return views[i] end }
-		Polestar.Set("nav.upcomingPins", true)
+		PolestarPlus.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 2 end, GetStepView = function(i) return views[i] end }
+		PolestarPlus.Set("nav.upcomingPins", true)
 		N.SetTarget(m, x, y, "Kobolds")
 		stub.advance(0.1)
 		nav.showWorldMap(m)
@@ -2992,12 +2992,12 @@ fn a_later_step_done_out_of_turn_loses_its_numbered_pin_on_the_quest_log_event_3
 			[3] = { title = "Mine", status = "upcoming", goals = { { map = 1429, x = 38, y = 80, status = "pending" } } },
 		}
 		local builds = 0
-		Polestar.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 3 end,
+		PolestarPlus.Engine = { GetLiveStep = function() return 1 end, GetStepCount = function() return 3 end,
 			GetStepView = function(i) builds = builds + 1; return views[i] end }
 		local shown
-		Polestar.Pins = { SetLayer = function(_, pins) shown = {} for i, p in ipairs(pins) do shown[i] = p.text end end,
+		PolestarPlus.Pins = { SetLayer = function(_, pins) shown = {} for i, p in ipairs(pins) do shown[i] = p.text end end,
 			ClearLayer = function() shown = {} end }
-		Polestar.Set("nav.upcomingPins", true)
+		PolestarPlus.Set("nav.upcomingPins", true)
 		stub.advance(0.1)
 		local before = shown
 		views[2].status = "done"
@@ -3005,7 +3005,7 @@ fn a_later_step_done_out_of_turn_loses_its_numbered_pin_on_the_quest_log_event_3
 		stub.fire("QUEST_LOG_UPDATE")
 		stub.advance(0.6)
 		local after = shown
-		Polestar.Set("nav.upcomingPins", false)
+		PolestarPlus.Set("nav.upcomingPins", false)
 		stub.advance(0.1)
 		builds = 0
 		stub.fire("QUEST_LOG_UPDATE")

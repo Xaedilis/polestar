@@ -1,6 +1,6 @@
 //! The Community page's backend: the community site's signed pack index
 //! (checked with the addon updates every 6 hours, by ETag), installing,
-//! updating, removing and restoring packs, `polestar://install?pack=<id>`
+//! updating, removing and restoring packs, `polestarplus://install?pack=<id>`
 //! links, and (when the player opted in) counting installs on the site. Every
 //! change lands in the Activity log. The rules themselves are in packs.rs.
 //!
@@ -44,7 +44,7 @@ pub struct Packs {
 	pub local: PackState,
 	busy: BTreeMap<String, &'static str>,
 	progress: BTreeMap<String, Progress>,
-	/// The last `polestar://` link, until the page has opened it.
+	/// The last `polestarplus://` link, until the page has opened it.
 	link: Option<LinkView>,
 	link_seq: u64,
 	/// When the last link was let through.
@@ -146,18 +146,18 @@ pub struct RevokedView {
 	pub action: RevokeAction,
 }
 
-/// The game's TOC Interface and the installed Polestar's version: what packs are checked against.
+/// The game's TOC Interface and the installed PolestarPlus's version: what packs are checked against.
 fn game(state: &State) -> (Option<u32>, Option<String>) {
 	let interface = state.install.as_ref().and_then(|i| i.version.as_deref()).and_then(packs::interface_of);
-	let polestar = state.install.as_ref().and_then(|i| addons::product("polestar").and_then(|p| addons::installed_version(&i.addons_dir(), p)));
-	(interface, polestar)
+	let polestarplus = state.install.as_ref().and_then(|i| addons::product("polestarplus").and_then(|p| addons::installed_version(&i.addons_dir(), p)));
+	(interface, polestarplus)
 }
 
-/// Why `entry` can't go in: the site pulled that version, or the game or Polestar don't fit.
-fn why_blocked(index: &Index, entry: &Entry, site: &str, interface: Option<u32>, polestar: Option<&str>) -> Option<String> {
+/// Why `entry` can't go in: the site pulled that version, or the game or PolestarPlus don't fit.
+fn why_blocked(index: &Index, entry: &Entry, site: &str, interface: Option<u32>, polestarplus: Option<&str>) -> Option<String> {
 	match index.revocation(&entry.id, entry.uid.as_deref(), Some(&entry.version)) {
 		Some((r, _)) => Some(format!("{site} pulled this version: {}", r.reason)),
-		None => packs::blocked(entry, interface, polestar),
+		None => packs::blocked(entry, interface, polestarplus),
 	}
 }
 
@@ -165,10 +165,10 @@ pub fn view(state: &State) -> CommunityView {
 	let base = state.settings.packs_url.clone();
 	let site = packs::host(&base);
 	let p = &state.packs;
-	let (interface, polestar) = game(state);
+	let (interface, polestarplus) = game(state);
 	let game_found = state.install.is_some();
 	let index = p.index_for(&base);
-	let blocked = |e: &Entry| index.and_then(|i| why_blocked(i, e, &site, interface, polestar.as_deref()));
+	let blocked = |e: &Entry| index.and_then(|i| why_blocked(i, e, &site, interface, polestarplus.as_deref()));
 	let publisher = |e: Option<&Entry>| e.and_then(|e| e.publisher.as_ref().and_then(|p| p.handle.clone()));
 	let mut installed: Vec<PackView> = Vec::new();
 	let mut available: Vec<PackView> = Vec::new();
@@ -300,7 +300,7 @@ fn pending(state: &State, now: i64) -> Vec<(String, String, String, bool)> {
 		.collect()
 }
 
-/// May a `polestar://` link through now (`since_last`: since the last one let through)? Not
+/// May a `polestarplus://` link through now (`since_last`: since the last one let through)? Not
 /// within [`LINK_EVERY`] of it, nor one for the pack whose sheet is still waiting to open.
 fn admit_link(since_last: Option<Duration>, waiting: Option<&str>, pack: Option<&str>) -> bool {
 	since_last.is_none_or(|d| d >= LINK_EVERY) && !(pack.is_some() && waiting == pack)
@@ -413,7 +413,7 @@ impl Engine {
 			announce.iter().filter(|(id, _, v)| state.notified.insert(format!("pack:{id} {v}"))).map(|(_, title, v)| format!("{title} {v}")).collect()
 		};
 		if !fresh.is_empty() {
-			let _ = self.app().notification().builder().title("Community Guide updates").body(format!("{} ready to install. Open Polestar Client to update.", fresh.join(", "))).show();
+			let _ = self.app().notification().builder().title("Community Guide updates").body(format!("{} ready to install. Open PolestarPlus Client to update.", fresh.join(", "))).show();
 		}
 	}
 
@@ -488,14 +488,14 @@ impl Engine {
 			};
 			let message = match &result {
 				Ok(_) => pulled.reason.clone(),
-				Err(e) => format!("{} Polestar Client could not do it: {e} It tries again at the next check.", pulled.reason),
+				Err(e) => format!("{} PolestarPlus Client could not do it: {e} It tries again at the next check.", pulled.reason),
 			};
 			let _ = self.store.push_activity(ActivityEntry { kind, at: now_ms(), product: Some(pulled.title.clone()), version: pulled.version.clone(), message: Some(message), ..Default::default() });
 			let first = self.lock().notified.insert(format!("pulled:{id} {version}"));
 			if result.is_ok() || first {
 				let body = match &result {
 					Ok(_) => format!("{} {version}: {} Restart the game (or /reload) if it is running.", pulled.title, pulled.reason),
-					Err(_) => format!("{} {version}: {} Polestar Client could not take it out of AddOns yet; see Activity.", pulled.title, pulled.reason),
+					Err(_) => format!("{} {version}: {} PolestarPlus Client could not take it out of AddOns yet; see Activity.", pulled.title, pulled.reason),
 				};
 				let _ = self.app().notification().builder().title(format!("{site} {verb} a Community Guide")).body(body).show();
 			}
@@ -539,8 +539,8 @@ impl Engine {
 					let site = packs::host(&state.settings.packs_url);
 					let index = state.packs.index_for(&state.settings.packs_url);
 					let entry = index.and_then(|i| i.get(id)).cloned().ok_or_else(|| format!("{id} isn't in the community index. Check for updates, or look for it on {site}."))?;
-					let (interface, polestar) = game(&state);
-					if let Some(why) = index.and_then(|i| why_blocked(i, &entry, &site, interface, polestar.as_deref())) {
+					let (interface, polestarplus) = game(&state);
+					if let Some(why) = index.and_then(|i| why_blocked(i, &entry, &site, interface, polestarplus.as_deref())) {
 						return Err(format!("{} can't be installed: {why}", entry.title));
 					}
 					if let (Some(_), Some(pin)) = (&have, state.packs.local.pins.get(id)) {
@@ -685,18 +685,18 @@ impl Engine {
 		result.map(|_| format!("{} {} is back. Restart the game (or /reload) to load it.", pulled.title, pulled.version.as_deref().unwrap_or("")))
 	}
 
-	/// A `polestar://` link (from the browser, through the system): the page opens it on the
+	/// A `polestarplus://` link (from the browser, through the system): the page opens it on the
 	/// Community page and asks before anything is installed. One every few seconds at most;
 	/// a repeat of the one still waiting is dropped.
 	pub fn open_link(self: &Arc<Self>, link: &str) {
 		let parsed = packs::parse_link(link);
-		eprintln!("Polestar Client: link {link:?} -> {parsed:?}");
+		eprintln!("PolestarPlus Client: link {link:?} -> {parsed:?}");
 		let need_index = {
 			let mut state = self.lock();
 			let pack = parsed.as_ref().ok().map(String::as_str);
 			let waiting = state.packs.link.as_ref().and_then(|l| l.pack.as_deref());
 			if !admit_link(state.packs.link_at.map(|t| t.elapsed()), waiting, pack) {
-				eprintln!("Polestar Client: link ignored (too soon after the last one, or the same one again)");
+				eprintln!("PolestarPlus Client: link ignored (too soon after the last one, or the same one again)");
 				return;
 			}
 			state.packs.link_at = Some(Instant::now());

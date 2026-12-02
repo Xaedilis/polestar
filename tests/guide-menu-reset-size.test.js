@@ -9,20 +9,20 @@ const script = (body) => `
 w = stub.world
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-Polestar.Set("behavior.suggestFrom", "test")
-Polestar.RegisterGuide({ id = "test/menu", pack = "test", title = "Menu", minLevel = 1, maxLevel = 20,
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.Set("behavior.suggestFrom", "test")
+PolestarPlus.RegisterGuide({ id = "test/menu", pack = "test", title = "Menu", minLevel = 1, maxLevel = 20,
 	steps = { { goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, npcName = "Marshal McBride" } } } } })
 stub.login()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)
-Polestar.Set("ui.shown", true)
-local GF = Polestar.UI.GuideFrame
+PolestarPlus.Set("ui.shown", true)
+local GF = PolestarPlus.UI.GuideFrame
 GF.Layout(); stub.advance(1)
 ${body}`;
 
 test('Reset window size: greyed at the defaults; after a change it puts width, scale and height cap back, the place kept', () => {
-	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['Polestar'], script: script(`
-		local W = Polestar.Widgets
+	const out = runAddon({ stubs: ['stub_world.lua'], addons: ['PolestarPlus'], script: script(`
+		local W = PolestarPlus.Widgets
 		local function row()
 			local items
 			local show = W.ShowMenu
@@ -33,14 +33,14 @@ test('Reset window size: greyed at the defaults; after a change it puts width, s
 			for _, it in ipairs(items or {}) do if it.text == "Reset window size" then return it end end
 		end
 		local before = row()
-		Polestar.Set("ui.width", 500); Polestar.Set("ui.scale", 0.7); Polestar.Set("ui.maxHeight", 0.3)
-		Polestar.Set("ui.pos", { 100, 600 })
+		PolestarPlus.Set("ui.width", 500); PolestarPlus.Set("ui.scale", 0.7); PolestarPlus.Set("ui.maxHeight", 0.3)
+		PolestarPlus.Set("ui.pos", { 100, 600 })
 		local after = row()
 		after.onClick()
 		emit({ before = before and before.disabled or false, after = after.disabled or false,
-			width = Polestar.Get("ui.width"), scale = Polestar.Get("ui.scale"), maxHeight = Polestar.Get("ui.maxHeight"),
-			stored = Polestar.GetStored("ui.width") or false, frameW = PolestarGuideFrame:GetWidth(),
-			pos = Polestar.Get("ui.pos")[1], again = row().disabled or false })`) }).emitted[0];
+			width = PolestarPlus.Get("ui.width"), scale = PolestarPlus.Get("ui.scale"), maxHeight = PolestarPlus.Get("ui.maxHeight"),
+			stored = PolestarPlus.GetStored("ui.width") or false, frameW = PolestarPlusGuideFrame:GetWidth(),
+			pos = PolestarPlus.Get("ui.pos")[1], again = row().disabled or false })`) }).emitted[0];
 	assert.equal(out.before, true, 'nothing to reset at the defaults');
 	assert.equal(out.after, false);
 	assert.deepEqual([out.width, out.scale, out.maxHeight, out.stored], [340, 1, 0.5, false], 'back to the defaults, nothing stored');

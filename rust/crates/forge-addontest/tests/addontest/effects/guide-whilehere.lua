@@ -21,7 +21,7 @@ local function chimes()
 end
 return {
 	setup = function()
-		w, GF = stub.world, Polestar.UI.GuideFrame
+		w, GF = stub.world, PolestarPlus.UI.GuideFrame
 		H = GF.parts.here
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.setLevel(5)
@@ -30,20 +30,20 @@ return {
 		w.onQuest(33, { 8 }, "Wolves Across the Border")
 		w.onQuest(7, { { required = 10, fulfilled = 8 } }, "Kobold Camp Cleanup")
 		w.onQuest(60, { { text = "Large Candle: 1/3", type = "item", required = 3, fulfilled = 1 } }, "Candles")
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/here", pack = "test", title = "Here", minLevel = 1, maxLevel = 10, steps = {
+		PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		PolestarPlus.RegisterGuide({ id = "test/here", pack = "test", title = "Here", minLevel = 1, maxLevel = 10, steps = {
 			{ title = "Wolves", goals = { { t = "kill", target = "Young Wolf", npc = 299, count = 8, quest = 33, oi = 1, map = 1429, x = 60, y = 60 } } },
 			{ title = "Vermin", goals = { { t = "kill", target = "Kobold Vermin", npc = 6, count = 10, quest = 7, oi = 1, map = 1429, x = 47.6, y = 35.1 } } },
 			{ title = "Candles", goals = { { t = "collect", item = 772, itemName = "Large Candle", count = 3, quest = 60, oi = 1, map = 1429, x = 52.0, y = 35.1,
 				spots = { { x = 52.0, y = 35.1, r = 15, n = 3 }, { x = 53.0, y = 36.0, r = 10, n = 2 } } } } },
 		} })
-		Polestar.Engine.SetGuide("test/here")
+		PolestarPlus.Engine.SetGuide("test/here")
 		-- A friendly flight master by the road at 30,60, its flight path not learned (Nav's travel data, its point on
 		-- the game's frame, as engine-while-here.rs's flight paths have it). The character has opened a flight map on
 		-- this continent before, so a flight master not on it is one it lacks (#1795: until then none is asked for).
-		Polestar.CharState().flags.taxiSeen = { [0] = true }
-		Polestar.Nav.RegisterTravelData({ build = "test", taxi = { { 2, 0, -700, 600, 1429, 30, 60, 1, "Brackwell Pumpkin Patch, Elwynn Forest" } } }, true)
-		Polestar.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
+		PolestarPlus.CharState().flags.taxiSeen = { [0] = true }
+		PolestarPlus.Nav.RegisterTravelData({ build = "test", taxi = { { 2, 0, -700, 600, 1429, 30, 60, 1, "Brackwell Pumpkin Patch, Elwynn Forest" } } }, true)
+		PolestarPlus.MapFrames.era[1429] = { c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 }
 		-- The quests put in the log above, as the client announces a log change.
 		stub.fire("QUEST_LOG_UPDATE")
 		stub.advance(0.6)
@@ -68,10 +68,10 @@ return {
 		-- The toast that says a suggestion while the window is hidden (UI/WhileHere.lua), shown afresh: still there
 		-- 10 s on.
 		["toasts.whilehere.seconds"] = function()
-			local T = Polestar.UI.WhileHereToast
+			local T = PolestarPlus.UI.WhileHereToast
 			T.Show({ t = "kill", hereText = "Kill Kobold Vermin  8/10", yards = 50, step = 2, index = 1 })
 			stub.advance(10)
-			local out = PolestarWhileHereToast:IsShown()
+			local out = PolestarPlusWhileHereToast:IsShown()
 			T.Hide()
 			stub.advance(1)
 			return out
@@ -80,7 +80,7 @@ return {
 		["behavior.whileHereStepKey"] = function()
 			at(47.6, 37.6)
 			stub.runTimers()
-			local macro = PolestarStepButton:GetAttribute("macrotext") or ""
+			local macro = PolestarPlusStepButton:GetAttribute("macrotext") or ""
 			at(47.6, 70.0)
 			return macro:find("Kobold Vermin", 1, true) ~= nil
 		end,
@@ -88,7 +88,7 @@ return {
 		-- the road: its pick-up line in the panel, or nothing.
 		["behavior.whileHereDungeons"] = {
 			prepare = function()
-				local D = Polestar.Dungeons
+				local D = PolestarPlus.Dungeons
 				D.psIsEnabled, D.psTakeNow = D.IsEnabled, D.TakeNow
 				D.IsEnabled = function() return true end
 				D.TakeNow = function()
@@ -101,7 +101,7 @@ return {
 			end,
 			probe = function() return panel(47.6, 69.0) end,
 			cleanup = function()
-				local D = Polestar.Dungeons
+				local D = PolestarPlus.Dungeons
 				D.IsEnabled, D.TakeNow, D.psIsEnabled, D.psTakeNow = D.psIsEnabled, D.psTakeNow, nil, nil
 			end },
 	},

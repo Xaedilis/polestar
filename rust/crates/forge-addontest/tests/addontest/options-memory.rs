@@ -1,23 +1,23 @@
-//! The settings load on demand (addon/Polestar_Options, a LoadOnDemand addon): after login nothing of them
+//! The settings load on demand (addon/PolestarPlus_Options, a LoadOnDemand addon): after login nothing of them
 //! is in memory (no window, no UI.Options, no LoadAddOn of it); the first SHOW_OPTIONS loads it, once, and
 //! opens the window; later openings load nothing. Their cost is measured as the client counts it (Lua 5.1
 //! collectgarbage("count")) and held to budgets: each is the figure measured at the release's code freeze plus
 //! 3 %, and they move only then (docs/CI.md, "Memory budgets").
 //!
-//!   login     the core's resident memory at login (two full collects), the whole of addon/Polestar on a
+//!   login     the core's resident memory at login (two full collects), the whole of addon/PolestarPlus on a
 //!             logged-in stub client
-//!   loaded    resident after LoadAddOn("Polestar_Options") and two full collects, over the core's at login
+//!   loaded    resident after LoadAddOn("PolestarPlus_Options") and two full collects, over the core's at login
 //!   opened    resident after the window first opens (its frames, the first page), over the core's at login
 //!   peak      the heap grown while loading it, with the collector stopped
 //!
 //! Login: the settings overhaul (0.3.8) kept the settings out of it. LOGIN_BASE, the core at login on 0.3.7
 //! final, is printed beside the figure: what the core has grown by since. What the overhaul put out of the
-//! login, into Polestar_Options: the window, its pages and previews, the settings-only widgets (UI/Controls.lua),
+//! login, into PolestarPlus_Options: the window, its pages and previews, the settings-only widgets (UI/Controls.lua),
 //! every module's rows (<Module>/Options.lua there), Unlock mode (UI/Movers.lua; core keeps its door), the profile
 //! strings (Core/ProfileStrings.lua) and the skin picker's cards and presets (Theme/SkinPicker.lua); the Skin
 //! API's checks went to their own load-on-demand part, loaded only when another addon brought a skin (back in the
 //! core since 0.4.3, #3507: 62 KiB); our own skins and the Atlas layout are one folder of their own,
-//! Polestar_Skins, never loaded with it.
+//! PolestarPlus_Skins, never loaded with it.
 
 use forge_addontest::{emitted, Addon, RunAddon};
 use serde_json::Value;
@@ -45,7 +45,7 @@ fn n(v: &Value) -> f64 {
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		login: true,
 		script: format!(
 			r#"
@@ -68,27 +68,27 @@ stub.advance(1)
 #[test]
 fn after_login_nothing_of_the_settings_window_is_loaded_and_the_first_show_options_loads_it_once() {
 	let out = run(r#"
-local UI = Polestar.UI
+local UI = PolestarPlus.UI
 local login = {
-	options = UI.Options ~= nil, frame = _G.PolestarOptions ~= nil, profiles = UI.Profiles ~= nil,
-	toastsPreview = UI.Toasts.Preview ~= nil, loaded = C_AddOns.IsAddOnLoaded("Polestar_Options"),
-	asked = stub.addonsLoaded.Polestar_Options == true,
+	options = UI.Options ~= nil, frame = _G.PolestarPlusOptions ~= nil, profiles = UI.Profiles ~= nil,
+	toastsPreview = UI.Toasts.Preview ~= nil, loaded = C_AddOns.IsAddOnLoaded("PolestarPlus_Options"),
+	asked = stub.addonsLoaded.PolestarPlus_Options == true,
 	-- The settings-only widgets, Unlock mode and the profile strings are the settings' addon's too.
-	swatch = Polestar.Widgets.Swatch ~= nil, cards = Polestar.Widgets.Cards ~= nil, movers = _G.PolestarMovers ~= nil,
-	moversWaiting = type(Polestar.Movers.pending) == "table", strings = Polestar.Profiles.pendingPositions == nil,
+	swatch = PolestarPlus.Widgets.Swatch ~= nil, cards = PolestarPlus.Widgets.Cards ~= nil, movers = _G.PolestarPlusMovers ~= nil,
+	moversWaiting = type(PolestarPlus.Movers.pending) == "table", strings = PolestarPlus.Profiles.pendingPositions == nil,
 	-- What core keeps: the opener, the size's default, the Blizzard category, the toasts' and trackers' looks.
-	stub = type(UI.ShowOptions) == "function", size = Polestar.GetDefault("ui.optionsSize") == false,
+	stub = type(UI.ShowOptions) == "function", size = PolestarPlus.GetDefault("ui.optionsSize") == false,
 	category = UI.settingsCategory ~= nil, toasts = type(UI.Toasts.Attach) == "function", trackers = type(UI.Trackers.Attach) == "function",
 }
 local opener = UI.ShowOptions
-Polestar.Fire("SHOW_OPTIONS", "map")
-local first = { loads = count("Polestar_Options"), shown = _G.PolestarOptions ~= nil and PolestarOptions:IsShown(),
+PolestarPlus.Fire("SHOW_OPTIONS", "map")
+local first = { loads = count("PolestarPlus_Options"), shown = _G.PolestarPlusOptions ~= nil and PolestarPlusOptions:IsShown(),
 	page = UI.Options and UI.Options.page and UI.Options.page.key, replaced = UI.ShowOptions ~= opener }
-Polestar.Fire("TOGGLE_OPTIONS")
-local hidden = not PolestarOptions:IsShown()
-Polestar.Fire("TOGGLE_OPTIONS")
-Polestar.Fire("SHOW_OPTIONS", "about")
-emit({ login = login, first = first, hidden = hidden, again = PolestarOptions:IsShown(), loads = count("Polestar_Options"),
+PolestarPlus.Fire("TOGGLE_OPTIONS")
+local hidden = not PolestarPlusOptions:IsShown()
+PolestarPlus.Fire("TOGGLE_OPTIONS")
+PolestarPlus.Fire("SHOW_OPTIONS", "about")
+emit({ login = login, first = first, hidden = hidden, again = PolestarPlusOptions:IsShown(), loads = count("PolestarPlus_Options"),
 	page = UI.Options.page.key, all = #loads })"#);
 	assert_eq!(
 		out["login"],
@@ -108,15 +108,15 @@ emit({ login = login, first = first, hidden = hidden, again = PolestarOptions:Is
 fn asked_in_combat_it_says_so_once_and_opens_when_combat_ends() {
 	let out = run(r#"
 stub.inCombat = true
-Polestar.Fire("SHOW_OPTIONS")
-Polestar.Fire("SHOW_OPTIONS", "map")
+PolestarPlus.Fire("SHOW_OPTIONS")
+PolestarPlus.Fire("SHOW_OPTIONS", "map")
 local said = 0
 for _, m in ipairs(stub.messages) do if m:find("settings open when combat ends", 1, true) then said = said + 1 end end
-local during = { loaded = Polestar.UI.Options ~= nil, frame = _G.PolestarOptions ~= nil, loads = count("Polestar_Options") }
+local during = { loaded = PolestarPlus.UI.Options ~= nil, frame = _G.PolestarPlusOptions ~= nil, loads = count("PolestarPlus_Options") }
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
-emit({ said = said, during = during, shown = _G.PolestarOptions ~= nil and PolestarOptions:IsShown(), page = Polestar.UI.Options.page.key,
-	loads = count("Polestar_Options") })"#);
+emit({ said = said, during = during, shown = _G.PolestarPlusOptions ~= nil and PolestarPlusOptions:IsShown(), page = PolestarPlus.UI.Options.page.key,
+	loads = count("PolestarPlus_Options") })"#);
 	assert_eq!(out["said"], 1, "one chat line, however often it is asked");
 	assert_eq!(out["during"], serde_json::json!({ "loaded": false, "frame": false, "loads": 0 }), "no addon loads in combat");
 	assert_eq!(out["shown"], true, "it opens when the fight ends");
@@ -124,16 +124,16 @@ emit({ said = said, during = during, shown = _G.PolestarOptions ~= nil and Poles
 	assert_eq!(out["loads"], 1);
 }
 
-// /polestar ask in a fight: the settings open with the question when it ends.
+// /polestarplus ask in a fight: the settings open with the question when it ends.
 #[test]
 fn a_question_asked_in_combat_opens_with_the_settings_when_combat_ends() {
 	let out = run(r#"
 stub.inCombat = true
-Polestar.RunCommand("ask how do I hide the arrow")
-local during = Polestar.UI.Options ~= nil
+PolestarPlus.RunCommand("ask how do I hide the arrow")
+local during = PolestarPlus.UI.Options ~= nil
 stub.inCombat = false
 stub.fire("PLAYER_REGEN_ENABLED")
-emit({ during = during, shown = PolestarOptions:IsShown(), text = PolestarOptions.Search:GetText(), open = Polestar.UI.Options.Dropdown.Shown() })"#);
+emit({ during = during, shown = PolestarPlusOptions:IsShown(), text = PolestarPlusOptions.Search:GetText(), open = PolestarPlus.UI.Options.Dropdown.Shown() })"#);
 	assert_eq!(out, serde_json::json!({ "during": false, "shown": true, "text": "how do I hide the arrow", "open": true }));
 }
 
@@ -142,19 +142,19 @@ fn the_settings_windows_memory_is_paid_only_after_it_opens_and_stays_within_its_
 	let out = run(r#"
 local base = full()
 collectgarbage("stop")
-assert(Polestar.UI.LoadOptions())
+assert(PolestarPlus.UI.LoadOptions())
 local peak = collectgarbage("count") - base
 collectgarbage("restart")
 local loaded = full() - base
-Polestar.Fire("SHOW_OPTIONS")
+PolestarPlus.Fire("SHOW_OPTIONS")
 stub.advance(0.5)
 local opened = full() - base
-emit({ core = base, loaded = loaded, opened = opened, peak = peak, shown = PolestarOptions:IsShown() })"#);
+emit({ core = base, loaded = loaded, opened = opened, peak = peak, shown = PolestarPlusOptions:IsShown() })"#);
 	assert_eq!(out["shown"], true);
 	let mut over = vec![];
 	for (k, budget) in [("loaded", LOADED), ("opened", OPENED), ("peak", PEAK)] {
 		let v = n(&out[k]);
-		eprintln!("Polestar_Options {k}: {v:.0} KiB (budget {budget}; core at login {:.0})", n(&out["core"]));
+		eprintln!("PolestarPlus_Options {k}: {v:.0} KiB (budget {budget}; core at login {:.0})", n(&out["core"]));
 		if v > budget {
 			over.push(format!("{k} {v:.0} KiB > {budget}"));
 		}
@@ -169,7 +169,7 @@ emit({ core = base, loaded = loaded, opened = opened, peak = peak, shown = Poles
 #[test]
 fn at_login_the_core_holds_none_of_the_settings_window_and_stays_within_its_budget() {
 	let out = run(r#"
-emit({ core = full(), loaded = C_AddOns.IsAddOnLoaded("Polestar_Options"), loads = count("Polestar_Options") })"#);
+emit({ core = full(), loaded = C_AddOns.IsAddOnLoaded("PolestarPlus_Options"), loads = count("PolestarPlus_Options") })"#);
 	let core = n(&out["core"]);
 	eprintln!("core at login: {core:.0} KiB (the 0.3.7 base {LOGIN_BASE:.0}, budget {LOGIN:.0}, {:+.0} over the base)", core - LOGIN_BASE);
 	assert_eq!(out["loaded"], false, "the settings' addon is not loaded at login");

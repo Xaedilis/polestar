@@ -22,14 +22,14 @@ end
 local function tip(link)
 	local out = {}
 	for _, l in ipairs(g.showTooltip(GameTooltip, link)) do
-		if l:find("^Polestar") or l:find("pick") or l:find("^Scored ") then out[#out + 1] = l end
+		if l:find("^PolestarPlus") or l:find("pick") or l:find("^Scored ") then out[#out + 1] = l end
 	end
 	return out[1] and table.concat(out, " / ") or false
 end
 local function wear(slot, link) g.equip(slot, link); G.Invalidate("equipment"); stub.advance(0.3) end
 -- The guide window's reward pick under the hand-in.
 local function pick()
-	Polestar.Fire("STEP_UPDATED")
+	PolestarPlus.Fire("STEP_UPDATED")
 	stub.advance(0.3)
 	for _, r in ipairs(GF.rows) do
 		local f = r:IsShown() and r.psGearPick
@@ -51,10 +51,10 @@ local function glowing()
 end
 return {
 	setup = function()
-		w, g, G, GF = stub.world, stub.gear, Polestar.Gear, Polestar.UI.GuideFrame
+		w, g, G, GF = stub.world, stub.gear, PolestarPlus.Gear, PolestarPlus.UI.GuideFrame
 		w.race, w.raceName, w.raceID, w.faction = "Troll", "Troll", 8, "Horde"
 		w.setLevel(22)
-		Polestar.ItemDB.Register({ schema = 1, build = "test" }, {
+		PolestarPlus.ItemDB.Register({ schema = 1, build = "test" }, {
 			[9001] = "1 20 15 2 4 3 str5 sta3 armor150",
 			[9002] = "1 25 20 2 4 3 str10 sta4 armor170",
 			[9004] = "1 20 15 2 4 1 int10 spi5 armor30",
@@ -69,7 +69,7 @@ return {
 			[9110] = "17 25 20 2 2 1 str12 dmin50 dmax70 speed3300",
 			[9111] = "14 25 20 2 4 6 sta4 armor600",
 		})
-		Polestar.ItemDB.RegisterLeveling({ source = "test" }, {
+		PolestarPlus.ItemDB.RegisterLeveling({ source = "test" }, {
 			names = { [9101] = "Militia Helm", [9102] = "Scholar Cap", [9103] = "Twin Helm" },
 			src = { [9101] = "q5001", [9102] = "q5001", [9103] = "q5001" },
 			quests = { [5001] = "20 15 1 12 0 0 0|9101,9102,9103||Alliance Choice" },
@@ -81,14 +81,14 @@ return {
 		g.bag(0, 7, "item:10338")
 		w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 		w.moveTo(1429, 48, 42)
-		Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
-		Polestar.RegisterGuide({ id = "test/gear", pack = "test", title = "Gear", minLevel = 1, maxLevel = 30, steps = {
+		PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+		PolestarPlus.RegisterGuide({ id = "test/gear", pack = "test", title = "Gear", minLevel = 1, maxLevel = 30, steps = {
 			{ goals = { { t = "turnin", quest = 5001, title = "Alliance Choice", npc = 197, npcName = "Marshal McBride", map = 1429, x = 48.9, y = 41.6 } } },
 			{ goals = { { t = "use", item = 10338, itemName = "Fresh Zhevra Carcass", quest = 882, oi = 1, map = 1429, x = 50, y = 50 } } },
 		} })
 		w.onQuest(5001, { { required = 1, fulfilled = 1 } })
 		w.onQuest(882, { { required = 1 } })
-		Polestar.Engine.SetGuide("test/gear")
+		PolestarPlus.Engine.SetGuide("test/gear")
 		stub.advance(0.5)
 	end,
 	settle = 0.3,
@@ -111,14 +111,14 @@ return {
 			probe = function() return tip("item:9002") end,
 			cleanup = function() ForeverLevelingBiS_API, stub.addonsLoaded.ForeverLevelingBiS = nil, nil; G.Invalidate("spec") end },
 		["Questing:Manage custom weights"] = { press = true,
-			prepare = function() local f = Polestar.UI.ScalesView.frame; if f then f:Hide() end end,
-			probe = function() local f = Polestar.UI.ScalesView.frame; return f ~= nil and f:IsShown() and true or false end,
-			cleanup = function() local f = Polestar.UI.ScalesView.frame; if f then f:Hide() end end },
+			prepare = function() local f = PolestarPlus.UI.ScalesView.frame; if f then f:Hide() end end,
+			probe = function() local f = PolestarPlus.UI.ScalesView.frame; return f ~= nil and f:IsShown() and true or false end,
+			cleanup = function() local f = PolestarPlus.UI.ScalesView.frame; if f then f:Hide() end end },
 		-- Adjust weights (#1538): its window, on the spec in use.
 		["Questing:Adjust weights"] = { press = true,
-			prepare = function() local f = Polestar.UI.AdjustView.frame; if f then f:Hide() end end,
-			probe = function() local f = Polestar.UI.AdjustView.frame; return f ~= nil and f:IsShown() and true or false end,
-			cleanup = function() local f = Polestar.UI.AdjustView.frame; if f then f:Hide() end end },
+			prepare = function() local f = PolestarPlus.UI.AdjustView.frame; if f then f:Hide() end end,
+			probe = function() local f = PolestarPlus.UI.AdjustView.frame; return f ~= nil and f:IsShown() and true or false end,
+			cleanup = function() local f = PolestarPlus.UI.AdjustView.frame; if f then f:Hide() end end },
 		["gear.rewards"] = function() return pick() end,
 		-- A reward choice's tooltip, the Scholar Cap worn: the pick to take.
 		["gear.pickTooltip"] = { prepare = function() wear(1, "item:9102") end, cleanup = function() wear(1, "item:9001") end, probe = function()
@@ -134,7 +134,7 @@ return {
 			cleanup = function() g.equip(16, nil); g.bag(0, 8, nil); G.Invalidate("equipment") end,
 			probe = function() G.Invalidate("bags"); return tip("item:9106") end },
 		-- The use step's item in the bags glows.
-		["qol.bagGlow"] = { prepare = function() Polestar.Engine.Goto(2); stub.advance(0.3) end,
-			cleanup = function() Polestar.Engine.Goto(1); stub.advance(0.3) end, probe = glowing },
+		["qol.bagGlow"] = { prepare = function() PolestarPlus.Engine.Goto(2); stub.advance(0.3) end,
+			cleanup = function() PolestarPlus.Engine.Goto(1); stub.advance(0.3) end, probe = glowing },
 	},
 }

@@ -1,5 +1,5 @@
 'use strict';
-// Chat commands in the Polestar Discord.
+// Chat commands in the PolestarPlus Discord.
 //
 // `!bug` (or `!bugs`), for anyone: how to report a bug from the game. Capped
 // so it can't be spammed: a channel gets it at most once every 10 minutes, a
@@ -45,8 +45,8 @@ function bugHelp(forumId) {
 	return [
 		'**🐞 Found a bug or a wrong step? Here\'s how to report it**',
 		'',
-		'**1.** Make sure you\'re on the **latest Polestar**. Your bug might already be fixed!',
-		'**2.** In game, click the **bug icon** in the guide window (next to Lookup), or type `/polestar report`',
+		'**1.** Make sure you\'re on the **latest PolestarPlus**. Your bug might already be fixed!',
+		'**2.** In game, click the **bug icon** in the guide window (next to Lookup), or type `/polestarplus report`',
 		'**3.** Tell us **what went wrong** in a sentence or two. If a step points to the wrong place, use **Mark the right spot**',
 		`**4.** Click **Copy report** and paste it in a new post in <#${forumId}>`,
 		'',

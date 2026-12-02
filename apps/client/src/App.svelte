@@ -47,7 +47,7 @@
 {#snippet pageFault(error: unknown, reset: () => void)}
 	<div class="page-fault">
 		<h1>This page hit a problem</h1>
-		<p class="note">The rest of Polestar Client still works. Try the page again; if it keeps happening, copy the details into a report.</p>
+		<p class="note">The rest of PolestarPlus Client still works. Try the page again; if it keeps happening, copy the details into a report.</p>
 		<pre class="selectable">{error instanceof Error ? `${error.message}\n\n${error.stack ?? ''}` : String(error)}</pre>
 		<div><button class="btn primary" onclick={reset}>Try again</button></div>
 	</div>

@@ -358,7 +358,7 @@ test('the private overlay adds its entries and merges shared ones field by field
 });
 
 test('data build reads the overlay from data/local only when it is there, or the file it is given', () => {
-	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polestar-corr-'));
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), 'polestarplus-corr-'));
 	assert.deepEqual(loadCorrections({ root }), corrections, 'no overlay: the public corrections alone');
 	fs.mkdirSync(path.join(root, 'data', 'local'), { recursive: true });
 	const file = path.join(root, 'data', 'local', 'corrections-private.json');

@@ -2875,12 +2875,12 @@ dependencies = [
 ]
 
 [[package]]
-name = "polestar-client"
+name = "polestarplus-client"
 version = "0.1.10"
 dependencies = [
  "base64 0.22.1",
  "bytes",
- "polestar-recording",
+ "polestarplus-recording",
  "reqwest",
  "ring",
  "rustls",
@@ -2904,7 +2904,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "polestar-recording"
+name = "polestarplus-recording"
 version = "0.1.1"
 dependencies = [
  "serde",

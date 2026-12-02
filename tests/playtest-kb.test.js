@@ -15,7 +15,7 @@ const { playtest } = require('../tools/lib/playtest');
 const { KB_FILE } = require('../tools/lib/playtest-honest');
 
 function fixture() {
-	const dir = tmpdir('polestar-playtest-kb-');
+	const dir = tmpdir('polestarplus-playtest-kb-');
 	fs.writeFileSync(path.join(dir, 'mage.guide'), [
 		'guide test/mage', 'title Mage fixture', 'faction Alliance', 'class Mage',
 		'race Human', 'levels 1-10', 'zone Elwynn Forest', 'step Kobolds',
@@ -55,7 +55,7 @@ test('the playtest library reports a missing explicit knowledge base as a diagno
 	const r = await playtest({ dir, official: true, data: fixtureData(), classes: ['MAGE'], honest: true, kb: missing });
 	assert.equal(r.diag.hasErrors(), true);
 	assert.match(JSON.stringify(r.diag.errors), /knowledge base/i);
-	assert.ok(JSON.stringify(r.diag.errors).includes(missing));
+	assert.ok(r.diag.errors.some((e) => e.file === missing), JSON.stringify(r.diag.errors));
 });
 
 test('an explicit knowledge base still reports a required action omitted by the guide', async () => {

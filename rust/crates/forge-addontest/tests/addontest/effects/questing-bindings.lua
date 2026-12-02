@@ -1,5 +1,5 @@
 -- env: world stub_gamepad.lua
--- Questing > Buttons > Targeting's key bindings (Polestar_Options/QoL/Options.lua): "Target and ping" and "Step
+-- Questing > Buttons > Targeting's key bindings (PolestarPlus_Options/QoL/Options.lua): "Target and ping" and "Step
 -- button and ping", the target button's and the step key's right click as keys, on the whole addon (the QoL and the
 -- Gamepad module's binding rows both loaded). Each row binds a key, which the game then runs the action for and the
 -- addon names.
@@ -15,10 +15,10 @@ local function bound(action)
 end
 return {
 	setup = function()
-		G = Polestar.Gamepad
+		G = PolestarPlus.Gamepad
 	end,
 	probes = {
-		["action:CLICK PolestarTargetButton:RightButton"] = bound("CLICK PolestarTargetButton:RightButton"),
-		["action:CLICK PolestarStepButton:RightButton"] = bound("CLICK PolestarStepButton:RightButton"),
+		["action:CLICK PolestarPlusTargetButton:RightButton"] = bound("CLICK PolestarPlusTargetButton:RightButton"),
+		["action:CLICK PolestarPlusStepButton:RightButton"] = bound("CLICK PolestarPlusStepButton:RightButton"),
 	},
 }

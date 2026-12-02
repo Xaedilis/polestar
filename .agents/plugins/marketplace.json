@@ -1,11 +1,11 @@
 {
-	"name": "polestar",
+	"name": "polestarplus",
 	"interface": {
-		"displayName": "Polestar"
+		"displayName": "PolestarPlus"
 	},
 	"plugins": [
 		{
-			"name": "polestar",
+			"name": "polestarplus",
 			"source": {
 				"source": "local",
 				"path": "./skills"

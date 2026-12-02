@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Polestar Client",
+  "productName": "PolestarPlus Client",
   "version": "0.1.10",
-  "identifier": "gg.polestar.client",
+  "identifier": "gg.polestarplus.client",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://localhost:5174",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Polestar Client",
+        "title": "PolestarPlus Client",
         "width": 880,
         "height": 600,
         "resizable": true,
@@ -31,9 +31,9 @@
     "active": true,
     "targets": "all",
     "category": "Utility",
-    "shortDescription": "Shares your Polestar Recorder data with the Polestar project",
-    "longDescription": "Polestar Client finds World of Warcraft: Forever on your PC, installs the Polestar Recorder addon and uploads what it records, with your consent, to improve Polestar's leveling guides. It shows exactly what it sends.",
-    "copyright": "Polestar contributors, GPL-3.0-only",
+    "shortDescription": "Shares your PolestarPlus Recorder data with the PolestarPlus project",
+    "longDescription": "PolestarPlus Client finds World of Warcraft: Forever on your PC, installs the PolestarPlus Recorder addon and uploads what it records, with your consent, to improve PolestarPlus's leveling guides. It shows exactly what it sends.",
+    "copyright": "PolestarPlus contributors, GPL-3.0-only",
     "license": "GPL-3.0-only",
     "homepage": "https://github.com/fitzforge/polestar",
     "createUpdaterArtifacts": true,
@@ -56,7 +56,7 @@
   "plugins": {
     "deep-link": {
       "desktop": {
-        "schemes": ["polestar"]
+        "schemes": ["polestarplus"]
       }
     },
     "updater": {

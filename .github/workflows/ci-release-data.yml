@@ -1,7 +1,7 @@
 name: Release data
 
 # The tests that read the reference data, on the release data, on the maintainers' self-hosted runner (labels
-# self-hosted, polestar-data; docs/CI.md "Reference data"), for the changes that can move what they read and once at
+# self-hosted, polestarplus-data; docs/CI.md "Reference data"), for the changes that can move what they read and once at
 # freeze: a pull request that changes the data (data/, forever-db/), each push to a release branch (the cut, then
 # any fix on the frozen tree) and a run started by hand. Every other pull request has the public data in ci.yml's
 # Tests and the post-merge gates; it never waits on this machine. The data never leaves that machine, so only this
@@ -30,7 +30,7 @@ jobs:
   release-data:
     name: Release data
     if: github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft)
-    runs-on: [self-hosted, polestar-data]
+    runs-on: [self-hosted, polestarplus-data]
     timeout-minutes: 120
     # pull-requests: write for the route-integrity table's comment (this repository's own branches only: the job
     # never runs for a fork's pull request).
@@ -38,7 +38,7 @@ jobs:
       contents: read
       pull-requests: write
     env:
-      POLESTAR_TIMING_BUDGETS: warn
+      POLESTARPLUS_TIMING_BUDGETS: warn
       # One test file at a time: each guide suite on the data starts up to 8 Lua workers of its own (the pool sizes
       # by the machine's cores, not the runner's share), and two at once went over the runner's 6 GB.
       CI_TEST_CONCURRENCY: "1"
@@ -93,15 +93,15 @@ jobs:
             echo "$(wc -w <<< "$files") test file(s) read the data; guide texts: ${LOCALES:-none}"
           fi
 
-      # The runner's copy of the release data ($POLESTAR_DATA: forever/ and the sources it was built from,
+      # The runner's copy of the release data ($POLESTARPLUS_DATA: forever/ and the sources it was built from,
       # sources/), read-only there: forever/ copied (some tools write beside it), each source folder linked.
       - name: Release data
         if: steps.plan.outputs.run == 'yes'
         run: |
-          test -f "$POLESTAR_DATA/forever/meta.json"
-          rm -rf data/forever && cp -r "$POLESTAR_DATA/forever" data/forever
+          test -f "$POLESTARPLUS_DATA/forever/meta.json"
+          rm -rf data/forever && cp -r "$POLESTARPLUS_DATA/forever" data/forever
           mkdir -p data/sources
-          for s in "$POLESTAR_DATA"/sources/*; do ln -sfn "$s" "data/sources/$(basename "$s")"; done
+          for s in "$POLESTARPLUS_DATA"/sources/*; do ln -sfn "$s" "data/sources/$(basename "$s")"; done
           printf '## Release data\n\n%s\n' "$(jq -r '"built \(.builtAt // "?")"' data/forever/meta.json)" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Forge cache key
@@ -161,9 +161,9 @@ jobs:
           [ -s "$f" ] || exit 0
           cat "$f" >> "$GITHUB_STEP_SUMMARY"
           if grep -q 'no leveling guide edited' "$f"; then exit 0; fi
-          body=$(printf '<!-- polestar:route-integrity -->\n%s\n\nRun: %s\n' "$(cat "$f")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          body=$(printf '<!-- polestarplus:route-integrity -->\n%s\n\nRun: %s\n' "$(cat "$f")" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
           auth=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
-          id=$(curl -sSf "${auth[@]}" "$URL?per_page=100" | jq -r '[.[] | select(.body | startswith("<!-- polestar:route-integrity -->"))][0].id // empty')
+          id=$(curl -sSf "${auth[@]}" "$URL?per_page=100" | jq -r '[.[] | select(.body | startswith("<!-- polestarplus:route-integrity -->"))][0].id // empty')
           payload=$(jq -n --arg b "$body" '{body: $b}')
           if [ -n "$id" ]; then
             curl -sSf -X PATCH "${auth[@]}" "${URL%/issues/*}/issues/comments/$id" -d "$payload" > /dev/null

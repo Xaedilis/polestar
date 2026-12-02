@@ -1,9 +1,9 @@
 -- env: world stub_maps.lua
--- The Guide page's arrow and routes rows (Polestar_Options/UI/Options.lua, Nav/Options.lua, UI/GuideOptions.lua;
+-- The Guide page's arrow and routes rows (PolestarPlus_Options/UI/Options.lua, Nav/Options.lua, UI/GuideOptions.lua;
 -- Nav/Travel.lua, Walk.lua, Transit.lua, Journey.lua, Nearby.lua, Bridges.lua, Alerts.lua;
 -- UI/JourneyPanel.lua) on the whole addon in stub_maps.lua's travel world: a goal across the sea on Far Isle, the
 -- world map open on Testshire. What the modules' own tests fake stays faked the same way: the walking engine
--- (Polestar_Nav's, nav-handoff.rs), TomTom (stub_nav.lua's), the game's user waypoint (stub_nav.lua's), the route
+-- (PolestarPlus_Nav's, nav-handoff.rs), TomTom (stub_nav.lua's), the game's user waypoint (stub_nav.lua's), the route
 -- and the boat's timetable for the alerts (nav-prompts.rs). The travel button under the arrow is the Buttons page's
 -- (buttons-world.lua), beside the action set's Hearthstone.
 local m, N, w, T, JP
@@ -37,11 +37,11 @@ local function onRoute(route, read)
 	local getRoute, active = N.GetRoute, N.travel.Active
 	N.GetRoute = function() return route, 1 end
 	N.travel.Active = function() return true end
-	Polestar.Fire("ROUTE_CHANGED", route)
+	PolestarPlus.Fire("ROUTE_CHANGED", route)
 	stub.advance(0.2)
 	local out = read()
 	N.GetRoute, N.travel.Active = getRoute, active
-	Polestar.Fire("ROUTE_CHANGED", N.GetRoute())
+	PolestarPlus.Fire("ROUTE_CHANGED", N.GetRoute())
 	stub.advance(0.2)
 	return out
 end
@@ -54,34 +54,34 @@ local function dock()
 	stub.now = stub.now + 200
 	m.place(-880, 900)
 	stub.advance(0.2)
-	local X = Polestar.Transit
+	local X = PolestarPlus.Transit
 	local next, riding, now = X.NextArrival, X.Riding, X.Now
 	X.NextArrival = function(_, id) if id == "boat-west" then return 30, 90, true end end
 	X.Riding = function() return nil end
 	local sounds, flashed = #stub.sounds, flashes
 	local out = onRoute({ BOAT, WALK }, function()
 		local alerted = N.alerts.Check()
-		local b = PolestarAlert
+		local b = PolestarPlusAlert
 		return { alerted = alerted and true or false, banner = b ~= nil and b:IsShown() and b.Title:GetText() or false,
 			sound = #stub.sounds - sounds, flash = flashes - flashed }
 	end)
 	X.NextArrival, X.Riding, X.Now = next, riding, now
-	if PolestarAlert then PolestarAlert:Hide() end
+	if PolestarPlusAlert then PolestarPlusAlert:Hide() end
 	m.place(0, 800)
 	stub.advance(0.2)
 	return out
 end
 return {
 	setup = function()
-		m, N, w, T = stub.maps, Polestar.Nav, stub.world, Polestar.Transit
-		JP = Polestar.UI.JourneyPanel
+		m, N, w, T = stub.maps, PolestarPlus.Nav, stub.world, PolestarPlus.Transit
+		JP = PolestarPlus.UI.JourneyPanel
 		m.useWorld()
 		m.place(0, 800)
-		Polestar.Nav.RegisterTravelData(m.travel, true)
-		Polestar.CharState().flags.taxi = { [1] = true, [3] = true }
+		PolestarPlus.Nav.RegisterTravelData(m.travel, true)
+		PolestarPlus.CharState().flags.taxi = { [1] = true, [3] = true }
 		w.addItem(6948, 1)
 		FlashClientIcon = function() flashes = flashes + 1 end
-		-- Polestar_Nav's walking engine (not in this world), as nav-handoff.rs fakes it: what it is asked.
+		-- PolestarPlus_Nav's walking engine (not in this world), as nav-handoff.rs fakes it: what it is asked.
 		N.Path = { Find = function(_, _, _, _, o) finds = finds + 1; lastStyle = o and o.style or false; return {} end,
 			Cancel = function() end, Busy = function() return false end, Available = function() return true end }
 		-- The game's user waypoint (stub_nav.lua's shape), which this world lacks.
@@ -114,7 +114,7 @@ return {
 				return table.concat(out, " | ")
 			end)
 		end,
-		-- A new goal a walk away (the player stands at Testshire 10, 50): Polestar_Nav is asked for the path.
+		-- A new goal a walk away (the player stands at Testshire 10, 50): PolestarPlus_Nav is asked for the path.
 		["nav.navRouting"] = function()
 			local before = finds
 			spot = spot % 8 + 1
@@ -141,7 +141,7 @@ return {
 			C_ChatInfo.SendAddonMessage = C_ChatInfo.SendAddonMessage or function() end
 			T.ForgetSightings()
 			local now = math.floor(T.Now())
-			stub.fire("CHAT_MSG_ADDON", "PolestarT1", "Spath-292:" .. now .. ":12000", "GUILD", "Friend")
+			stub.fire("CHAT_MSG_ADDON", "PolestarPlusT1", "Spath-292:" .. now .. ":12000", "GUILD", "Friend")
 			stub.advance(0.1)
 			return T.Caption("boat", "boat-menethil-theramore", T.Now(), "a") or false
 		end,
@@ -159,7 +159,7 @@ return {
 			target()
 			return out
 		end,
-		-- The game's tracking menu opened: Polestar's Nearby services in it.
+		-- The game's tracking menu opened: PolestarPlus's Nearby services in it.
 		["nav.nearbyMenu"] = function()
 			local made = 0
 			local function node()
@@ -170,7 +170,7 @@ return {
 			N.nearby.AddMenu(nil, node())
 			return made
 		end,
-		["nav.nearbyButton"] = function() local b = Polestar.UI.GuideFrame.nearbyButton; return b ~= nil and b:IsShown() and true or false end,
+		["nav.nearbyButton"] = function() local b = PolestarPlus.UI.GuideFrame.nearbyButton; return b ~= nil and b:IsShown() and true or false end,
 		-- The game's own waypoint, mirrored from the goal.
 		["nav.blizzardWaypoint"] = function() target("Pinned " .. stub.now); return pin and pin[1] or false end,
 		-- TomTom installed: its waypoint for the goal.
@@ -178,24 +178,24 @@ return {
 			target("Mirrored")
 			return current and current.title or false
 		end },
-		-- TomTom installed, a goal on the player's continent: Polestar's arrow, or TomTom's.
+		-- TomTom installed, a goal on the player's continent: PolestarPlus's arrow, or TomTom's.
 		["nav.useTomTomArrow"] = { with = { ["nav.navRouting"] = false }, prepare = tomtom, cleanup = noTomTom, probe = function()
 			target("Near camp", 9000, 42, 42)
-			return PolestarNavArrow:IsShown() and true or false
+			return PolestarPlusNavArrow:IsShown() and true or false
 		end },
-		-- An addon that follows Polestar and shows its target itself (the Nav API's Follow with `shows`, #1329), a goal
-		-- on the player's continent: Polestar's arrow, or none while that addon shows the way.
+		-- An addon that follows PolestarPlus and shows its target itself (the Nav API's Follow with `shows`, #1329), a goal
+		-- on the player's continent: PolestarPlus's arrow, or none while that addon shows the way.
 		["nav.arrowToFollower"] = { prepare = function() N.API.Follow("Effects", function() end, { shows = true }) end,
 			cleanup = function() N.API.Unfollow("Effects") end, probe = function()
 				target("Near camp", 9000, 42, 42)
-				return PolestarNavArrow:IsShown() and true or false
+				return PolestarPlusNavArrow:IsShown() and true or false
 			end },
 		["nav.alerts"] = dock,
 		["nav.alertBanner"] = dock,
 		["nav.alertSound"] = dock,
 		["nav.alertFlash"] = dock,
-		["Guide:Show a sample alert"] = { press = true, prepare = function() if PolestarAlert then PolestarAlert:Hide() end end,
-			probe = function() return PolestarAlert ~= nil and PolestarAlert:IsShown() and PolestarAlert.Title:GetText() or false end,
-			cleanup = function() if PolestarAlert then PolestarAlert:Hide() end end },
+		["Guide:Show a sample alert"] = { press = true, prepare = function() if PolestarPlusAlert then PolestarPlusAlert:Hide() end end,
+			probe = function() return PolestarPlusAlert ~= nil and PolestarPlusAlert:IsShown() and PolestarPlusAlert.Title:GetText() or false end,
+			cleanup = function() if PolestarPlusAlert then PolestarPlusAlert:Hide() end end },
 	},
 }

@@ -8,16 +8,16 @@ local function options(read)
 	UI.ShowOptions("gamepad")
 	stub.advance(0.3)
 	local out = read()
-	PolestarOptions:Hide()
+	PolestarPlusOptions:Hide()
 	stub.advance(0.1)
 	return out
 end
-local function holds() return options(function() return { owner = G.owner == PolestarOptions, overrides = stub.overrideCount() } end) end
-local function hints() return options(function() return PolestarPadHints ~= nil and PolestarPadHints:IsVisible() or false end) end
+local function holds() return options(function() return { owner = G.owner == PolestarPlusOptions, overrides = stub.overrideCount() } end) end
+local function hints() return options(function() return PolestarPlusPadHints ~= nil and PolestarPlusPadHints:IsVisible() or false end) end
 -- The B chip by the window's close button: a letter, or the PlayStation's circle.
 local function chip()
 	return options(function()
-		local p = PolestarPadBadge and PolestarPadBadge:IsVisible() and PolestarPadBadge.parts[1]
+		local p = PolestarPlusPadBadge and PolestarPlusPadBadge:IsVisible() and PolestarPlusPadBadge.parts[1]
 		return p and { text = p.text:IsShown() and p.text:GetText() or false, tex = p.tex:IsShown() and p.tex:GetTexture() or false } or false
 	end)
 end
@@ -33,7 +33,7 @@ local function bound(action)
 end
 return {
 	setup = function()
-		G, UI = Polestar.Gamepad, Polestar.UI
+		G, UI = PolestarPlus.Gamepad, PolestarPlus.UI
 		uistub.setGuide(uistub.elwynn, 3)
 	end,
 	probes = {
@@ -41,26 +41,26 @@ return {
 		["gamepad.navigate"] = { with = MOUSE, probe = holds },
 		["gamepad.hints"] = { with = MOUSE, probe = hints },
 		["gamepad.glyphs"] = { with = MOUSE, value = "playstation", probe = chip },
-		["action:POLESTAR_NEXT"] = bound("POLESTAR_NEXT"),
-		["action:POLESTAR_PREV"] = bound("POLESTAR_PREV"),
-		["action:POLESTAR_NEXT_WAYPOINT"] = bound("POLESTAR_NEXT_WAYPOINT"),
-		["action:POLESTAR_PREV_WAYPOINT"] = bound("POLESTAR_PREV_WAYPOINT"),
-		["action:POLESTAR_FOCUS"] = bound("POLESTAR_FOCUS"),
-		["action:POLESTAR_TOGGLE"] = bound("POLESTAR_TOGGLE"),
-		["action:POLESTAR_HIDE"] = bound("POLESTAR_HIDE"),
-		["action:POLESTAR_REOPEN_TAB"] = bound("POLESTAR_REOPEN_TAB"),
+		["action:POLESTARPLUS_NEXT"] = bound("POLESTARPLUS_NEXT"),
+		["action:POLESTARPLUS_PREV"] = bound("POLESTARPLUS_PREV"),
+		["action:POLESTARPLUS_NEXT_WAYPOINT"] = bound("POLESTARPLUS_NEXT_WAYPOINT"),
+		["action:POLESTARPLUS_PREV_WAYPOINT"] = bound("POLESTARPLUS_PREV_WAYPOINT"),
+		["action:POLESTARPLUS_FOCUS"] = bound("POLESTARPLUS_FOCUS"),
+		["action:POLESTARPLUS_TOGGLE"] = bound("POLESTARPLUS_TOGGLE"),
+		["action:POLESTARPLUS_HIDE"] = bound("POLESTARPLUS_HIDE"),
+		["action:POLESTARPLUS_REOPEN_TAB"] = bound("POLESTARPLUS_REOPEN_TAB"),
 		-- Run a command (UI/CommandBox.lua): the button opens the command box.
 		["Gamepad:Run a command"] = { press = true, probe = function() local f = UI.CommandBox.Frame() return f ~= nil and f:IsShown() end },
-		["action:POLESTAR_MENU"] = bound("POLESTAR_MENU"),
-		["action:POLESTAR_OPTIONS"] = bound("POLESTAR_OPTIONS"),
-		["action:POLESTAR_REPORT"] = bound("POLESTAR_REPORT"),
+		["action:POLESTARPLUS_MENU"] = bound("POLESTARPLUS_MENU"),
+		["action:POLESTARPLUS_OPTIONS"] = bound("POLESTARPLUS_OPTIONS"),
+		["action:POLESTARPLUS_REPORT"] = bound("POLESTARPLUS_REPORT"),
 		-- Pause's key binding, on Guide > Window beside its switch (#1937).
-		["action:POLESTAR_PAUSE"] = bound("POLESTAR_PAUSE"),
-		["action:CLICK PolestarQuestItemButton:LeftButton"] = bound("CLICK PolestarQuestItemButton:LeftButton"),
-		["action:CLICK PolestarTargetButton:LeftButton"] = bound("CLICK PolestarTargetButton:LeftButton"),
-		["action:CLICK PolestarRareButton:LeftButton"] = bound("CLICK PolestarRareButton:LeftButton"),
-		["action:CLICK PolestarHearthButton:LeftButton"] = bound("CLICK PolestarHearthButton:LeftButton"),
-		["action:CLICK PolestarStepButton:LeftButton"] = bound("CLICK PolestarStepButton:LeftButton"),
-		["action:CLICK PolestarTravelButton:LeftButton"] = bound("CLICK PolestarTravelButton:LeftButton"),
+		["action:POLESTARPLUS_PAUSE"] = bound("POLESTARPLUS_PAUSE"),
+		["action:CLICK PolestarPlusQuestItemButton:LeftButton"] = bound("CLICK PolestarPlusQuestItemButton:LeftButton"),
+		["action:CLICK PolestarPlusTargetButton:LeftButton"] = bound("CLICK PolestarPlusTargetButton:LeftButton"),
+		["action:CLICK PolestarPlusRareButton:LeftButton"] = bound("CLICK PolestarPlusRareButton:LeftButton"),
+		["action:CLICK PolestarPlusHearthButton:LeftButton"] = bound("CLICK PolestarPlusHearthButton:LeftButton"),
+		["action:CLICK PolestarPlusStepButton:LeftButton"] = bound("CLICK PolestarPlusStepButton:LeftButton"),
+		["action:CLICK PolestarPlusTravelButton:LeftButton"] = bound("CLICK PolestarPlusTravelButton:LeftButton"),
 	},
 }

@@ -9,7 +9,7 @@
 		"windows": [
 			{
 				"label": "main",
-				"title": "Polestar Client",
+				"title": "PolestarPlus Client",
 				"width": 880,
 				"height": 600,
 				"resizable": true,

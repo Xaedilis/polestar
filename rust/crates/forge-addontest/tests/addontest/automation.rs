@@ -1,10 +1,10 @@
-//! Quest automation (addon/Polestar/Core/Automation.lua) driven through the stub world's quest, greeting and
+//! Quest automation (addon/PolestarPlus/Core/Automation.lua) driven through the stub world's quest, greeting and
 //! gossip frames.
 
 use forge_addontest::{emitted, Addon, RunAddon, TEST_PACK, TEST_SOURCE};
 use serde_json::{json, Value};
 
-const GUIDE_BODY: &str = r#"Polestar.RegisterGuide({
+const GUIDE_BODY: &str = r#"PolestarPlus.RegisterGuide({
 	id = "test/auto", pack = "test", title = "Automation", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ goals = { { t = "accept", quest = 783, title = "A Threat Within" } } },
@@ -33,7 +33,7 @@ fn run(before: &str, guides: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{MAP}\n{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
 		script: format!("{guides}\nfunction flush() stub.advance(0.25) end\nstub.login()\n{script}"),
 		..Default::default()
 	})
@@ -50,7 +50,7 @@ fn accepts_a_quest_the_current_step_wants_and_nothing_else() {
 			w.questDetail(823, 783)
 			flush()
 			${calls}
-			emit({ calls = c, onQuest = w.log[783] ~= nil, other = w.log[999] == nil, step = Polestar.Engine.GetStepIndex() })
+			emit({ calls = c, onQuest = w.log[783] ~= nil, other = w.log[999] == nil, step = PolestarPlus.Engine.GetStepIndex() })
 		"#,
 	);
 	assert_eq!(out, json!({ "calls": ["AcceptQuest 783 nil"], "onQuest": true, "other": true, "step": 2 }));
@@ -83,7 +83,7 @@ fn a_step_ahead_whose_accept_names_no_npc_is_never_taken_ahead() {
 // to Maybell (251) 200 yd south in 5; 6 Brotherhood of Thieves (18) from Dughan, optional; 7 Bandits (88) from Dughan,
 // level 9; 8-27 twenty walks elsewhere; 28 Young Lovers (106) from Dughan; 29 Red Linen Goods (92, quest level 8) from
 // Dughan; 30 Shipment to Stormwind (61) from Dughan, timed (100 minutes), handed in to him in 31.
-const AHEAD: &str = r#"Polestar.RegisterGuide({
+const AHEAD: &str = r#"PolestarPlus.RegisterGuide({
 	id = "test/ahead", pack = "test", title = "Ahead", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ goals = { { t = "accept", quest = 783, title = "A Threat Within", npc = 823, npcName = "Deputy Willem", map = 1429, x = 48, y = 42 } } },
@@ -108,7 +108,7 @@ fn ahead(limit: u32) -> String {
 }
 
 const AT_DUGHAN: &str = r#"
-	E = Polestar.Engine
+	E = PolestarPlus.Engine
 	E.SetGuide("test/ahead"); flush()
 	local function wp() local x = E.GetWaypoint(); return x and (x.stepIndex .. ":" .. x.goalIndex) or "none" end
 	local before = wp()
@@ -138,21 +138,21 @@ fn a_timed_accept_whose_walk_does_not_fit_a_full_log_or_auto_accept_off_takes_no
 	assert_eq!(short["calls"], "AcceptQuest 7 nil, AcceptQuest 106 nil", "60 s for a 38 s walk and two talks is past the 60% margin: {short}");
 	let full = run("for q = 1001, 1038 do w.onQuest(q, {}) end", &ahead(600), AT_DUGHAN);
 	assert_eq!(full["calls"], "", "38 of the 40 slots taken: two stay free: {full}");
-	let off = run("", &ahead(600), &format!("Polestar.Set(\"behavior.autoAccept\", false)\n{AT_DUGHAN}"));
+	let off = run("", &ahead(600), &format!("PolestarPlus.Set(\"behavior.autoAccept\", false)\n{AT_DUGHAN}"));
 	assert_eq!(off["calls"], "", "{off}");
 }
 
 // The debug log says why auto-accept left each quest a window offered (Engine.AcceptRefusal): a report, or chat with
-// /polestar debug on, shows it. Dughan's gossip offers 88 (level 9, step 7), 18 (optional, step 6) and 999 (not in the
+// /polestarplus debug on, shows it. Dughan's gossip offers 88 (level 9, step 7), 18 (optional, step 6) and 999 (not in the
 // guide); off, the setting.
 #[test]
 fn the_debug_log_says_why_auto_accept_left_each_offered_quest() {
 	let script = r#"
-	E = Polestar.Engine
+	E = PolestarPlus.Engine
 	E.SetGuide("test/ahead"); flush()
 	w.gossip(240, { available = { { questID = 88 }, { questID = 18 }, { questID = 999 } } }); flush()
 	local found = {}
-	for _, line in ipairs(Polestar.DebugLog()) do if line:find("auto-accept left", 1, true) then found[#found + 1] = line:sub(10) end end
+	for _, line in ipairs(PolestarPlus.DebugLog()) do if line:find("auto-accept left", 1, true) then found[#found + 1] = line:sub(10) end end
 	emit({ lines = found, calls = #w.calls })
 "#;
 	let on = run("", &ahead(600), script);
@@ -162,7 +162,7 @@ fn the_debug_log_says_why_auto_accept_left_each_offered_quest() {
 		"{on}"
 	);
 	assert_eq!(on["calls"], 0, "nothing taken: {on}");
-	let off = run("", &ahead(600), &format!("Polestar.Set(\"behavior.autoAccept\", false)\n{script}"));
+	let off = run("", &ahead(600), &format!("PolestarPlus.Set(\"behavior.autoAccept\", false)\n{script}"));
 	assert_eq!(off["lines"][0], "auto-accept left 88 (gossip 240): auto-accept off", "{off}");
 	assert_eq!(off["lines"].as_array().map(Vec::len), Some(3), "{off}");
 }
@@ -173,8 +173,8 @@ fn reading_ahead_with_next_accepts_the_quests_of_the_live_step_and_never_the_one
 		"",
 		&guide(),
 		r#"
-			Polestar.Engine.Next(); Polestar.Engine.Next()
-			local viewed, live = Polestar.Engine.GetStepIndex(), Polestar.Engine.GetLiveStep()
+			PolestarPlus.Engine.Next(); PolestarPlus.Engine.Next()
+			local viewed, live = PolestarPlus.Engine.GetStepIndex(), PolestarPlus.Engine.GetLiveStep()
 			w.questDetail(1, 33)      -- step 3: the step in view
 			w.close()
 			w.questDetail(823, 783)   -- step 1: the live step, behind the view
@@ -195,11 +195,11 @@ fn holding_shift_or_turning_the_settings_off_suppresses_automation() {
 			stub.keys.shift = true
 			w.questDetail(197, 7); w.close()
 			stub.keys.shift = false
-			Polestar.Set("behavior.autoAccept", false)
+			PolestarPlus.Set("behavior.autoAccept", false)
 			w.questDetail(197, 7); w.close()
-			Polestar.Set("behavior.autoAccept", true)
+			PolestarPlus.Set("behavior.autoAccept", true)
 			w.onQuest(783, {}) ; w.completed[783] = nil
-			Polestar.Set("behavior.autoTurnin", false)
+			PolestarPlus.Set("behavior.autoTurnin", false)
 			w.questProgress(197, 783); w.close()
 			${calls}
 			emit(c)
@@ -223,7 +223,7 @@ fn gossip_turns_in_the_finished_guide_quest_first_then_accepts_the_follow_up() {
 			w.gossip(197, { available = opts.available })
 			flush()
 			${calls}
-			emit({ calls = c, done = w.completed[783], on7 = w.log[7] ~= nil, step = Polestar.Engine.GetStepIndex() })
+			emit({ calls = c, done = w.completed[783], on7 = w.log[7] ~= nil, step = PolestarPlus.Engine.GetStepIndex() })
 		"#,
 	);
 	assert_eq!(
@@ -261,7 +261,7 @@ fn never_picks_among_several_rewards_takes_the_only_reward_when_there_is_one() {
 			"calls": ["CompleteQuest 783 nil"],
 			"onQuest": true,
 			"frame": "complete",
-			"said": "|cff4fd1c5Polestar|r: Choose a reward to finish the turn-in.",
+			"said": "|cff4fd1c5PolestarPlus|r: Choose a reward to finish the turn-in.",
 		})
 	);
 
@@ -327,7 +327,7 @@ fn the_greeting_panel_selects_guide_quests_by_their_index() {
 
 // Issue #108: Distracting Jarven (308) is handed in from Jarven Thunderbrew's window with no accept, so the NPC
 // lists it among the quests it offers, not among the ones in the log. `turnin ... direct` is that goal.
-const DIRECT_BODY: &str = r#"Polestar.RegisterGuide({
+const DIRECT_BODY: &str = r#"PolestarPlus.RegisterGuide({
 	id = "test/auto", pack = "test", title = "Direct", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ goals = { { t = "turnin", quest = 308, title = "Distracting Jarven", direct = true, npc = 1373, npcName = "Jarven Thunderbrew" } } },
@@ -351,7 +351,7 @@ fn t_108_a_direct_turn_in_is_taken_from_the_quests_the_giver_offers_and_finished
 			-- window says itself that the hand-in can be made.
 			w.questProgress(1373, 308, { completable = true }); flush()
 			${calls}
-			emit({ calls = c, step = Polestar.Engine.GetStepIndex() })
+			emit({ calls = c, step = PolestarPlus.Engine.GetStepIndex() })
 		"#,
 	);
 	assert_eq!(out["calls"], json!(["C_GossipInfo.SelectAvailableQuest 308 nil", "CompleteQuest 308 nil", "GetQuestReward 308 0"]));
@@ -365,9 +365,9 @@ fn t_108_a_direct_turn_in_follows_autoturnin_not_autoaccept_there_is_no_accept_t
 		${calls}
 		emit(c)
 	"#;
-	let accept_only = run("", &direct(), &format!("Polestar.Set(\"behavior.autoTurnin\", false)\n{script}"));
+	let accept_only = run("", &direct(), &format!("PolestarPlus.Set(\"behavior.autoTurnin\", false)\n{script}"));
 	assert_eq!(accept_only, json!({}), "auto-accept alone must not hand anything in"); // no calls (Lua encodes an empty list as {})
-	let turnin_only = run("", &direct(), &format!("Polestar.Set(\"behavior.autoAccept\", false)\n{script}"));
+	let turnin_only = run("", &direct(), &format!("PolestarPlus.Set(\"behavior.autoAccept\", false)\n{script}"));
 	assert_eq!(turnin_only, json!(["C_GossipInfo.SelectAvailableQuest 308 nil"]));
 }
 
@@ -376,7 +376,7 @@ fn t_108_a_direct_turn_in_follows_autoturnin_not_autoaccept_there_is_no_accept_t
 // feathers, and never took Speak to Nafien. Accepts come before direct hand-ins, in gossip and greeting windows.
 #[test]
 fn the_step_s_accept_is_taken_before_its_direct_hand_in_2914() {
-	const BODY: &str = r#"Polestar.RegisterGuide({
+	const BODY: &str = r#"PolestarPlus.RegisterGuide({
 	id = "test/auto", pack = "test", title = "Grazle", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ goals = {
@@ -414,7 +414,7 @@ fn the_step_s_accept_is_taken_before_its_direct_hand_in_2914() {
 // not hand in another ale or more cloth.
 #[test]
 fn t_108_a_direct_turn_in_already_done_is_never_handed_in_again() {
-	const BODY: &str = r#"Polestar.RegisterGuide({
+	const BODY: &str = r#"PolestarPlus.RegisterGuide({
 	id = "test/auto", pack = "test", title = "Direct", minLevel = 1, maxLevel = 10,
 	steps = {
 		{ goals = {
@@ -436,7 +436,7 @@ fn t_108_a_direct_turn_in_already_done_is_never_handed_in_again() {
 			w.gossip(1373, { available = { { questID = 308 } } }); flush(); w.close()
 			w.questProgress(1373, 308, { completable = true }); flush(); w.close()
 			w.greeting(1373, { available = { { questID = 308 } } }); flush(); w.close()
-			emit({ first = first, again = #w.calls - first, status = Polestar.Engine.GetStepView(1).goals[1].status })
+			emit({ first = first, again = #w.calls - first, status = PolestarPlus.Engine.GetStepView(1).goals[1].status })
 		"#,
 	);
 	assert_eq!(out, json!({ "first": 3, "again": 0, "status": "done" }));
@@ -451,7 +451,7 @@ fn an_escort_is_not_auto_accepted_in_a_group_alone_it_is_2708() {
 		"",
 		TEST_PACK,
 		TEST_SOURCE,
-		r#"Polestar.RegisterGuide({
+		r#"PolestarPlus.RegisterGuide({
 		id = "test/escort", pack = "test", title = "Escort", minLevel = 1, maxLevel = 60,
 		steps = { { goals = {
 			{ t = "accept", quest = 97331, title = "Zimmix's Great Escape" },
@@ -461,7 +461,7 @@ fn an_escort_is_not_auto_accepted_in_a_group_alone_it_is_2708() {
 	]
 	.join("\n");
 	let script = r#"
-		Polestar.Engine.SetGuide("test/escort"); flush()
+		PolestarPlus.Engine.SetGuide("test/escort"); flush()
 		w.questDetail(268992, 97331, { title = "Zimmix's Great Escape" }); flush(); w.close()
 		w.questDetail(268992, 97331, { title = "Zimmix's Great Escape" }); flush(); w.close()
 		local said = {}

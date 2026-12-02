@@ -22,7 +22,7 @@
 		{#if clientUpdate.error}
 			<span class="text warn selectable" title={clientUpdate.error}>The update didn't install: {clientUpdate.error}</span>
 		{:else}
-			<span class="text">A new Polestar Client is ready</span>
+			<span class="text">A new PolestarPlus Client is ready</span>
 		{/if}
 		<button class="link small" onclick={() => api.openLink(releaseUrl(version))}>What's new</button>
 		<button class="btn primary small" disabled={clientUpdate.busy} onclick={installClientUpdate}>

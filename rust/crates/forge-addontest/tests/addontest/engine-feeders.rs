@@ -27,10 +27,10 @@ const GUIDES: &str = r#"
 local A = 1440
 local function acc(q, title, pre, x, y) return { t = "accept", quest = q, title = title, pre = pre, map = A, x = x or 50, y = y or 50, qlvl = 24 } end
 local function hand(q, title, x, y) return { t = "turnin", quest = q, title = title, map = A, x = x or 50, y = y or 50 } end
-Polestar.RegisterGuide({ id = "test/side", pack = "test", title = "Side Trip", faction = "Horde", minLevel = 20, maxLevel = 30, steps = {
+PolestarPlus.RegisterGuide({ id = "test/side", pack = "test", title = "Side Trip", faction = "Horde", minLevel = 20, maxLevel = 30, steps = {
 	{ title = "Elsewhere", goals = { acc(98, "Off the Route") } },
 } })
-Polestar.RegisterGuide({ id = "test/05", pack = "test", title = "Ashenvale & Silverpine Forest", faction = "Horde", minLevel = 21, maxLevel = 22, next = "test/06", steps = {
+PolestarPlus.RegisterGuide({ id = "test/05", pack = "test", title = "Ashenvale & Silverpine Forest", faction = "Horde", minLevel = 21, maxLevel = 22, next = "test/06", steps = {
 	{ title = "The Sepulcher", goals = { acc(421, "Prove Your Worth"), hand(421, "Prove Your Worth") } },
 	{ title = "Night Run", note = "Senani Thunderheart stands at Night Run.", goals = {
 		hand(6382, "The Ashenvale Hunt", 73, 61), acc(6383, "The Ashenvale Hunt", { 6382 }, 73, 61), hand(6383, "The Ashenvale Hunt", 73, 61),
@@ -40,13 +40,13 @@ Polestar.RegisterGuide({ id = "test/05", pack = "test", title = "Ashenvale & Sil
 	{ title = "Thistlefur Village", goals = { { t = "kill", target = "Thistlefur Avenger", count = 8, quest = 216, oi = 1, map = FUR[1], x = FUR[2], y = FUR[3] } } },
 	{ title = "Zoram'gar Outpost", goals = { hand(216, "Between a Rock and a Thistlefur", 70, 66) } },
 } })
-Polestar.RegisterGuide({ id = "test/06", pack = "test", title = "Hillsbrad Foothills", faction = "Horde", minLevel = 22, maxLevel = 24, next = "test/04", steps = {
+PolestarPlus.RegisterGuide({ id = "test/06", pack = "test", title = "Hillsbrad Foothills", faction = "Horde", minLevel = 22, maxLevel = 24, next = "test/04", steps = {
 	{ title = "Tarren Mill", goals = { acc(494, "Time To Strike"), hand(494, "Time To Strike") } },
 } })
-Polestar.RegisterGuide({ id = "test/04", pack = "test", title = "The Barrens & Stonetalon Mountains", faction = "Horde", minLevel = 24, maxLevel = 26, next = "test/07", steps = {
+PolestarPlus.RegisterGuide({ id = "test/04", pack = "test", title = "The Barrens & Stonetalon Mountains", faction = "Horde", minLevel = 24, maxLevel = 26, next = "test/07", steps = {
 	{ title = "Sun Rock", goals = { acc(1087, "Cenarius' Legacy"), hand(1087, "Cenarius' Legacy") } },
 } })
-Polestar.RegisterGuide({ id = "test/07", pack = "test", title = "Ashenvale & Thousand Needles", faction = "Horde", minLevel = 26, maxLevel = 30, steps = {
+PolestarPlus.RegisterGuide({ id = "test/07", pack = "test", title = "Ashenvale & Thousand Needles", faction = "Horde", minLevel = 26, maxLevel = 30, steps = {
 	{ title = "Zoram'gar Outpost", goals = { acc(6442, "Naga at the Zoram Strand", nil, 70, 66), acc(99, "After the Detour", { 98 }, 70, 66) } },
 	{ title = "Splintertree Post", goals = { acc(25, "Stonetalon Standstill", nil, 73, 61) } },
 	{ title = "Senani Thunderheart", goals = {
@@ -59,7 +59,7 @@ Polestar.RegisterGuide({ id = "test/07", pack = "test", title = "Ashenvale & Tho
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = PolestarPlus.Engine
 function flush() stub.advance(0.25) end
 function brief(i)
 	local out = {}
@@ -87,7 +87,7 @@ function requires()
 	return out
 end
 stub.login()
-Polestar.Set("behavior.autoAccept", false)
+PolestarPlus.Set("behavior.autoAccept", false)
 stub.fire("QUEST_LOG_UPDATE"); flush()
 "#;
 
@@ -95,7 +95,7 @@ fn run(before: &str, fur: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\nFUR = {{ {fur} }}\n{GUIDES}\n{HELPERS}\n{script}"),
 		..Default::default()
 	})
@@ -149,7 +149,7 @@ local function goal(t, q, map, pre)
 	return { t = t, quest = q, title = "An errand", map = map, x = 50, y = 50, pre = pre }
 end
 local function register(id, steps, after)
-	Polestar.RegisterGuide({ id = id, pack = "test", title = id, faction = "Horde", minLevel = 26, maxLevel = 30, steps = steps, next = after })
+	PolestarPlus.RegisterGuide({ id = id, pack = "test", title = id, faction = "Horde", minLevel = 26, maxLevel = 30, steps = steps, next = after })
 end
 -- The client cannot resolve the later zone's world frame. Its appearance
 -- near the end of the guide is not a trip there at the beginning.
@@ -178,12 +178,12 @@ fn feeder_work_must_fit_the_visits_in_route_order() {
 local function at(t, q, map, pre)
 	return {{ t = t, quest = q, title = "An errand", map = map, x = 50, y = 50, pre = pre }}
 end
-Polestar.RegisterGuide({{ id = "test/earlier", pack = "test", title = "Earlier", faction = "Horde", minLevel = 26, maxLevel = 30, next = "test/later", steps = {{
+PolestarPlus.RegisterGuide({{ id = "test/earlier", pack = "test", title = "Earlier", faction = "Horde", minLevel = 26, maxLevel = 30, next = "test/later", steps = {{
 	{{ goals = {{ at("accept", 910, 1429) }} }},
 	{{ goals = {{ {{ t = "kill", target = "Wolf", quest = 910, oi = 1, map = {work_map}, x = 50, y = 50 }} }} }},
 	{{ goals = {{ at("turnin", 910, 1429) }} }},
 }} }})
-Polestar.RegisterGuide({{ id = "test/later", pack = "test", title = "Later", faction = "Horde", minLevel = 26, maxLevel = 30, steps = {{
+PolestarPlus.RegisterGuide({{ id = "test/later", pack = "test", title = "Later", faction = "Horde", minLevel = 26, maxLevel = 30, steps = {{
 	{{ goals = {{ at("accept", 911, 1440) }} }},
 	{{ goals = {{ at("accept", 912, 1429) }} }},
 	{{ goals = {{ at("accept", 913, 1429, {{910}}) }} }},
@@ -263,7 +263,7 @@ fn done_feeder_steps_move_on_a_skipped_one_keeps_its_quests_skipped_at_the_next_
 		stub.world.accept(216, {{ 8 }}, "Between a Rock and a Thistlefur"); stub.fire("QUEST_LOG_UPDATE"); flush()
 		r.after = E.GetStepIndex()
 		E.Skip(); flush()
-		r.feedSkips = PolestarCharDB.feedSkips and PolestarCharDB.feedSkips[216] or false
+		r.feedSkips = PolestarPlusCharDB.feedSkips and PolestarPlusCharDB.feedSkips[216] or false
 		-- Opened again: the chain the player skipped stays out; King of the Foulweald stays.
 		E.SetGuide("test/04"); flush(); E.SetGuide("test/07"); flush()
 		r.again = shape()
@@ -295,7 +295,7 @@ fn the_report_names_the_planned_steps_and_the_quests_left_out() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
@@ -304,7 +304,7 @@ FUR = {{ {FAR} }}
 {HELPERS}
 E.SetGuide("test/07"); flush()
 E.Goto(3); flush()
-emit({{ text = table.concat(Polestar.UI.Report.Details().lines, "\n") }})"#
+emit({{ text = table.concat(PolestarPlus.UI.Report.Details().lines, "\n") }})"#
 		),
 		..Default::default()
 	})
@@ -322,18 +322,18 @@ fn saved_tabs_get_their_plan_once_the_quest_log_is_in_with_their_skips_carried_a
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), r#"PolestarCharDB = { schema = 1, tabs = { "test/07" }, activeTab = 1, skipped = { ["test/07"] = { [2] = true } } }"#.to_string())],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
+		saved: vec![("PolestarPlus".to_string(), r#"PolestarPlusCharDB = { schema = 1, tabs = { "test/07" }, activeTab = 1, skipped = { ["test/07"] = { [2] = true } } }"#.to_string())],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 FUR = {{ {NEAR} }}
 {GUIDES}
-E = Polestar.Engine
+E = PolestarPlus.Engine
 stub.login(); stub.advance(0.25)
 local before = E.GetStepCount()
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
-emit({{ before = before, after = E.GetStepCount(), first = E.GetStepView(1).title, skipped = PolestarCharDB.skipped["test/07"] }})"#
+emit({{ before = before, after = E.GetStepCount(), first = E.GetStepView(1).title, skipped = PolestarPlusCharDB.skipped["test/07"] }})"#
 		),
 		..Default::default()
 	})
@@ -366,7 +366,7 @@ fn shipped(faction: &str, race: &str, class: &str, level: u32, done: &str, log: 
 #[allow(clippy::too_many_arguments)]
 fn shipped_with(faction: &str, race: &str, class: &str, level: u32, done: &str, log: &str, guide: &str, extra: &str) -> Value {
 	let dir = forge_addontest::run::addons_dir();
-	let part = format!("Polestar_Guides_{faction}");
+	let part = format!("PolestarPlus_Guides_{faction}");
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!(
@@ -375,15 +375,15 @@ w.race, w.faction, w.class, w.className, w.level = "{race}", "{faction}", "{clas
 w.complete({{ {done} }})
 for _, q in ipairs({{ {log} }}) do w.onQuest(q, {{ 1 }}) end"#
 		),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir(&part, dir.join(&part))],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"]), Addon::dir("PolestarPlus_Guides", dir.join("PolestarPlus_Guides")), Addon::dir(&part, dir.join(&part))],
 		script: format!(
 			r#"
-E = Polestar.Engine
+E = PolestarPlus.Engine
 -- The client's maps as the pack has them (the stub world knows none).
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+for id, b in pairs(PolestarPlus.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
 {extra}
-Polestar.Set("behavior.autoAccept", false)
+PolestarPlus.Set("behavior.autoAccept", false)
 -- Opened before the quest log is in: the guide as written; then the log, and the plan.
 E.SetGuide("{guide}"); stub.advance(0.25)
 local function look()
@@ -448,7 +448,7 @@ fn lines(v: &Value) -> Vec<String> {
 #[test]
 fn t_3033_unfinished_tusks_come_before_the_imported_gromgol_hand_in() {
 	let plan = |progress: i32| {
-		let mut setup = String::from("Polestar.Set('behavior.skipGrey', true); stub.world.moveTo(1434, 32.3, 27.8);");
+		let mut setup = String::from("PolestarPlus.Set('behavior.skipGrey', true); stub.world.moveTo(1434, 32.3, 27.8);");
 		if progress >= 0 {
 			setup.push_str(&format!("stub.world.onQuest(581, {{9}}); stub.world.progress(581, 1, {progress});"));
 		}
@@ -505,7 +505,7 @@ stub.world.addMap(1422, { name = "Western Plaguelands", c = 0, left = 0, right =
 local EARLIER, ELSEWHERE, FM, CAMP, KILLS = { 1422, 50, 25 }, { 1437, 50, 50 }, { 1437, 50, 2 }, { 1422, 50, 95 }, { 1422, 50, 20 }
 local function at(goal, p) goal.map, goal.x, goal.y = p[1], p[2], p[3]; return goal end
 local function register(id, steps, after)
-	Polestar.RegisterGuide({ id = id, pack = "test", title = id, faction = "Horde", minLevel = 24, maxLevel = 30, steps = steps, next = after })
+	PolestarPlus.RegisterGuide({ id = id, pack = "test", title = id, faction = "Horde", minLevel = 24, maxLevel = 30, steps = steps, next = after })
 end
 register("test/source", {
 	{ title = "Camp", goals = { at({ t = "accept", quest = 901, title = "Clear the Way" }, CAMP) } },
@@ -615,25 +615,25 @@ fn t_1353_the_alliance_wetlands_for_a_0_3_4_character_through_duskwood() {
 // A quest held for the player's answer (it left the log after the route had passed its accept, #1365) is
 // stored with the step the route was on. The plan rebuilding the guide's steps moves that number along with
 // the saved ticks: steps put in before it shift it, and the held accept stays held, its giver the arrow's.
-const LOST_SAVED: &str = r#"PolestarCharDB = { schema = 1, tabs = { "test/07" }, activeTab = 1, lostQuests = { ["test/07"] = { [25] = 3 } } }"#;
+const LOST_SAVED: &str = r#"PolestarPlusCharDB = { schema = 1, tabs = { "test/07" }, activeTab = 1, lostQuests = { ["test/07"] = { [25] = 3 } } }"#;
 
 fn run_lost(saved: Option<&str>, before: &str, script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}w.onQuest(6442, {{ 0 }})\n{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: saved.map(|s| ("Polestar".to_string(), s.to_string())).into_iter().collect(),
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
+		saved: saved.map(|s| ("PolestarPlus".to_string(), s.to_string())).into_iter().collect(),
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 FUR = {{ {NEAR} }}
 {GUIDES}
-E = Polestar.Engine
+E = PolestarPlus.Engine
 function flush() stub.advance(0.25) end
 function lost()
 	local q = E.LostQuestion()
 	local wp = E.GetWaypoint()
-	local held = PolestarCharDB.lostQuests and PolestarCharDB.lostQuests["test/07"]
+	local held = PolestarPlusCharDB.lostQuests and PolestarPlusCharDB.lostQuests["test/07"]
 	return {{ q = q or false, upTo = held and held[25] or false, arrow = wp and {{ x = wp.x, y = wp.y }} or false,
 		step = held and held[25] and E.GetStepView(held[25]).title or false }}
 end
@@ -669,7 +669,7 @@ fn a_lost_quest_held_while_a_guide_is_open_follows_the_steps_when_it_is_planned_
 	let out = run_lost(
 		None,
 		"w.complete({ 216 })\nw.onQuest(25, { 0 })\n",
-		r#"Polestar.Set("behavior.autoAccept", false)
+		r#"PolestarPlus.Set("behavior.autoAccept", false)
 stub.fire("QUEST_LOG_UPDATE"); flush()
 E.SetGuide("test/07"); flush()
 local senani
@@ -697,7 +697,7 @@ emit({ senani = senani, live = live, first = first, again = lost(), steps = E.Ge
 const DARKSHORE: &str = r#"
 local D = 1439
 local OTHERS = { races = { "Human", "Dwarf", "Gnome" } }
-Polestar.RegisterGuide({ id = "test/ds", pack = "test", title = "Darkshore", faction = "Alliance", minLevel = 15, maxLevel = 19, steps = {
+PolestarPlus.RegisterGuide({ id = "test/ds", pack = "test", title = "Darkshore", faction = "Alliance", minLevel = 15, maxLevel = 19, steps = {
 	{ title = "Auberdine", goals = { { t = "accept", quest = 4681, title = "Washed Ashore", only = OTHERS, map = D, x = 37, y = 44 } } },
 	{ title = "The skeletal turtle", goals = { { t = "turnin", quest = 4681, title = "Washed Ashore", only = OTHERS, map = D, x = 36, y = 70 } } },
 	{ title = "Cliffspring Falls", goals = {
@@ -709,7 +709,7 @@ Polestar.RegisterGuide({ id = "test/ds", pack = "test", title = "Darkshore", fac
 
 // An earlier guide that gives Washed Ashore to the Night Elf, far from Darkshore's steps.
 const NE_DARKSHORE: &str = r#"
-Polestar.RegisterGuide({ id = "test/nds", pack = "test", title = "Darkshore (Night Elf)", faction = "Alliance", minLevel = 12, maxLevel = 14, next = "test/ds", steps = {
+PolestarPlus.RegisterGuide({ id = "test/nds", pack = "test", title = "Darkshore (Night Elf)", faction = "Alliance", minLevel = 12, maxLevel = 14, next = "test/ds", steps = {
 	{ title = "Far away", goals = { { t = "accept", quest = 4681, title = "Washed Ashore", map = 1429, x = 50, y = 50 } } },
 	{ title = "Far away", goals = { { t = "turnin", quest = 4681, title = "Washed Ashore", map = 1429, x = 50, y = 50 } } },
 } })
@@ -725,17 +725,17 @@ w.addMap(1429, {{ name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top
 w.moveTo(1439, 53, 18)
 w.race, w.raceName, w.faction, w.class, w.className, w.level = "{race}", "{race}", "Alliance", "HUNTER", "Hunter", 17"#
 		),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
 {DARKSHORE}
 {guides}
-E = Polestar.Engine
+E = PolestarPlus.Engine
 -- The Codex's records: Washed Ashore's races ({races}: nil = everyone).
-Polestar.Codex.Quest = function(id) return {{ id = id, title = "Quest " .. id, faction = "A", races = {races} }} end
+PolestarPlus.Codex.Quest = function(id) return {{ id = id, title = "Quest " .. id, faction = "A", races = {races} }} end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
+PolestarPlus.Set("behavior.autoAccept", false)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
 E.SetGuide("test/ds"); stub.advance(0.25)
 local out, g = {{}}, E.GetGuide()
@@ -791,7 +791,7 @@ w.race, w.raceName, w.faction, w.class, w.className, w.level = "NightElf", "Nigh
 w.complete({ 3524 })
 w.onQuest(4681, {held}, "Washed Ashore")"#
 			.replace("{held}", held),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
@@ -808,14 +808,14 @@ steps[#steps + 1] = {{ title = "Cliffspring Falls", goals = {{
 	{{ t = "accept", quest = 4727, title = "Beached Sea Turtle", pre = {pre}, preTitles = {{ [4681] = "Washed Ashore" }}, object = 176196, map = D, x = 53, y = 18 }},
 	{{ t = "accept", quest = 999, title = "Fine Crab Chunks", map = D, x = 53, y = 18 }},
 }} }}
-Polestar.RegisterGuide({{ id = "test/ds", pack = "test", title = "Darkshore", faction = "Alliance", minLevel = 15, maxLevel = 19, steps = steps }})
+PolestarPlus.RegisterGuide({{ id = "test/ds", pack = "test", title = "Darkshore", faction = "Alliance", minLevel = 15, maxLevel = 19, steps = steps }})
 {guides}
-E = Polestar.Engine
+E = PolestarPlus.Engine
 -- The Codex: every quest open to the character; Washed Ashore taken in by {codex_end}.
-Polestar.Codex.Quest = function(id) return {{ id = id, title = "Quest " .. id, faction = "A", ["end"] = id == 4681 and {codex_end} or nil }} end
-Polestar.Codex.Npc = function(id) return id == 10219 and {{ id = id, name = "Gwennyth Bly'Leggonde" }} or nil end
+PolestarPlus.Codex.Quest = function(id) return {{ id = id, title = "Quest " .. id, faction = "A", ["end"] = id == 4681 and {codex_end} or nil }} end
+PolestarPlus.Codex.Npc = function(id) return id == 10219 and {{ id = id, name = "Gwennyth Bly'Leggonde" }} or nil end
 stub.login(); stub.advance(0.25)
-Polestar.Set("behavior.autoAccept", false)
+PolestarPlus.Set("behavior.autoAccept", false)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
 E.SetGuide("test/ds"); stub.advance(0.25)
 local out, g = {{}}, E.GetGuide()
@@ -840,7 +840,7 @@ const WASHED_ASHORE: &str = "{ 4681 }";
 // An earlier guide that gives Washed Ashore and another quest Beached Sea Turtle could follow on from, both far
 // away.
 const NE_DARKSHORE_EITHER: &str = r#"
-Polestar.RegisterGuide({ id = "test/nds", pack = "test", title = "Darkshore (Night Elf)", faction = "Alliance", minLevel = 12, maxLevel = 14, next = "test/ds", steps = {
+PolestarPlus.RegisterGuide({ id = "test/nds", pack = "test", title = "Darkshore (Night Elf)", faction = "Alliance", minLevel = 12, maxLevel = 14, next = "test/ds", steps = {
 	{ title = "Far away", goals = { { t = "accept", quest = 996, title = "Another Way In", map = 1429, x = 50, y = 50 },
 		{ t = "accept", quest = 4681, title = "Washed Ashore", map = 1429, x = 50, y = 50 } } },
 	{ title = "Far away", goals = { { t = "turnin", quest = 996, title = "Another Way In", map = 1429, x = 50, y = 50 },
@@ -902,7 +902,7 @@ const NE_TELDRASSIL: &str = "456, 457, 458, 459, 475, 476, 483, 486, 487, 488, 4
 const NE_TELDRASSIL_LOG: &str = "952, 98025, 954, 958, 1141";
 const NE_DARKSHORE_DONE: &str = "40, 456, 457, 458, 459, 475, 476, 483, 486, 487, 488, 489, 490, 916, 917, 918, 919, 920, 921, 922, 923, 928, 929, 930, 931, 932, 933, 935, 937, 938, 940, 953, 954, 955, 956, 957, 958, 984, 985, 997, 1141, 2118, 2159, 2399, 2438, 2459, 2518, 2519, 2520, 2541, 2561, 3519, 3521, 3522, 3524, 4161, 4495, 4681, 4722, 4723, 4728, 4811, 4812, 4813, 6341, 6342, 6343, 6344, 7383, 87288, 96606, 96630, 96634, 97220, 97222, 97236, 97977, 97979, 98025, 98046, 98065, 98067, 98391, 98392, 98398, 99046, 99047, 99050, 99053, 99073";
 const NE_DARKSHORE_LOG: &str = "952, 983, 399, 35";
-const ALL_MINE: &str = "Polestar.Codex = { Quest = function(id) return { id = id } end }\nPolestar.Lookup = { QuestBlock = function() return nil end }";
+const ALL_MINE: &str = "PolestarPlus.Codex = { Quest = function(id) return { id = id } end }\nPolestarPlus.Lookup = { QuestBlock = function() return nil end }";
 
 #[test]
 fn t_1442_darkshore_s_follow_ups_for_a_night_elf_who_skipped_its_own_darkshore_are_never_shown_as_ready() {
@@ -944,7 +944,7 @@ local function ser(v)
 	end
 	return "{" .. table.concat(parts, ",") .. "}"
 end
-emit({ save = "PolestarCharDB = " .. ser(PolestarCharDB) })
+emit({ save = "PolestarPlusCharDB = " .. ser(PolestarPlusCharDB) })
 "#;
 
 #[test]
@@ -954,7 +954,7 @@ fn a_feeder_step_the_save_s_guide_had_stays_where_the_player_is_after_a_pack_upd
 	let first = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
 		script: format!("{TEST_PACK}\n{TEST_SOURCE}\nFUR = {{ {FAR} }}\n{GUIDES}\n{HELPERS}\n{SAVE}"),
 		..Default::default()
 	});
@@ -970,8 +970,8 @@ fn a_feeder_step_the_save_s_guide_had_stays_where_the_player_is_after_a_pack_upd
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: format!("{WORLD}{before}"),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".to_string(), save)],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
+		saved: vec![("PolestarPlus".to_string(), save)],
 		script: format!("{pack}\n{TEST_SOURCE}\nFUR = {{ {FAR} }}\n{guides}\n{HELPERS}\nstub.advance(11)\nemit({{ live = E.GetLiveStep(), status = E.GetStepView(3).status, shape = shape() }})"),
 		..Default::default()
 	})
@@ -988,14 +988,14 @@ fn a_feeder_step_the_save_s_guide_had_stays_where_the_player_is_after_a_pack_upd
 const HORN_GUIDES: &str = r#"
 local A = 1440
 local function acc(q, title, pre, x, y) return { t = "accept", quest = q, title = title, pre = pre, map = A, x = x, y = y, qlvl = 24 } end
-Polestar.RegisterGuide({ id = "test/sg", pack = "test", title = "Searing Gorge", faction = "Horde", minLevel = 20, maxLevel = 24, next = "test/bs", steps = {
+PolestarPlus.RegisterGuide({ id = "test/sg", pack = "test", title = "Searing Gorge", faction = "Horde", minLevel = 20, maxLevel = 24, next = "test/bs", steps = {
 	{ title = "Thorium Point", goals = { acc(500, "Something Else", nil, 50, 50) } },
 	{ title = "Margol's Horn", goals = {
 		{ t = "collect", item = 10000, itemName = "Margol's Horn", count = 1, map = HORN[1], x = HORN[2], y = HORN[3] },
 		{ t = "accept", quest = 3181, title = "The Horn of the Beast", item = 10000, qlvl = 24 },
 	} },
 } })
-Polestar.RegisterGuide({ id = "test/bs", pack = "test", title = "Burning Steppes", faction = "Horde", minLevel = 24, maxLevel = 30, steps = {
+PolestarPlus.RegisterGuide({ id = "test/bs", pack = "test", title = "Burning Steppes", faction = "Horde", minLevel = 24, maxLevel = 30, steps = {
 	{ title = "Morgan's Vigil", goals = { acc(501, "Another Errand", nil, 50, 50) } },
 	{ title = "Pebblebitty", goals = {
 		{ t = "turnin", quest = 3181, title = "The Horn of the Beast", map = A, x = 52, y = 52 },
@@ -1008,7 +1008,7 @@ fn run_horn(horn: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.to_string(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
 		script: format!(
 			r#"{TEST_PACK}
 {TEST_SOURCE}
@@ -1064,7 +1064,7 @@ fn hidden_3880(gone: bool) -> Value {
 	let mark = if gone {
 		r#"
 local function h(s) local x = 5381 for i = 1, #s do x = (x * 33 + s:byte(i)) % 4294967296 end return x end
-local G, passed = Polestar.Guides.Get("forever/horde/04-the-barrens"), {}
+local G, passed = PolestarPlus.Guides.Get("forever/horde/04-the-barrens"), {}
 for _, step in ipairs(G.steps) do
 	local ids, hit = {}, {}
 	for i, goal in ipairs(step.goals) do
@@ -1073,7 +1073,7 @@ for _, step in ipairs(G.steps) do
 	end
 	if next(hit) then passed[h(table.concat(ids, ","))] = hit end
 end
-Polestar.CharState().gone = { ["forever/horde/04-the-barrens"] = passed }"#
+PolestarPlus.CharState().gone = { ["forever/horde/04-the-barrens"] = passed }"#
 	} else {
 		""
 	};
@@ -1082,17 +1082,17 @@ Polestar.CharState().gone = { ["forever/horde/04-the-barrens"] = passed }"#
 		before: r#"local w = stub.world
 w.race, w.faction, w.class, w.className, w.level = "Orc", "Horde", "WARRIOR", "WARRIOR", 25"#
 			.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"]), Addon::dir("Polestar_Guides", dir.join("Polestar_Guides")), Addon::dir("Polestar_Guides_Horde", dir.join("Polestar_Guides_Horde"))],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"]), Addon::dir("PolestarPlus_Guides", dir.join("PolestarPlus_Guides")), Addon::dir("PolestarPlus_Guides_Horde", dir.join("PolestarPlus_Guides_Horde"))],
 		script: format!(
 			r#"
-E = Polestar.Engine
-for id, b in pairs(Polestar.MapFrames.era) do stub.world.addMap(id, b) end
+E = PolestarPlus.Engine
+for id, b in pairs(PolestarPlus.MapFrames.era) do stub.world.addMap(id, b) end
 stub.login(); stub.advance(0.25)
 {mark}
 E.SetGuide("forever/horde/04-the-barrens"); stub.advance(0.25)
 stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.25)
 local g, own, out = E.GetGuide(), {{}}, {{ own = {{}} }}
-for _, step in ipairs(Polestar.Guides.Get("forever/horde/04-the-barrens").steps) do
+for _, step in ipairs(PolestarPlus.Guides.Get("forever/horde/04-the-barrens").steps) do
 	for _, goal in ipairs(step.goals) do if goal.t == "accept" and goal.quest then own[goal.quest] = true end end
 end
 for q, h in pairs(g.hidden or {{}}) do
@@ -1128,8 +1128,8 @@ fn a_left_out_accept_names_the_earlier_guide_s_quest_it_lacks_never_one_of_its_o
 #[test]
 fn an_optional_class_chain_brings_no_feeder_and_is_left_out_unless_under_way_3925() {
 	const OPTIONAL: &str = r#"
-Polestar.ClassQuestList = { OptionalGuide = function() return false end, OptionalQuest = function(q) return q == 23 or q == 24 end }
-Polestar.ClassRewards = { rewards = {}, quests = { [23] = { 1024, 23, 0 }, [24] = { 1024, 23, 0 } } }
+PolestarPlus.ClassQuestList = { OptionalGuide = function() return false end, OptionalQuest = function(q) return q == 23 or q == 24 end }
+PolestarPlus.ClassRewards = { rewards = {}, quests = { [23] = { 1024, 23, 0 }, [24] = { 1024, 23, 0 } } }
 "#;
 	let fresh = run("", NEAR, &format!("{OPTIONAL}{OPEN}\nemit(r)"));
 	assert_eq!(

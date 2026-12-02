@@ -3,7 +3,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { runAddon } = require('./helpers/lua');
 
-test('quest details show the existing Polestar actions for the currently viewed quest', () => {
+test('quest details show the existing PolestarPlus actions for the currently viewed quest', () => {
 	const { emitted } = runAddon({ script: `
 		local noop = function() end
 		local back = {}
@@ -21,7 +21,7 @@ test('quest details show the existing Polestar actions for the currently viewed 
 			SetAllPoints = noop, SetTexCoord = noop, AddMaskTexture = noop }
 		MenuUtil = { CreateContextMenu = function(_, build)
 			build(nil, { QueueDivider = noop, CreateButton = function(_, label, action)
-				if label == "Polestar: Show in Guides" then action() end
+				if label == "PolestarPlus: Show in Guides" then action() end
 			end })
 		end }
 		local ns = {
@@ -30,7 +30,7 @@ test('quest details show the existing Polestar actions for the currently viewed 
 			Compat = { Readable = function(value) return value end },
 			Get = function(key) return key == "lookup.enabled" end,
 			Hidden = function() return hidden end, GamepadUI = function() return gamepad end,
-			On = function(event, fn) assert(event == "POLESTAR_HIDDEN"); onHidden = fn end,
+			On = function(event, fn) assert(event == "POLESTARPLUS_HIDDEN"); onHidden = fn end,
 			CreateFrameUnder = function(_, _, parent)
 				assert(parent == header)
 				return { HookScript = noop, SetFrameLevel = noop, SetSize = noop,
@@ -45,11 +45,11 @@ test('quest details show the existing Polestar actions for the currently viewed 
 			-- Core/Init.lua's timer (loaded before UI/ in the TOC), through the stub C_Timer.
 			After = function(seconds, fn) return C_Timer.After(seconds, fn) end,
 		}
-		local loadQuestLinks = assert(loadfile("addon/Polestar/UI/QuestLinks.lua"))
-		loadQuestLinks("Polestar", ns)
+		local loadQuestLinks = assert(loadfile("addon/PolestarPlus/UI/QuestLinks.lua"))
+		loadQuestLinks("PolestarPlus", ns)
 		assert(click == nil, "gamepad mode must not create the details button")
 		gamepad = false
-		loadQuestLinks("Polestar", ns)
+		loadQuestLinks("PolestarPlus", ns)
 		assert(not shown)
 		detailsVisible = true
 		details.questID = 42

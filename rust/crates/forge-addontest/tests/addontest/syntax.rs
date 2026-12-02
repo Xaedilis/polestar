@@ -8,24 +8,24 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const ALLOWED_GLOBAL: &str = r"^(Polestar|PolestarDB|PolestarCharDB|PolestarLanguage|PolestarFlightsDB|PolestarRecorderDB|PolestarRecorderCharDB|PolestarRecorderAck|PolestarClientInfo|PolestarRecorder_Command|Polestar_NavEngine|PolestarPathData|PolestarNavChokepoints|SLASH_POLESTAR\d+|SLASH_POLESTARREC\d+|SLASH_POLESTARWAY\d+|SLASH_POLESTAR_RL\d+|BINDING_NAME_POLESTAR_\w+)$";
+const ALLOWED_GLOBAL: &str = r"^(PolestarPlus|PolestarPlusDB|PolestarPlusCharDB|PolestarPlusLanguage|PolestarPlusFlightsDB|PolestarPlusRecorderDB|PolestarPlusRecorderCharDB|PolestarPlusRecorderAck|PolestarPlusClientInfo|PolestarPlusRecorder_Command|PolestarPlus_NavEngine|PolestarPlusPathData|PolestarPlusNavChokepoints|SLASH_POLESTARPLUS\d+|SLASH_POLESTARPLUSREC\d+|SLASH_POLESTARPLUSWAY\d+|SLASH_POLESTARPLUS_RL\d+|BINDING_NAME_POLESTARPLUS_\w+)$";
 
 // Globals one file may write: the TomTom stand-in owns `TomTom` while TomTom is not installed; the walking
-// router's cost table is `Polestar_NavCosts` (tools and the eval harness read it); the addon compartment
+// router's cost table is `PolestarPlus_NavCosts` (tools and the eval harness read it); the addon compartment
 // calls the handlers the .toc names (`AddonCompartmentFunc` and friends), which must be globals. Freedoom
-// Arcade (Polestar_Arcade, a program of its own) keeps its own: its namespace, its API, its commands and its
-// compartment handler. Tetris (Polestar_Arcade/games/tetris) keeps its engine, its API and its saved variables.
+// Arcade (PolestarPlus_Arcade, a program of its own) keeps its own: its namespace, its API, its commands and its
+// compartment handler. Tetris (PolestarPlus_Arcade/games/tetris) keeps its engine, its API and its saved variables.
 fn file_globals(rel: &str) -> &'static [&'static str] {
 	match rel {
-		"addon/Polestar_Arcade/src/core.lua" => &["FreedoomArcade"],
-		"addon/Polestar_Arcade/src/api.lua" => &["FreedoomArcadeAPI"],
-		"addon/Polestar_Arcade/src/main.lua" => &["SLASH_FREEDOOMARCADE1", "SLASH_FREEDOOMARCADE2", "SLASH_FREEDOOMARCADE3"],
-		"addon/Polestar_Arcade/src/minimap.lua" => &["FreedoomArcade_OnAddonCompartmentClick"],
-		"addon/Polestar_Arcade/games/tetris/Engine.lua" => &["Polestar_TetrisDB", "PolestarTetris"],
-		"addon/Polestar_Arcade/games/tetris/Window.lua" => &["PolestarTetrisAPI"],
-		"addon/Polestar/Nav/Journey.lua" => &["TomTom"],
-		"addon/Polestar_Nav/Routing/Costs.lua" => &["Polestar_NavCosts"],
-		"addon/Polestar/Maps/MinimapButton.lua" => &["Polestar_OnAddonCompartmentClick", "Polestar_OnAddonCompartmentEnter", "Polestar_OnAddonCompartmentLeave"],
+		"addon/PolestarPlus_Arcade/src/core.lua" => &["FreedoomArcade"],
+		"addon/PolestarPlus_Arcade/src/api.lua" => &["FreedoomArcadeAPI"],
+		"addon/PolestarPlus_Arcade/src/main.lua" => &["SLASH_FREEDOOMARCADE1", "SLASH_FREEDOOMARCADE2", "SLASH_FREEDOOMARCADE3"],
+		"addon/PolestarPlus_Arcade/src/minimap.lua" => &["FreedoomArcade_OnAddonCompartmentClick"],
+		"addon/PolestarPlus_Arcade/games/tetris/Engine.lua" => &["PolestarPlus_TetrisDB", "PolestarPlusTetris"],
+		"addon/PolestarPlus_Arcade/games/tetris/Window.lua" => &["PolestarPlusTetrisAPI"],
+		"addon/PolestarPlus/Nav/Journey.lua" => &["TomTom"],
+		"addon/PolestarPlus_Nav/Routing/Costs.lua" => &["PolestarPlus_NavCosts"],
+		"addon/PolestarPlus/Maps/MinimapButton.lua" => &["PolestarPlus_OnAddonCompartmentClick", "PolestarPlus_OnAddonCompartmentEnter", "PolestarPlus_OnAddonCompartmentLeave"],
 		_ => &[],
 	}
 }
@@ -53,7 +53,7 @@ fn addon_dirs() -> Vec<PathBuf> {
 
 // Freedoom Arcade's build and test tools (its asset builder's mock of the game, its timing scripts): they run on a
 // developer's machine, never in the client, and no manifest loads them.
-const NOT_ADDON_CODE: &[&str] = &["Polestar_Arcade/tools"];
+const NOT_ADDON_CODE: &[&str] = &["PolestarPlus_Arcade/tools"];
 
 fn lua_files() -> Vec<PathBuf> {
 	addon_dirs().iter().flat_map(|d| walk(d, ".lua")).filter(|f| !not_addon_code(f)).collect()

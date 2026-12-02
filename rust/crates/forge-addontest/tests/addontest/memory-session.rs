@@ -1,4 +1,4 @@
-//! Memory after real use, not only at login (0.4.0: Polestar showed 93 MB in the game after twenty minutes of
+//! Memory after real use, not only at login (0.4.0: PolestarPlus showed 93 MB in the game after twenty minutes of
 //! clicking round, against about 13 MB at login; garbage, not a leak). A scripted session over the whole addon
 //! on the stubbed world, a 30-step guide and the Dungeons fixture's Codex (tests/fixtures/codex/dungeons.json),
 //! the same round three times: the settings (every page and tab, the transparency slider dragged through 30
@@ -46,7 +46,7 @@ local w = stub.world
 w.faction, w.race, w.raceName = "Alliance", "Human", "Human"
 w.addMap(1429, { name = "Elwynn Forest", c = 0, left = 1500, right = -1500, top = 500, bottom = -1500 })
 w.moveTo(1429, 48, 42)
-Polestar.RegisterPack({ addon = "Polestar_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
+PolestarPlus.RegisterPack({ addon = "PolestarPlus_Test", id = "test", format = 1, title = "Test", author = "Test", version = "1", license = "MIT" })
 local steps = {}
 for k = 1, 30 do
 	steps[k] = { title = "Step " .. k, goals = {
@@ -54,16 +54,16 @@ for k = 1, 30 do
 		{ t = "kill", quest = 7, obj = 1, target = "Kobold Vermin", npc = 6, map = 1429, x = 47, y = 35 },
 	} }
 end
-assert(Polestar.RegisterGuide({ id = "test/session", pack = "test", title = "Session", minLevel = 1, maxLevel = 60, steps = steps }))
-local UI, E, O = Polestar.UI, Polestar.Engine, nil
+assert(PolestarPlus.RegisterGuide({ id = "test/session", pack = "test", title = "Session", minLevel = 1, maxLevel = 60, steps = steps }))
+local UI, E, O = PolestarPlus.UI, PolestarPlus.Engine, nil
 E.SetGuide("test/session")
 stub.fire("QUEST_LOG_UPDATE")
 stub.advance(3)
-if PolestarWelcome and PolestarWelcome:IsShown() then PolestarWelcome:Hide() end
+if PolestarPlusWelcome and PolestarPlusWelcome:IsShown() then PolestarPlusWelcome:Hide() end
 local login = full()
 
 local function settings()
-	Polestar.Fire("SHOW_OPTIONS"); stub.advance(0.2)
+	PolestarPlus.Fire("SHOW_OPTIONS"); stub.advance(0.2)
 	O = UI.Options
 	for _, p in ipairs(O.Pages()) do
 		for _, t in ipairs(#p.tabs > 0 and p.tabs or { "" }) do O.Select(p.key, t); stub.advance(0.1) end
@@ -93,34 +93,34 @@ local function looks()
 	for _, key in ipairs({ "ui.skin", "ui.scheme" }) do
 		local c, list = choices(key)
 		O.Select(c.page.key, c.tab); stub.advance(0.1)
-		local was = Polestar.Get(key)
-		for _, ch in ipairs(list) do Polestar.Set(key, ch.value); stub.advance(0.1) end
-		Polestar.Set(key, was); stub.advance(0.1)
+		local was = PolestarPlus.Get(key)
+		for _, ch in ipairs(list) do PolestarPlus.Set(key, ch.value); stub.advance(0.1) end
+		PolestarPlus.Set(key, was); stub.advance(0.1)
 	end
 end
 local function closed()
-	if PolestarOptions and PolestarOptions:IsShown() then PolestarOptions:Hide() end
+	if PolestarPlusOptions and PolestarPlusOptions:IsShown() then PolestarPlusOptions:Hide() end
 	stub.advance(0.2)
 end
 local function menu()
 	local P = UI.Picker
-	Polestar.Fire("SHOW_PICKER"); stub.advance(0.2)
+	PolestarPlus.Fire("SHOW_PICKER"); stub.advance(0.2)
 	P.ShowSection("Guides"); stub.advance(0.1)
 	for _, v in ipairs({ "home", "browse" }) do P.SetView(v); stub.advance(0.1) end
 	local cats = { "All" }
-	for _, h in ipairs(Polestar.Guides.List()) do
+	for _, h in ipairs(PolestarPlus.Guides.List()) do
 		local seen = false
 		for _, x in ipairs(cats) do if x == h.category then seen = true end end
 		if h.category and not seen then cats[#cats + 1] = h.category end
 	end
 	for _, c in ipairs(cats) do P.SetCategory(c); stub.advance(0.05) end
-	for _, h in ipairs(Polestar.Guides.List()) do P.Select(h.id); stub.advance(0.05) end
+	for _, h in ipairs(PolestarPlus.Guides.List()) do P.Select(h.id); stub.advance(0.05) end
 	for _, q in ipairs({ "elw", "kobold", "" }) do P.SetQuery(q); stub.advance(0.05) end
-	PolestarPicker:Hide(); stub.advance(0.2)
+	PolestarPlusPicker:Hide(); stub.advance(0.2)
 end
 local dungeons = 0
 local function hub()
-	local DS, D = UI.DungeonsSection, Polestar.Dungeons
+	local DS, D = UI.DungeonsSection, PolestarPlus.Dungeons
 	DS.Show(nil); stub.advance(0.2)
 	local list = D.Load() and D.List() or {}
 	dungeons = #list
@@ -129,7 +129,7 @@ local function hub()
 		for _, t in ipairs({ "attune", "bosses", "map", "quests" }) do DS.SetTab(t); stub.advance(0.02) end
 	end
 	DS.Home(); stub.advance(0.05)
-	if PolestarPicker then PolestarPicker:Hide() end
+	if PolestarPlusPicker then PolestarPlusPicker:Hide() end
 	stub.advance(0.2)
 end
 local function stepChanges()
@@ -158,7 +158,7 @@ static SESSION: LazyLock<Value> = LazyLock::new(|| {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_alloc.lua"],
 		before: codex.stub_lua.clone(),
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		login: true,
 		script: SCRIPT.into(),
 		..Default::default()
@@ -195,25 +195,25 @@ fn the_dungeons_hub_the_step_changes_and_the_guide_menu_make_garbage_within_budg
 	}
 }
 
-/// /polestar memory: each loaded Polestar addon's memory as the client counts it, before and after a full
+/// /polestarplus memory: each loaded PolestarPlus addon's memory as the client counts it, before and after a full
 /// collect, and the whole: what was garbage.
 #[test]
-fn polestar_memory_prints_each_addon_before_and_after_a_full_collect_and_the_garbage() {
+fn polestarplus_memory_prints_each_addon_before_and_after_a_full_collect_and_the_garbage() {
 	let out = emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		login: true,
 		script: r#"
 			local reads = 0
-			stub.addonMemory.Polestar = function() reads = reads + 1 return reads == 1 and 30720 or 12288 end
+			stub.addonMemory.PolestarPlus = function() reads = reads + 1 return reads == 1 and 30720 or 12288 end
 			stub.messages = {}
-			SlashCmdList.POLESTAR("memory")
+			SlashCmdList.POLESTARPLUS("memory")
 			emit(stub.messages)"#
 			.into(),
 		..Default::default()
 	})
 	.remove(0);
 	let lines: Vec<&str> = out.as_array().unwrap().iter().filter_map(Value::as_str).collect();
-	assert!(lines.iter().any(|l| l.contains("Polestar  30.00 MB -> 12.00 MB")), "{lines:?}");
-	assert!(lines.iter().any(|l| l.contains("All of Polestar: 30.00 MB -> 12.00 MB (18.00 MB was garbage)")), "{lines:?}");
+	assert!(lines.iter().any(|l| l.contains("PolestarPlus  30.00 MB -> 12.00 MB")), "{lines:?}");
+	assert!(lines.iter().any(|l| l.contains("All of PolestarPlus: 30.00 MB -> 12.00 MB (18.00 MB was garbage)")), "{lines:?}");
 }

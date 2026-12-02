@@ -1,0 +1,51 @@
+## Interface: 16001
+## Title: PolestarPlus
+## Notes: Leveling guides for World of Warcraft: Forever.
+## Title-deDE: PolestarPlus
+## Notes-deDE: Leveling-Guides für World of Warcraft: Forever.
+## Title-esES: PolestarPlus
+## Notes-esES: Guías para subir de nivel en World of Warcraft: Forever.
+## Title-esMX: PolestarPlus
+## Notes-esMX: Guías para subir de nivel en World of Warcraft: Forever.
+## Title-frFR: PolestarPlus
+## Notes-frFR: Guides de montée en niveau pour World of Warcraft: Forever.
+## Title-koKR: PolestarPlus
+## Notes-koKR: World of Warcraft: Forever 레벨업 가이드.
+## Title-ptBR: PolestarPlus
+## Notes-ptBR: Guias de evolução para World of Warcraft: Forever.
+## Title-ruRU: PolestarPlus
+## Notes-ruRU: Гайды по прокачке для World of Warcraft: Forever.
+## Title-zhCN: PolestarPlus
+## Notes-zhCN: 魔兽世界：Forever 练级指南。
+## Title-zhTW: PolestarPlus
+## Notes-zhTW: World of Warcraft: Forever 的升級指南。
+## Author: PolestarPlus
+## X-License: GPL-3.0-only
+## X-Website: https://github.com/Xaedilis/polestar
+## Version: 0.4.4.2
+## Category: PolestarPlus
+## IconTexture: Interface\AddOns\PolestarPlus\Media\UI\logo
+## AddonCompartmentFunc: PolestarPlus_OnAddonCompartmentClick
+## AddonCompartmentFuncOnEnter: PolestarPlus_OnAddonCompartmentEnter
+## AddonCompartmentFuncOnLeave: PolestarPlus_OnAddonCompartmentLeave
+## OptionalDeps: EllesmereUI, TomTom, OpenMap, ErgoBars, ForeverLevelingBiS, Auctionator
+## SavedVariables: PolestarPlusDB, PolestarPlusLanguage, PolestarPlusFlightsDB
+## SavedVariablesPerCharacter: PolestarPlusCharDB
+
+ClientInfo.lua
+Core\Core.xml
+Theme\Theme.xml
+Nav\Nav.xml
+Quests\Quests.xml
+Gear\Gear.xml
+Maps\Maps.xml
+QoL\QoL.xml
+Lookup\Lookup.xml
+Dungeons\Dungeons.xml
+UI\UI.xml
+Rares\Rares.xml
+Talents\Talents.xml
+Alts\Alts.xml
+Experimental\Pack.lua
+Experimental\MapFrames.lua
+Experimental\Guides.lua

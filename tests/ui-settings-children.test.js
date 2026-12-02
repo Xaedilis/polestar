@@ -1,5 +1,5 @@
 'use strict';
-// A control's children (c.children, addon/Polestar_Options/UI/Options.lua):
+// A control's children (c.children, addon/PolestarPlus_Options/UI/Options.lua):
 // the settings that matter only while their parent is on, rows of its section
 // that open indented under the parent's line while it is on and are left out
 // while it is off; the parent's hollow ring while a closed child is changed;
@@ -20,11 +20,11 @@ const ALL = ['Core/Core.xml', 'Theme/Theme.xml', 'Nav/Nav.xml', 'Quests/Quests.x
 function onPage(script, controls) {
 	return runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'PolestarPlus', files: ALL }],
+		script: `PolestarPlus.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			assert(Polestar.RegisterOptions({ page = "Kids", key = "kids", tab = "Tab", section = "Section", controls = {
+			assert(PolestarPlus.RegisterOptions({ page = "Kids", key = "kids", tab = "Tab", section = "Section", controls = {
 			${controls || `				{ kind = "toggle", key = "ui.locked", label = "Parent", children = {
 					{ kind = "toggle", key = "ui.growUp", label = "Child one" },
 					{ kind = "toggle", key = "ui.barsBottom", label = "Child two" },
@@ -34,8 +34,8 @@ function onPage(script, controls) {
 				{ kind = "toggle", key = "ui.upcomingOpen", label = "After" },
 `}
 			} }))
-			Polestar.UI.ShowOptions("kids")
-			local O = Polestar.UI.Options
+			PolestarPlus.UI.ShowOptions("kids")
+			local O = PolestarPlus.UI.Options
 			local function page() return O.Controls("kids", "Tab") end
 			local function spec(label)
 				for _, c in ipairs(O.AllControls()) do if c.label == label and c.page and c.page.key == "kids" then return c end end
@@ -57,9 +57,9 @@ test('children open indented under the parent\'s line while it is on, and close 
 				three = at(r["ui.wholeStep"]), partner = at(r["ui.notesOpen"]), after = at(r["ui.upcomingOpen"]) }
 		end
 		local off = state()
-		Polestar.Set("ui.locked", true)
+		PolestarPlus.Set("ui.locked", true)
 		local on = state()
-		Polestar.Set("ui.locked", false)
+		PolestarPlus.Set("ui.locked", false)
 		emit({ off = off, on = on, again = state() })`);
 	const { off, on, again } = out;
 	assert.equal(off.one.shown, false, 'off: the children are left out');
@@ -85,14 +85,14 @@ test('a closed child off its default rings its parent; reset clears it; search a
 		local parent = page()["ui.locked"]
 		local function ring() local r = rawget(parent, "KidsRing"); return r ~= nil and r:IsShown() end
 		local out = { clean = ring() }
-		Polestar.Set("ui.barsBottom", true)
+		PolestarPlus.Set("ui.barsBottom", true)
 		out.ringed = ring()
 		local tip = O.TipOf(spec("Parent"))(parent)
 		out.tip = false
 		for _, l in ipairs(tip) do if type(l) == "table" and tostring(l[1]):find("under it", 1, true) then out.tip = true end end
-		Polestar.Set("ui.locked", true)
+		PolestarPlus.Set("ui.locked", true)
 		out.openRing = ring()
-		Polestar.Set("ui.locked", false)
+		PolestarPlus.Set("ui.locked", false)
 		-- Search finds the closed child, dimmed with why.
 		local groups = O.Search("Child two")
 		out.found = false
@@ -108,7 +108,7 @@ test('a closed child off its default rings its parent; reset clears it; search a
 		out.jump = w == parent
 		-- The section's Reset takes the closed children too.
 		O.ResetSection({ spec("Parent"), spec("Child one"), spec("Child two"), spec("Child three") })
-		out.reset = Polestar.Get("ui.barsBottom")
+		out.reset = PolestarPlus.Get("ui.barsBottom")
 		out.after = ring()
 		emit(out)`);
 	assert.equal(out.clean, false, 'no ring while every child is at its default');
@@ -124,8 +124,8 @@ test('a closed child off its default rings its parent; reset clears it; search a
 
 test('two parents on one line open their children a block each, in their order', () => {
 	const [out] = onPage(`
-		Polestar.Set("ui.locked", true)
-		Polestar.Set("ui.notesOpen", true)
+		PolestarPlus.Set("ui.locked", true)
+		PolestarPlus.Set("ui.notesOpen", true)
 		local r = page()
 		emit({ a = at(r["ui.growUp"]), b = at(r["ui.barsBottom"]), c = at(r["ui.wholeStep"]), after = at(r["ui.upcomingOpen"]) })`, `
 				{ kind = "toggle", key = "ui.locked", label = "Parent", children = {
@@ -145,11 +145,11 @@ test('two parents on one line open their children a block each, in their order',
 test('Alert for rares, While you\'re here, Show arrow, Plan travel routes and Mirror to TomTom hold their dependent settings as children', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'PolestarPlus', files: ALL }],
+		script: `PolestarPlus.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = PolestarPlus.UI.Options
 			local out = {}
 			for _, c in ipairs(O.AllControls()) do
 				if c.children then
@@ -173,11 +173,11 @@ test('Alert for rares, While you\'re here, Show arrow, Plan travel routes and Mi
 test('Grow upward, Step slide, Tabs, Target bar, Step tips and Progress bar open their settings under them (Look > Guide window)', () => {
 	const [out] = runAddon({
 		stubs: ['stub_world.lua', 'stub_ui.lua'],
-		addons: [{ name: 'Polestar', files: ALL }],
-		script: `Polestar.UI.LoadOptions()
+		addons: [{ name: 'PolestarPlus', files: ALL }],
+		script: `PolestarPlus.UI.LoadOptions()
 			uistub.install()
 			stub.login()
-			local O = Polestar.UI.Options
+			local O = PolestarPlus.UI.Options
 			local out = {}
 			for _, c in ipairs(O.AllControls()) do
 				if c.children and c.page and c.page.key == "guidewindow" then
@@ -199,7 +199,7 @@ test('Grow upward, Step slide, Tabs, Target bar, Step tips and Progress bar open
 test('Look > Guide window keeps offKey(key), the disabled-while-off helper other rows call', () => {
 	const fs = require('node:fs');
 	const path = require('node:path');
-	const src = fs.readFileSync(path.join(__dirname, '..', 'addon/Polestar_Options/UI/Looks/GuideWindow.lua'), 'utf8');
+	const src = fs.readFileSync(path.join(__dirname, '..', 'addon/PolestarPlus_Options/UI/Looks/GuideWindow.lua'), 'utf8');
 	assert.match(src, /^local function offKey\(key\) return function\(\) return look\(key\) == false end end$/m,
 		'offKey stays before SPECS: a row such as Tab style calls disabled = offKey("tabs")');
 	assert.ok(src.indexOf('local function offKey') < src.indexOf('local SPECS'), 'declared before the specs that call it');

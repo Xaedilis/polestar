@@ -1,0 +1,8 @@
+<Bindings>
+	<Binding name="POLESTARPLUS_RECORDER_TRAIL" category="PolestarPlus">
+		PolestarPlusRecorder_Command("trail toggle")
+	</Binding>
+	<Binding name="POLESTARPLUS_RECORDER_WINDOW" category="PolestarPlus">
+		PolestarPlusRecorder_Command("ui")
+	</Binding>
+</Bindings>

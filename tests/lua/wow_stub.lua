@@ -37,7 +37,7 @@ stub = {
 	epoch = 1791000000,
 	messages = {},
 	-- The client's CVars a test reads; ResampleAlwaysSharpen as the client has it (off), for Quality of Life >
-	-- Game's row (Polestar_Options/QoL/Options.lua). A test clears it for a client without it.
+	-- Game's row (PolestarPlus_Options/QoL/Options.lua). A test clears it for a client without it.
 	cvars = { ResampleAlwaysSharpen = "0" },
 	keys = { shift = false, ctrl = false, alt = false },
 	sounds = {},
@@ -735,10 +735,10 @@ function Minimap.GetZoom() return stub.minimapZoom or 0 end
 function Minimap.GetZoomLevels() return 6 end
 ---------------------------------------------------------------------------
 -- Map frames: the shape of Blizzard_MapCanvas (WorldMapFrame, and
--- BattlefieldMapFrame through stub.newMapCanvas) that Polestar reads
+-- BattlefieldMapFrame through stub.newMapCanvas) that PolestarPlus reads
 -- (Core/MapCanvas.lua): a canvas (ScrollContainer.Child) that shows and
--- hides with the map, the getters Polestar may call, and Blizzard's own
--- tables Polestar must never touch (dataProviders, pinPools).
+-- hides with the map, the getters PolestarPlus may call, and Blizzard's own
+-- tables PolestarPlus must never touch (dataProviders, pinPools).
 --   map.mapID (WorldMapFrame: stub.worldMapID), map.ScrollContainer.currentScale,
 --   map.ScrollContainer.zoomPercent, map.globalPinScale, map.globalAlpha
 --   stub.runMapFrame(map, dt)   one frame on the map: its frames' OnUpdate scripts
@@ -916,7 +916,7 @@ end
 -- the next gamepad action there is blocked. The hook walks the parents up to
 -- UIParent. Here, stricter: CreateFrame called from addon code with a parent
 -- that is, or is under, a frame addon code did not make (UIParent ends the
--- walk) raises and is listed in stub.underGameFrames ("Polestar/Nav/Pins.lua:764
+-- walk) raises and is listed in stub.underGameFrames ("PolestarPlus/Nav/Pins.lua:764
 -- under WorldMapFrame (a frame under it)"). Frames the test stubs make for
 -- the game, even when addon code's call makes them, are the game's.
 -- SetParent is not hooked: a frame made with no parent, then set under a
@@ -1041,7 +1041,7 @@ RAID_CLASS_COLORS = {
 	DRUID = { r = 1.0, g = 0.49, b = 0.04 },
 }
 
--- The client's own words for the game terms Polestar shows as the client
+-- The client's own words for the game terms PolestarPlus shows as the client
 -- writes them (docs/ARCHITECTURE.md, "Localisation"): the English client's
 -- GlobalStrings (build 1.60.1.70425).
 FACTION_STANDING_LABEL1, FACTION_STANDING_LABEL2, FACTION_STANDING_LABEL3, FACTION_STANDING_LABEL4 = "Hated", "Hostile", "Unfriendly", "Neutral"
@@ -1319,7 +1319,7 @@ IsAddOnLoaded = C_AddOns.IsAddOnLoaded
 GetAddOnMetadata = C_AddOns.GetAddOnMetadata
 -- The client's count of an addon's memory (KiB), read when UpdateAddOnMemoryUsage
 -- runs: stub.addonMemory[name] when set (a number, or a function giving one),
--- else for Polestar the whole Lua heap (the tests load it alone, as the memory
+-- else for PolestarPlus the whole Lua heap (the tests load it alone, as the memory
 -- tests count it) and 0 for any other.
 stub.addonMemory = {}
 local memoryRead = {}
@@ -1327,7 +1327,7 @@ function UpdateAddOnMemoryUsage()
 	for name in pairs(stub.addonsLoaded) do
 		local v = stub.addonMemory[name]
 		if type(v) == "function" then v = v() end
-		memoryRead[name] = v or (name == "Polestar" and collectgarbage("count")) or 0
+		memoryRead[name] = v or (name == "PolestarPlus" and collectgarbage("count")) or 0
 	end
 end
 function GetAddOnMemoryUsage(name) return memoryRead[name] or 0 end

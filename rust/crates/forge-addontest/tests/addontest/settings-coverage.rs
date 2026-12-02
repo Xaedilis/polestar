@@ -4,7 +4,7 @@
 //! control is reachable when its page and tab are listed, its section shows (in one of its page's modes when it is
 //! a mode's own: a choice of a control on the same page), and opening its page puts its widget on screen: its row,
 //! its section's header switch, its inline extra, or its row in its cog's popup. The test client has every addon
-//! Polestar works with installed, a skin with variants and a layout, a guide with group quests, guides with steps for
+//! PolestarPlus works with installed, a skin with variants and a layout, a guide with group quests, guides with steps for
 //! every dungeon in the route, and Shortest Path Forever, so no control waits on something missing. A few live in the
 //! window's own chrome (the Menu scale in its header): those are checked there. A later release's control whose
 //! setting this build does not register yet (its row placed ahead of it on purpose), or whose row this build holds
@@ -21,22 +21,22 @@ const MANIFEST: &str = include_str!("settings-controls.json");
 // group quests. Then reach(c) -> nil | why, and reachId(id) -> nil | why over every control with that id.
 const REACH: &str = r#"
 _G.ShortestPathForever = { API = { version = 1, Cancel = function() end, Navigate = function() end, NavigateRoute = function() end } }
-local T = Polestar.Theme
+local T = PolestarPlus.Theme
 T.IsEllesmere = function() return true end
 C_AddOns.IsAddOnLoaded = function() return true end
 if T.RegisterSkin then
 	assert(T.RegisterSkin("coverage", { name = "Coverage", addon = "Test_Coverage", preset = { ["ui.fontOutline"] = "thick" },
 		variants = { { id = "a", name = "A" }, { id = "b", name = "B" } } }))
-	Polestar.Set("ui.skin", "coverage")
+	PolestarPlus.Set("ui.skin", "coverage")
 end
-local E = Polestar.Engine
+local E = PolestarPlus.Engine
 if E then E.GroupQuests = function() return { { id = 1, title = "Coverage" } } end end
 -- Guides with steps for every dungeon a leveling guide can run (Dungeons.ROUTE): their rows wait for dungeons in the
 -- route, held back as this build ships them (Core/Init.lua's switch).
 if E then
 	E.GuideDungeons = function()
 		local t = {}
-		for _, d in ipairs(Polestar.Dungeons and Polestar.Dungeons.ROUTE or {}) do t[d[1]] = true end
+		for _, d in ipairs(PolestarPlus.Dungeons and PolestarPlus.Dungeons.ROUTE or {}) do t[d[1]] = true end
 		return t
 	end
 end
@@ -60,11 +60,11 @@ for _, c in ipairs(O.References()) do controls[#controls + 1] = c end
 -- A setting kept in the window's own chrome: -> nil | why.
 local CHROME = {
 	["ui.menuScale"] = function()
-		local h = PolestarOptions.HeaderTools
+		local h = PolestarPlusOptions.HeaderTools
 		if not (h and h:IsShown()) then return "no Menu scale in the header" end
-		Polestar.Set("ui.menuScale", 0.9)
+		PolestarPlus.Set("ui.menuScale", 0.9)
 		local text = h.Value:GetText()
-		Polestar.Set("ui.menuScale", nil)
+		PolestarPlus.Set("ui.menuScale", nil)
 		if text ~= "90%" then return "the header's Menu scale shows " .. tostring(text) end
 	end,
 }
@@ -75,7 +75,7 @@ local function modeFor(test, page)
 	for pass = 1, 2 do
 		for _, h in ipairs(homes) do
 			if (pass == 1) == (h.page == page) and h.key and (h.kind == "dropdown" or h.kind == "cards" or h.kind == "toggle") then
-				local was = Polestar.Get(h.key)
+				local was = PolestarPlus.Get(h.key)
 				local values = {}
 				if h.kind == "toggle" then
 					values = { not was }
@@ -85,10 +85,10 @@ local function modeFor(test, page)
 					for _, ch in ipairs(list or {}) do values[#values + 1] = ch.value end
 				end
 				for _, v in ipairs(values) do
-					Polestar.Set(h.key, v)
-					if test() then return function() Polestar.Set(h.key, was) end end
+					PolestarPlus.Set(h.key, v)
+					if test() then return function() PolestarPlus.Set(h.key, was) end end
 				end
-				Polestar.Set(h.key, was)
+				PolestarPlus.Set(h.key, was)
 			end
 		end
 	end
@@ -174,9 +174,9 @@ end
 fn run(script: &str) -> Value {
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		login: true,
-		script: format!("stub.advance(1)\nassert(Polestar.UI.LoadOptions())\nlocal UI, O = Polestar.UI, Polestar.UI.Options\n{REACH}\n{script}"),
+		script: format!("stub.advance(1)\nassert(PolestarPlus.UI.LoadOptions())\nlocal UI, O = PolestarPlus.UI, PolestarPlus.UI.Options\n{REACH}\n{script}"),
 		..Default::default()
 	})
 	.remove(0)
@@ -187,10 +187,10 @@ fn version(s: &str) -> Vec<u64> {
 	s.split('.').map(|p| p.trim().parse().unwrap_or(0)).collect()
 }
 
-// This build's release, from Polestar's TOC.
+// This build's release, from PolestarPlus's TOC.
 fn build_version() -> Vec<u64> {
-	let toc = std::fs::read_to_string(addons_dir().join("Polestar/Polestar.toc")).expect("Polestar.toc");
-	let line = toc.lines().find(|l| l.starts_with("## Version:")).expect("## Version in Polestar.toc");
+	let toc = std::fs::read_to_string(addons_dir().join("PolestarPlus/PolestarPlus.toc")).expect("PolestarPlus.toc");
+	let line = toc.lines().find(|l| l.starts_with("## Version:")).expect("## Version in PolestarPlus.toc");
 	version(line.trim_start_matches("## Version:"))
 }
 
@@ -238,7 +238,7 @@ function pending(c)
 	if type(label) == "function" then label = label() end
 	local id = c.key or (c.kind == "binding" and ("action:" .. tostring(c.action))) or ("label:" .. tostring(label))
 	if not later[id] then return false end
-	if c.key and Polestar.GetDefault(c.key) == nil then return true end
+	if c.key and PolestarPlus.GetDefault(c.key) == nil then return true end
 	return c.needs ~= nil and not c.needs()
 end
 "#,
@@ -321,14 +321,14 @@ fn every_control_registered_now_is_reachable_on_its_page() {
 	eprintln!("a later release's controls, pending until this build is that release:\n{}", pending.join("\n"));
 }
 
-// A setting's label never shares its English text with a talent tree's name: Polestar translates those names as the
+// A setting's label never shares its English text with a talent tree's name: PolestarPlus translates those names as the
 // game names the trees (the Rogue's Subtlety, the Priest's Shadow), so a row labelled with one read as that spec on a
 // translated client (the sparkle trail's Subtlety slider read Sutileza, Subterfúgio, Скрытность; the text shadow and
 // the window shadow's strength read the Shadow spec). Such a row takes a key of its own. The trees: every class's
 // (Talents/Builds.lua's specs lists; the game keeps only the player's class at runtime).
 #[test]
 fn no_setting_s_label_is_a_talent_tree_s_name() {
-	let builds = std::fs::read_to_string(addons_dir().join("Polestar/Talents/Builds.lua")).expect("Talents/Builds.lua");
+	let builds = std::fs::read_to_string(addons_dir().join("PolestarPlus/Talents/Builds.lua")).expect("Talents/Builds.lua");
 	let mut trees: Vec<String> = vec![];
 	for line in builds.lines().filter(|l| l.trim_start().starts_with("specs = {")) {
 		for name in line.split('"').skip(1).step_by(2) {

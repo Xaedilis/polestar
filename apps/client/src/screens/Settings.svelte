@@ -93,7 +93,7 @@
 	});
 </script>
 
-<PageHeader title="Settings" subtitle="How Polestar Client runs on this PC." />
+<PageHeader title="Settings" subtitle="How PolestarPlus Client runs on this PC." />
 
 <div class="body">
 	<div class="column">
@@ -122,7 +122,7 @@
 					<span class="label">Check for updates automatically</span>
 					<button class="toggle" role="switch" aria-checked={snapshot.addons.autoCheck} aria-label="Check for updates automatically" onclick={() => run('autoCheck', () => api.setAddonPrefs({ autoCheck: !snapshot.addons.autoCheck }))}></button>
 				</div>
-				<div class="row" title="Installs updates to Polestar's own addons as soon as they are found, while the game is closed. Community Guides have their own setting below.">
+				<div class="row" title="Installs updates to PolestarPlus's own addons as soon as they are found, while the game is closed. Community Guides have their own setting below.">
 					<span class="label">Install addon updates automatically</span>
 					<button class="toggle" role="switch" aria-checked={snapshot.addons.autoInstall} aria-label="Install addon updates automatically" onclick={() => run('autoInstall', () => api.setAddonPrefs({ autoInstall: !snapshot.addons.autoInstall }))}></button>
 				</div>
@@ -155,7 +155,7 @@
 		<section class="section">
 			<h2>General</h2>
 			<div class="rows">
-				<div class="row" title="Starts Polestar Client in the tray when you log in to your computer.">
+				<div class="row" title="Starts PolestarPlus Client in the tray when you log in to your computer.">
 					<span class="label">Start with my computer</span>
 					<button
 						class="toggle"
@@ -170,7 +170,7 @@
 							})}
 					></button>
 				</div>
-				<div class="row" title="On: the intro plays in full every time Polestar Client opens, from the tray too. Off: in full only on the first launch after an install or update, a short one on other launches. A click or any key skips it.">
+				<div class="row" title="On: the intro plays in full every time PolestarPlus Client opens, from the tray too. Off: in full only on the first launch after an install or update, a short one on other launches. A click or any key skips it.">
 					<span class="label">Play the full intro every launch</span>
 					<button class="toggle" role="switch" aria-checked={intro.full} aria-label="Play the full intro every launch" onclick={() => setFullIntro(!intro.full)}></button>
 				</div>
@@ -217,7 +217,7 @@
 			<h2>About</h2>
 			<div class="rows one">
 				<div class="row">
-					<span class="label">Polestar Client <span class="num muted">{snapshot.version}</span></span>
+					<span class="label">PolestarPlus Client <span class="num muted">{snapshot.version}</span></span>
 					{#if snapshot.update}
 						<button class="btn primary" disabled={clientUpdate.busy} onclick={installClientUpdate}>
 							{#if clientUpdate.busy}<span class="spinner"></span>Updating…{:else}Update to {snapshot.update}{/if}
@@ -235,7 +235,7 @@
 				<div class="row links">
 					<button class="link" onclick={() => api.openLink(CONTRACT_URL)}>What is collected, and why</button>
 					<button class="link" onclick={() => api.openLink(CLIENT_URL)}>The client's source</button>
-					<button class="link" onclick={() => api.openLink(SOURCE_URL)}>Polestar on GitHub</button>
+					<button class="link" onclick={() => api.openLink(SOURCE_URL)}>PolestarPlus on GitHub</button>
 				</div>
 			</div>
 		</section>

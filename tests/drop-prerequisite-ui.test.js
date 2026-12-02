@@ -45,22 +45,22 @@ function card({ located = false, followup = false, state = 'blocked', legacy = f
 	try {
 		return runAddon({
 			stubs: ['stub_ui.lua'], before: pack.stubLua,
-			addons: [{ name: 'Polestar', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Gear/Gear.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'UI/UI.xml'] }],
+			addons: [{ name: 'PolestarPlus', files: ['Core/Core.xml', 'Theme/Theme.xml', 'Gear/Gear.xml', 'Lookup/Lookup.xml', 'Dungeons/Dungeons.xml', 'UI/UI.xml'] }],
 			script: `
 uistub.install()
 stub.login()
 uistub.player.level, uistub.player.race, uistub.player.class, uistub.player.faction = 20, 'Tauren', 'DRUID', 'Horde'
-Polestar.Compat.IsQuestCompleted = function(id) return ${state === 'completed' ? `id == ${UNLOCK}` : 'false'} end
-Polestar.Compat.IsOnQuest = function(id) return ${state === 'held' ? `id == ${UNLOCK}` : 'false'} end
-Polestar.Compat.IsQuestReadyForTurnIn = function() return false end
-assert(Polestar.Codex.Load())
+PolestarPlus.Compat.IsQuestCompleted = function(id) return ${state === 'completed' ? `id == ${UNLOCK}` : 'false'} end
+PolestarPlus.Compat.IsOnQuest = function(id) return ${state === 'held' ? `id == ${UNLOCK}` : 'false'} end
+PolestarPlus.Compat.IsQuestReadyForTurnIn = function() return false end
+assert(PolestarPlus.Codex.Load())
 local pins = {}
-Polestar.Nav.SetTarget = function(map, x, y, label) pins[#pins + 1] = { map, x, y, label }; return true end
-local D = Polestar.Dungeons
+PolestarPlus.Nav.SetTarget = function(map, x, y, label) pins[#pins + 1] = { map, x, y, label }; return true end
+local D = PolestarPlus.Dungeons
 ${fallback ? 'D.GiverTarget = nil' : ''}
 D.Open('wailing-caverns')
 local b
-for _, v in ipairs(Polestar.UI.DungeonsSection.blocks) do
+for _, v in ipairs(PolestarPlus.UI.DungeonsSection.blocks) do
   if v:IsShown() and v.psQuest == ${target} then b = v; break end
 end
 assert(b, 'quest card missing')

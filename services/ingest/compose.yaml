@@ -10,15 +10,15 @@
 # .env (chmod 600, never committed) holds INGEST_MAINTAINER_KEY, INGEST_SECRET,
 # INGEST_MIN_BUILD, TUNNEL_TOKEN and COMPOSE_PROFILES=tunnel.
 
-name: polestar-ingest
+name: polestarplus-ingest
 
 services:
-  polestar-ingest:
-    container_name: polestar-ingest
+  polestarplus-ingest:
+    container_name: polestarplus-ingest
     build:
       context: ../..
       dockerfile: services/ingest/Dockerfile
-    image: polestar-ingest:latest
+    image: polestarplus-ingest:latest
     # Only its own settings: the tunnel token stays with the tunnel.
     environment:
       INGEST_MAINTAINER_KEY: ${INGEST_MAINTAINER_KEY:?set INGEST_MAINTAINER_KEY in .env}
@@ -40,11 +40,11 @@ services:
     security_opt: ["no-new-privileges:true"]
     volumes:
       - data:/data
-      # Where `polestar-ingest backup` writes (backup.sh): a host folder the server's uid
+      # Where `polestarplus-ingest backup` writes (backup.sh): a host folder the server's uid
       # (65532) may write to, else a named volume.
       - ${INGEST_BACKUP_MOUNT:-backup}:/backup
     healthcheck:
-      test: ["CMD", "/polestar-ingest", "healthcheck"]
+      test: ["CMD", "/polestarplus-ingest", "healthcheck"]
       interval: 30s
       timeout: 5s
       start_period: 10s
@@ -61,7 +61,7 @@ services:
   # Tunnels. The tunnel's public hostname (data.polestar.guide) points at
   # http://polestar-ingest:8080.
   tunnel:
-    container_name: polestar-ingest-tunnel
+    container_name: polestarplus-ingest-tunnel
     # Pinned by digest (2026.10.5); update on purpose.
     image: cloudflare/cloudflared:2026.10.5@sha256:1b1d34d0a9c0bfca9de72db8460d328db3f19edd2b96169114e3e893a97bbe53
     profiles: [tunnel]
@@ -78,7 +78,7 @@ services:
     pids_limit: 32
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
-    depends_on: [polestar-ingest]
+    depends_on: [polestarplus-ingest]
     networks: [default, egress]
     logging:
       driver: json-file

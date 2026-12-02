@@ -16,8 +16,8 @@ The audit reads compiled guides (`forge guide compile`), both packs when the
 route choices are wanted:
 
 ```sh
-forge guide compile --out build/Polestar_Guides
-forge guide compile experimental --out build/Polestar/Experimental
+forge guide compile --out build/PolestarPlus_Guides
+forge guide compile experimental --out build/PolestarPlus/Experimental
 node tools/flow-audit.js run --addon build --faction Horde --out horde.json --md horde.md
 ```
 
@@ -220,8 +220,8 @@ for a pull request that moves a quest: to a later step, into another guide,
 into a new step.
 
 ```sh
-node tools/polestar.js flow-diff --base origin/next                 # the working tree against next
-node tools/polestar.js flow-diff --base v0.4.0 --head my-branch --guides horde/30-40 --md flow.md
+node tools/polestarplus.js flow-diff --base origin/next                 # the working tree against next
+node tools/polestarplus.js flow-diff --base v0.4.0 --head my-branch --guides horde/30-40 --md flow.md
 ```
 
 Each tree is checked out from git (only the addon, tools, tests' stub world,

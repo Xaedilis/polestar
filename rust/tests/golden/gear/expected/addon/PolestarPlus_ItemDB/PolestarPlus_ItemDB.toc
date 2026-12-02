@@ -1,0 +1,31 @@
+## Interface: 16001
+## Title: PolestarPlus Item Data
+## Notes: Item stats for PolestarPlus's gear advice. Loaded on demand.
+## Title-deDE: PolestarPlus Gegenstandsdaten
+## Notes-deDE: Gegenstandswerte für PolestarPlus Ausrüstungsratschläge. Wird bei Bedarf geladen.
+## Title-esES: PolestarPlus: datos de objetos
+## Notes-esES: Estadísticas de objetos para los consejos de equipo de PolestarPlus. Se carga bajo demanda.
+## Title-esMX: PolestarPlus: datos de objetos
+## Notes-esMX: Estadísticas de objetos para los consejos de equipo de PolestarPlus. Se carga bajo demanda.
+## Title-frFR: PolestarPlus : données d'objets
+## Notes-frFR: Caractéristiques des objets pour les conseils d'équipement de PolestarPlus. Chargé à la demande.
+## Title-koKR: PolestarPlus 아이템 데이터
+## Notes-koKR: PolestarPlus 장비 조언에 쓰는 아이템 능력치. 필요할 때 불러옵니다.
+## Title-ptBR: PolestarPlus: dados de itens
+## Notes-ptBR: Atributos de itens para as dicas de equipamento do PolestarPlus. Carregado sob demanda.
+## Title-ruRU: PolestarPlus: данные предметов
+## Notes-ruRU: Характеристики предметов для советов PolestarPlus по снаряжению. Загружается по требованию.
+## Title-zhCN: PolestarPlus 物品数据
+## Notes-zhCN: PolestarPlus 装备建议所用的物品属性。按需加载。
+## Title-zhTW: PolestarPlus 物品資料
+## Notes-zhTW: PolestarPlus 裝備建議所用的物品屬性。按需載入。
+## Author: PolestarPlus
+## X-License: GPL-3.0-only
+## Version: 0.2.6
+## Category: PolestarPlus
+## Group: PolestarPlus
+## LoadOnDemand: 1
+## Dependencies: PolestarPlus
+
+Items.lua
+Forever.lua

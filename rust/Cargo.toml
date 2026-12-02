@@ -16,7 +16,7 @@ default-members = [
 	"crates/forge-sim",
 	"crates/forge-world",
 	"crates/forge-writer",
-	"crates/polestar-recording",
+	"crates/polestarplus-recording",
 ]
 resolver = "2"
 

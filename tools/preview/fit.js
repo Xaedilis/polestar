@@ -31,12 +31,12 @@ const { ROOT } = require('../lib/paths');
 const H = { LEFT: 0, CENTER: 0.5, RIGHT: 1, TOPLEFT: 0, TOP: 0.5, TOPRIGHT: 1, BOTTOMLEFT: 0, BOTTOM: 0.5, BOTTOMRIGHT: 1 };
 const V = { TOP: 0, CENTER: 0.5, BOTTOM: 1, TOPLEFT: 0, LEFT: 0.5, TOPRIGHT: 0, RIGHT: 0.5, BOTTOMLEFT: 1, BOTTOMRIGHT: 1 };
 const PASSES = [
-	['Open Sans', 'Polestar.Set("ui.font", "opensans")\n'],
-	['game font', 'Polestar.Set("ui.font", "game")\n'],
-	['Inter', 'Polestar.Set("ui.font", "inter")\n'],
+	['Open Sans', 'PolestarPlus.Set("ui.font", "opensans")\n'],
+	['game font', 'PolestarPlus.Set("ui.font", "game")\n'],
+	['Inter', 'PolestarPlus.Set("ui.font", "inter")\n'],
 ];
-// Polestar's interface strings of a locale: Interface.lua in its language folder.
-const interfaceFile = (locale) => path.join(ROOT, 'addon', `Polestar_${locale}`, 'Interface.lua');
+// PolestarPlus's interface strings of a locale: Interface.lua in its language folder.
+const interfaceFile = (locale) => path.join(ROOT, 'addon', `PolestarPlus_${locale}`, 'Interface.lua');
 
 const wide = (cp) => (cp >= 0x1100 && cp <= 0x11ff) || (cp >= 0x2e80 && cp <= 0xa4cf) || (cp >= 0xa960 && cp <= 0xa97f) || (cp >= 0xac00 && cp <= 0xd7ff) || (cp >= 0xf900 && cp <= 0xfaff) || (cp >= 0xfe30 && cp <= 0xfe4f) || (cp >= 0xff00 && cp <= 0xff60) || (cp >= 0xffe0 && cp <= 0xffe6);
 
@@ -92,7 +92,7 @@ function localeLua(locale, file) {
 		lines.push(`do
 	local load = C_AddOns.LoadAddOn
 	function C_AddOns.LoadAddOn(name)
-		if name ~= ${JSON.stringify(`Polestar_${locale}`)} then return load(name) end
+		if name ~= ${JSON.stringify(`PolestarPlus_${locale}`)} then return load(name) end
 		if not stub.addonsLoaded[name] then
 			dofile(${JSON.stringify(strings)})
 			stub.addonLoaded(name)
@@ -247,14 +247,14 @@ function panelsOf(before) {
 	const pages = runAddon({
 		stubs: ['stub_ui.lua'],
 		before: `${before}\n${recorder}`,
-		addons: [{ name: 'Polestar', files: P.MODULE_FILES }],
-		script: 'uistub.install()\nstub.login()\nPolestar.UI.LoadOptions()\nemit(Polestar.UI.Options.Pages())',
+		addons: [{ name: 'PolestarPlus', files: P.MODULE_FILES }],
+		script: 'uistub.install()\nstub.login()\nPolestarPlus.UI.LoadOptions()\nemit(PolestarPlus.UI.Options.Pages())',
 	}).emitted[0];
 	for (const p of pages) {
 		const tabs = Array.isArray(p.tabs) && p.tabs.length ? p.tabs : [null];
 		for (const t of tabs) {
-			const select = t ? `; Polestar.UI.Options.Select(${JSON.stringify(p.key)}, ${JSON.stringify(t)})` : '';
-			panels.push({ files: P.MODULE_FILES, before: recorder, roots: ['PolestarOptions'], label: `Options ${p.key}${t ? ' > ' + t : ''}`, script: `Polestar.UI.ShowOptions(${JSON.stringify(p.key)})${select}` });
+			const select = t ? `; PolestarPlus.UI.Options.Select(${JSON.stringify(p.key)}, ${JSON.stringify(t)})` : '';
+			panels.push({ files: P.MODULE_FILES, before: recorder, roots: ['PolestarPlusOptions'], label: `Options ${p.key}${t ? ' > ' + t : ''}`, script: `PolestarPlus.UI.ShowOptions(${JSON.stringify(p.key)})${select}` });
 		}
 	}
 	return panels;

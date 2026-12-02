@@ -155,7 +155,7 @@
 
 <svelte:window onclick={() => (menu = null)} onkeydown={menuKeys} />
 
-<PageHeader title="Community Guides" subtitle="Guides players publish on {community.site}, installed beside Polestar and kept up to date.">
+<PageHeader title="Community Guides" subtitle="Guides players publish on {community.site}, installed beside PolestarPlus and kept up to date.">
 	{#snippet aside()}
 		{#if community.available}
 			<button class="btn" onclick={() => check()} disabled={spinning}>
@@ -173,7 +173,7 @@
 				<div class="watermark" aria-hidden="true"><Emblem size={168} /></div>
 				<span class="halo"><Glyph name="star" size={36} color="var(--accent)" /></span>
 				<h3>Community Guides aren't available yet</h3>
-				<p class="note">This version of Polestar Client can't check guides from {community.site} yet, so it doesn't offer any. They arrive with a client update.</p>
+				<p class="note">This version of PolestarPlus Client can't check guides from {community.site} yet, so it doesn't offer any. They arrive with a client update.</p>
 			</div>
 		{:else}
 			<div class="tools">
@@ -205,7 +205,7 @@
 			{#if !community.gameFound}
 				<div class="banner" in:rise>
 					<Glyph name="info" color="var(--warning)" />
-					<p class="note">Polestar Client hasn't found WoW: Forever yet, so it can't install guides.</p>
+					<p class="note">PolestarPlus Client hasn't found WoW: Forever yet, so it can't install guides.</p>
 					<button class="btn primary" onclick={() => api.pickFolder()}>Locate the game</button>
 				</div>
 			{:else if community.gameRunning}
@@ -297,7 +297,7 @@
 									{#if p.status === 'disabled'}
 										<button role="menuitem" class="danger" onclick={() => confirm(`${p.id}:discard`, () => act(p, 'discard'))}>
 											<Glyph name="close" size={14} color="var(--danger)" /><span>{armed === `${p.id}:discard` ? 'Click again to delete' : 'Delete the kept copy'}</span>
-											<span class="small muted hint">Deletes the turned-off files Polestar kept</span>
+											<span class="small muted hint">Deletes the turned-off files PolestarPlus kept</span>
 										</button>
 									{:else if p.status !== 'removed'}
 										<button role="menuitem" class="danger" onclick={() => confirm(`${p.id}:uninstall`, () => act(p, 'uninstall'))}>
@@ -358,7 +358,7 @@
 				{/if}
 			{/if}
 
-			<p class="small muted foot">Guides are made by players, not by Polestar. Each one is checked against {community.site}'s signed list before anything in your AddOns folder changes, and a guide only ever writes its own PolestarPack folders.</p>
+			<p class="small muted foot">Guides are made by players, not by PolestarPlus. Each one is checked against {community.site}'s signed list before anything in your AddOns folder changes, and a guide only ever writes its own PolestarPlusPack folders.</p>
 		{/if}
 	</div>
 </div>

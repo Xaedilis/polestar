@@ -1,4 +1,4 @@
-// The motion system (docs/DESIGN.md, "Polestar Client" > Motion). Every
+// The motion system (docs/DESIGN.md, "PolestarPlus Client" > Motion). Every
 // transition here moves only transform and opacity, enters with the strong
 // ease-out, and under reduced motion keeps a short fade without movement.
 // Nothing here animates a filter, a shadow, a clip or a size: on WebKitGTK

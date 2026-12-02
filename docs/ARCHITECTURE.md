@@ -1,6 +1,6 @@
-# Polestar: architecture and contracts
+# PolestarPlus: architecture and contracts
 
-Polestar is a leveling-guide system for **World of Warcraft: Forever** (client
+PolestarPlus is a leveling-guide system for **World of Warcraft: Forever** (client
 1.60.1, `## Interface: 16001`, product `wowf` in install folder `_forever_`;
 `wow_classic_beta` in `_classic_beta_` during the beta).
 This file is the contract between modules: the code follows it, and a change
@@ -20,33 +20,33 @@ Reference material, checked out locally (gitignored):
 
 ## Overview
 
-Polestar is a set of addons, a folder of guides and the Node tools that turn
+PolestarPlus is a set of addons, a folder of guides and the Node tools that turn
 one into the other. The addons:
 
-| Addon | What it holds | Built by (`node tools/polestar.js …`) | In git | Ships |
+| Addon | What it holds | Built by (`node tools/polestarplus.js …`) | In git | Ships |
 |---|---|---|---|---|
-| `Polestar` (`addon/Polestar/`) | The addon: engine, navigation, quests, gear, maps, quality of life, Lookup, Dungeons, Rares and every window; also, each its own addon before 0.4.3 (#3507): the Skin API's checks for a skin or colour scheme from another addon (`Theme/SkinCheck.lua`: its fields, colours, legibility, variants, preset, `docs/skins/reference.md`), the game looks (WoW Forever, Blizzard, Classic: their kits, art tables and painters, `Theme/Looks/GameSkins.lua`, `GameArt.lua`; their own waypoint arrow and map pin medallion in the client's art, `Parts.lua`) and Hearth's painters (`Hearth.lua`), the guide window's tab styles past the strip above the step bar (`UI/TabStyles/`: the title switcher, the top edge's and the left side's icon tabs, the switcher's menu rows, `W.MenuRows`) and Polestar's experimental pack (`Experimental/`, below) | hand-written, plus a few generated data files | yes | yes |
-| `Polestar_Guides` (`addon/Polestar_Guides/`, with `Polestar_Guides_Alliance` and `Polestar_Guides_Horde`) | Polestar's own pack (pack id `guides`): the factionless guides, and each faction's in a part loaded on demand, the player's faction's with the pack (PACK_FORMAT, "Format 8"); each faction part also carries its races' guides and baked legs (`Guides_<Race>.lua`, `Legs_<Race>.lua`, each returning at once unless `Polestar.IsPlayerRace` names the player's race; their own `Polestar_Guides_<Race>` parts before 0.4.3) | `compile`, from `guides/` | yes (generated) | yes |
-| Polestar Experimental (`addon/Polestar/Experimental/`, inside `Polestar` since 0.4.3) | Polestar's experimental pack (pack id `polestar-experimental`): guides for Forever's new zones in testing (alpha), none at the moment (Mount Hyjal joined both routes in 0.4.3); `Polestar.toc` lists its `Pack.lua`, `MapFrames.lua` and `Guides.lua`, whose guides `Polestar.DeferGuides` holds until the pack is shown (out of combat) unless the player switches it off (`behavior.experimentalGuides`, Options > Guide > Show experimental guides, on by default; before 0.4.0 it was off until switched on under Community guides), listed with our guides with an Experimental chip, never suggested, picked or put in a route; the experimental index of the guides our route choices offer is in Polestar_Guides (PACK_FORMAT, "Polestar's own extra packs") | `forge guide compile experimental` and `forge release pack`, from `experimental/` | yes (generated) | yes |
-| community addons | Addons by other authors (`X-Polestar-Pack` in their TOC; `docs/PACKS.md`, `docs/PACK_FORMAT.md`) | the same compiler, from their own repositories | in their own repositories | by their authors |
-| `Polestar_ItemDB` (`addon/Polestar_ItemDB/`) | Item stats and Forever reward choices for the gear advice; loaded on demand | `forge data itemdb` (`Items.lua`, Classic Era client tables), then `forge data gear` (`Forever.lua`: Forever's item stats from the Forever client's tables and its hotfixes, quest gear from the Codex) | yes (generated) | yes |
-| `Polestar_<locale>` (`addon/Polestar_deDE/` … `zhTW/`) | The language folder of one client language: Polestar's interface strings (`Interface.lua`, for `Polestar.L`; translators and `forge i18n sync`), our guides' texts (`Texts.lua`, for `Polestar.GuideTexts`), the quest, NPC, object and item names (`Names.lua`, for `Polestar.Names`) and the walking maps' subzone names (`Subzones.lua`, `Polestar.Names`' kind `subzone`, for the arrow's floor by subzone); loaded on demand by `Core/Locale.lua`, only the client's own, never in English. It replaced `Polestar_Guides_<locale>` and `Polestar_Names_<locale>` in 0.3.0 | `forge guide compile` (`Texts.lua`), `forge data names` (`Names.lua`, from the client's tables, the names the client showed players (`data/i18n/names-observed`), DingDB (pinned) and pfQuest) and `forge data subzones` (`Subzones.lua`, from the client's WMOAreaTable and AreaTable at the client build the data is built from); each writes the one TOC alike (`forge_guide::toc::language_toc`) and leaves the others' files alone | yes (generated) | yes |
-| `Polestar_QuestDB` (`addon/Polestar_QuestDB/`) | The quest database behind quest markers and tooltips; loaded on demand | `forge data questdb` | no (local, gitignored) | yes, when built |
-| `Polestar_Codex` (`addon/Polestar_Codex/`) | Lookup's Codex, and the Dungeons and Rares data; loaded on demand | `forge data codex`, from release-safe inputs (`--local-extras` builds a local-only one) | no (generated, gitignored) | yes, always: `pack` fails without it |
-| `Polestar_Nav` (`addon/Polestar_Nav/`) | Polestar's walking router (started from Shortest Path Forever v1.16.0 by Cillian Berragan, GPL-3.0-or-later; Polestar's since 2026-10-16) with the walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle (maps format 5: Leffe's navigation maps, his surfaces, graph, jumps and drops, with our area names and chokepoints; format 3 from our grid when packed without `--leffe`) and the walk's chokepoints, for the arrow's walking routes; loaded on demand at login, never while an installed Shortest Path Forever guides (the target handed to it, or a journey of its own running; Nav, "In-game walking routes (Polestar_Nav)", "Hand-off to Shortest Path Forever") | the router hand-written (`Routing/`); `forge nav pack --leffe` (the maps, `PACK.json`, from Leffe's navigation maps, the navigation grid and the ground layers) | yes | yes, always |
-| `Polestar_Nav_EK`, `Polestar_Nav_Kalimdor` (`addon/Polestar_Nav_EK/`, `addon/Polestar_Nav_Kalimdor/`) | The map parts of each continent's walking maps when they are Leffe's (maps format 5; their metadata stays in Polestar_Nav); loaded on demand by Polestar_Nav's router the first time it searches that continent (Polestar searches only the player's continent and those already loaded), never in combat ("Leffe's navigation maps in game") | `forge nav pack --leffe` | yes | yes, when written |
-| `Polestar_Travel` (`addon/Polestar_Travel/`) | Zone crossings for the travel planner, from an optional local crossings file; loaded with Polestar | `travel build` | no (local, gitignored) | no, never packaged (Nav, "Travel planner and zone crossings") |
-| `Polestar_Options` (`addon/Polestar_Options/`) | The settings window, its Look pages and previews, the Profiles page and profile strings, Move frames; loaded on demand the first time the settings open (`UI/OptionsLoader.lua` is its door in the core) | hand-written | yes | yes |
-| `Polestar_FreeMode` (`addon/Polestar_FreeMode/`) | The quest-log modes: Free mode (`Free.lua`, #3701) and the finished-quest guide's planner (`Route.lua`, `Handins.lua`, #2486). Opening or restoring either guide loads it; the core keeps their doors (`Lookup/Free.lua`, `Lookup/Handins.lua`) and the guide menu's count of ready quests. | hand-written | yes | yes |
-| `Polestar_Skins` (`addon/Polestar_Skins/`) | The ten skins that ship (`Skins/<Name>/`: Vellum, Lumen, Beacon, Aurora, Hairline, Umbra, Waymark, Lanterns, Sheen, Atlas, on the Skin API, named in its TOC's `## X-Polestar-Skin`) and the guide window's layout Atlas on Skin API 2 (`Layouts/Atlas/`, `## X-Polestar-Layout`: the step on a timeline with cards above the window, a beta), each its own addon before 0.4.3; loaded on demand when one of them is wanted (`Theme.LoadSkinAddon`: the saved skin or layout at login, a pick, the settings listing the skins); `Polestar_Skin_Example` never ships (docs/SKINS-API.md) | hand-written | yes | yes |
-| `Polestar_Arcade` (`addon/Polestar_Arcade/`) | The games offered on flights by `Maps/Arcade.lua` (one picker, `arcade.game`), loaded on demand the first time Play is pressed. Freedoom Arcade by petllama, a program of its own (GPL-2.0-or-later, its `LICENSE` and `CREDITS.md`): his DOOM engine port and three Freedoom levels; Polestar talks to it only through `LoadAddOn` and `FreedoomArcadeAPI`. Sky Jewels by RikyZ90 (`games/skyjewels/`, GPL-3.0-only, its `CREDITS.md`), a match-three game with 60 levels, progress in `PolestarCharDB.skyJewels`; Tetris by beemerwt (`games/tetris/`, GPL-3.0-only, its `LICENSE`), its run and best score in `Polestar_TetrisDB`. Each hands `Arcade.Register` its `Open`, `Close` and `IsOpen`. The folder is never loaded when the standalone `FreedoomArcade` addon is installed and enabled (one engine, the same globals): then Freedoom Arcade is the only game offered | `git subtree` of github.com/petllama/FreedoomArcade with our commits on top; assets by its `tools/build_assets.py` and `tools/subset.py`; Sky Jewels' levels by `tools/sky-jewels.lua`, its textures by `tools/media/sky-jewels.js` | yes | yes |
-| `Polestar_Recorder` (`addon/Polestar_Recorder/`) | The optional standalone recorder of play sessions, for authoring | hand-written | yes | yes, as its own zip |
+| `PolestarPlus` (`addon/PolestarPlus/`) | The addon: engine, navigation, quests, gear, maps, quality of life, Lookup, Dungeons, Rares and every window; also, each its own addon before 0.4.3 (#3507): the Skin API's checks for a skin or colour scheme from another addon (`Theme/SkinCheck.lua`: its fields, colours, legibility, variants, preset, `docs/skins/reference.md`), the game looks (WoW Forever, Blizzard, Classic: their kits, art tables and painters, `Theme/Looks/GameSkins.lua`, `GameArt.lua`; their own waypoint arrow and map pin medallion in the client's art, `Parts.lua`) and Hearth's painters (`Hearth.lua`), the guide window's tab styles past the strip above the step bar (`UI/TabStyles/`: the title switcher, the top edge's and the left side's icon tabs, the switcher's menu rows, `W.MenuRows`) and PolestarPlus's experimental pack (`Experimental/`, below) | hand-written, plus a few generated data files | yes | yes |
+| `PolestarPlus_Guides` (`addon/PolestarPlus_Guides/`, with `PolestarPlus_Guides_Alliance` and `PolestarPlus_Guides_Horde`) | PolestarPlus's own pack (pack id `guides`): the factionless guides, and each faction's in a part loaded on demand, the player's faction's with the pack (PACK_FORMAT, "Format 8"); each faction part also carries its races' guides and baked legs (`Guides_<Race>.lua`, `Legs_<Race>.lua`, each returning at once unless `PolestarPlus.IsPlayerRace` names the player's race; their own `PolestarPlus_Guides_<Race>` parts before 0.4.3) | `compile`, from `guides/` | yes (generated) | yes |
+| PolestarPlus Experimental (`addon/PolestarPlus/Experimental/`, inside `PolestarPlus` since 0.4.3) | PolestarPlus's experimental pack (pack id `polestarplus-experimental`): guides for Forever's new zones in testing (alpha), none at the moment (Mount Hyjal joined both routes in 0.4.3); `PolestarPlus.toc` lists its `Pack.lua`, `MapFrames.lua` and `Guides.lua`, whose guides `PolestarPlus.DeferGuides` holds until the pack is shown (out of combat) unless the player switches it off (`behavior.experimentalGuides`, Options > Guide > Show experimental guides, on by default; before 0.4.0 it was off until switched on under Community guides), listed with our guides with an Experimental chip, never suggested, picked or put in a route; the experimental index of the guides our route choices offer is in PolestarPlus_Guides (PACK_FORMAT, "PolestarPlus's own extra packs") | `forge guide compile experimental` and `forge release pack`, from `experimental/` | yes (generated) | yes |
+| community addons | Addons by other authors (`X-PolestarPlus-Pack` in their TOC; `docs/PACKS.md`, `docs/PACK_FORMAT.md`) | the same compiler, from their own repositories | in their own repositories | by their authors |
+| `PolestarPlus_ItemDB` (`addon/PolestarPlus_ItemDB/`) | Item stats and Forever reward choices for the gear advice; loaded on demand | `forge data itemdb` (`Items.lua`, Classic Era client tables), then `forge data gear` (`Forever.lua`: Forever's item stats from the Forever client's tables and its hotfixes, quest gear from the Codex) | yes (generated) | yes |
+| `PolestarPlus_<locale>` (`addon/PolestarPlus_deDE/` … `zhTW/`) | The language folder of one client language: PolestarPlus's interface strings (`Interface.lua`, for `PolestarPlus.L`; translators and `forge i18n sync`), our guides' texts (`Texts.lua`, for `PolestarPlus.GuideTexts`), the quest, NPC, object and item names (`Names.lua`, for `PolestarPlus.Names`) and the walking maps' subzone names (`Subzones.lua`, `PolestarPlus.Names`' kind `subzone`, for the arrow's floor by subzone); loaded on demand by `Core/Locale.lua`, only the client's own, never in English. It replaced `PolestarPlus_Guides_<locale>` and `PolestarPlus_Names_<locale>` in 0.3.0 | `forge guide compile` (`Texts.lua`), `forge data names` (`Names.lua`, from the client's tables, the names the client showed players (`data/i18n/names-observed`), DingDB (pinned) and pfQuest) and `forge data subzones` (`Subzones.lua`, from the client's WMOAreaTable and AreaTable at the client build the data is built from); each writes the one TOC alike (`forge_guide::toc::language_toc`) and leaves the others' files alone | yes (generated) | yes |
+| `PolestarPlus_QuestDB` (`addon/PolestarPlus_QuestDB/`) | The quest database behind quest markers and tooltips; loaded on demand | `forge data questdb` | no (local, gitignored) | yes, when built |
+| `PolestarPlus_Codex` (`addon/PolestarPlus_Codex/`) | Lookup's Codex, and the Dungeons and Rares data; loaded on demand | `forge data codex`, from release-safe inputs (`--local-extras` builds a local-only one) | no (generated, gitignored) | yes, always: `pack` fails without it |
+| `PolestarPlus_Nav` (`addon/PolestarPlus_Nav/`) | PolestarPlus's walking router (started from Shortest Path Forever v1.16.0 by Cillian Berragan, GPL-3.0-or-later; PolestarPlus's since 2026-10-16) with the walking maps of Eastern Kingdoms, Kalimdor and Zephras Isle (maps format 5: Leffe's navigation maps, his surfaces, graph, jumps and drops, with our area names and chokepoints; format 3 from our grid when packed without `--leffe`) and the walk's chokepoints, for the arrow's walking routes; loaded on demand at login, never while an installed Shortest Path Forever guides (the target handed to it, or a journey of its own running; Nav, "In-game walking routes (PolestarPlus_Nav)", "Hand-off to Shortest Path Forever") | the router hand-written (`Routing/`); `forge nav pack --leffe` (the maps, `PACK.json`, from Leffe's navigation maps, the navigation grid and the ground layers) | yes | yes, always |
+| `PolestarPlus_Nav_EK`, `PolestarPlus_Nav_Kalimdor` (`addon/PolestarPlus_Nav_EK/`, `addon/PolestarPlus_Nav_Kalimdor/`) | The map parts of each continent's walking maps when they are Leffe's (maps format 5; their metadata stays in PolestarPlus_Nav); loaded on demand by PolestarPlus_Nav's router the first time it searches that continent (PolestarPlus searches only the player's continent and those already loaded), never in combat ("Leffe's navigation maps in game") | `forge nav pack --leffe` | yes | yes, when written |
+| `PolestarPlus_Travel` (`addon/PolestarPlus_Travel/`) | Zone crossings for the travel planner, from an optional local crossings file; loaded with PolestarPlus | `travel build` | no (local, gitignored) | no, never packaged (Nav, "Travel planner and zone crossings") |
+| `PolestarPlus_Options` (`addon/PolestarPlus_Options/`) | The settings window, its Look pages and previews, the Profiles page and profile strings, Move frames; loaded on demand the first time the settings open (`UI/OptionsLoader.lua` is its door in the core) | hand-written | yes | yes |
+| `PolestarPlus_FreeMode` (`addon/PolestarPlus_FreeMode/`) | The quest-log modes: Free mode (`Free.lua`, #3701) and the finished-quest guide's planner (`Route.lua`, `Handins.lua`, #2486). Opening or restoring either guide loads it; the core keeps their doors (`Lookup/Free.lua`, `Lookup/Handins.lua`) and the guide menu's count of ready quests. | hand-written | yes | yes |
+| `PolestarPlus_Skins` (`addon/PolestarPlus_Skins/`) | The ten skins that ship (`Skins/<Name>/`: Vellum, Lumen, Beacon, Aurora, Hairline, Umbra, Waymark, Lanterns, Sheen, Atlas, on the Skin API, named in its TOC's `## X-PolestarPlus-Skin`) and the guide window's layout Atlas on Skin API 2 (`Layouts/Atlas/`, `## X-PolestarPlus-Layout`: the step on a timeline with cards above the window, a beta), each its own addon before 0.4.3; loaded on demand when one of them is wanted (`Theme.LoadSkinAddon`: the saved skin or layout at login, a pick, the settings listing the skins); `PolestarPlus_Skin_Example` never ships (docs/SKINS-API.md) | hand-written | yes | yes |
+| `PolestarPlus_Arcade` (`addon/PolestarPlus_Arcade/`) | The games offered on flights by `Maps/Arcade.lua` (one picker, `arcade.game`), loaded on demand the first time Play is pressed. Freedoom Arcade by petllama, a program of its own (GPL-2.0-or-later, its `LICENSE` and `CREDITS.md`): his DOOM engine port and three Freedoom levels; PolestarPlus talks to it only through `LoadAddOn` and `FreedoomArcadeAPI`. Sky Jewels by RikyZ90 (`games/skyjewels/`, GPL-3.0-only, its `CREDITS.md`), a match-three game with 60 levels, progress in `PolestarPlusCharDB.skyJewels`; Tetris by beemerwt (`games/tetris/`, GPL-3.0-only, its `LICENSE`), its run and best score in `PolestarPlus_TetrisDB`. Each hands `Arcade.Register` its `Open`, `Close` and `IsOpen`. The folder is never loaded when the standalone `FreedoomArcade` addon is installed and enabled (one engine, the same globals): then Freedoom Arcade is the only game offered | `git subtree` of github.com/petllama/FreedoomArcade with our commits on top; assets by its `tools/build_assets.py` and `tools/subset.py`; Sky Jewels' levels by `tools/sky-jewels.lua`, its textures by `tools/media/sky-jewels.js` | yes | yes |
+| `PolestarPlus_Recorder` (`addon/PolestarPlus_Recorder/`) | The optional standalone recorder of play sessions, for authoring | hand-written | yes | yes, as its own zip |
 
 A guide goes from a `.guide` file to the game in four steps. An author
-writes it in a pack (`guides/` for Polestar's own). `lint` and
+writes it in a pack (`guides/` for PolestarPlus's own). `lint` and
 `compile` parse it and fill in names, places and coordinates from the
 reference data in `data/forever`. `compile` writes the result as Lua into the
-pack's addon folder (`addon/Polestar_Guides` for ours). `install` copies that
+pack's addon folder (`addon/PolestarPlus_Guides` for ours). `install` copies that
 folder into the game, where the pack registers its guides with
 `Core/Guides.lua` at load time and the Engine plays them ("Guide data" and
 "Engine" below).
@@ -57,7 +57,7 @@ table; [tools/README.md](../tools/README.md) lists the commands, every
 generated file and the rebuild order; [tests/README.md](../tests/README.md)
 describes the test layers and the fake client.
 
-`addon/Polestar/Polestar.toc` loads thirteen XML manifests in this order. Each
+`addon/PolestarPlus/PolestarPlus.toc` loads thirteen XML manifests in this order. Each
 module's manifest lists that module's files.
 The module sections below follow this order.
 
@@ -86,28 +86,28 @@ TOC and these manifests, so tests always load exactly what the client loads.
 Only these globals may be assigned anywhere under `addon/` (enforced by
 `rust/crates/forge-addontest/tests/addontest/syntax.rs` via `luac -l`):
 
-`Polestar`, `PolestarDB`, `PolestarCharDB`, `PolestarRecorderDB`,
-`SLASH_POLESTAR<n>`, `SLASH_POLESTARREC<n>`, `SLASH_POLESTARWAY<n>` (`/way`,
-claimed only while no addon has it), `BINDING_NAME_POLESTAR_*`, in
-`Polestar_Nav` only `Polestar_NavEngine`
-(the engine's handoff), `PolestarPathData` (the walking maps) and, in
-`Routing/Costs.lua` only, `Polestar_NavCosts` (the router's ground-class
+`PolestarPlus`, `PolestarPlusDB`, `PolestarPlusCharDB`, `PolestarPlusRecorderDB`,
+`SLASH_POLESTARPLUS<n>`, `SLASH_POLESTARPLUSREC<n>`, `SLASH_POLESTARPLUSWAY<n>` (`/way`,
+claimed only while no addon has it), `BINDING_NAME_POLESTARPLUS_*`, in
+`PolestarPlus_Nav` only `PolestarPlus_NavEngine`
+(the engine's handoff), `PolestarPlusPathData` (the walking maps) and, in
+`Routing/Costs.lua` only, `PolestarPlus_NavCosts` (the router's ground-class
 costs), and in `Nav/Journey.lua` only `TomTom` (its stand-in, set while TomTom is not
 installed and cleared when it stands down; "Nav API").
 
-Everything else is `local` or lives on the `Polestar` table. Named frames must
-be prefixed `Polestar`.
+Everything else is `local` or lives on the `PolestarPlus` table. Named frames must
+be prefixed `PolestarPlus`.
 
 ## Core
 
-`local ADDON, ns = ...` in every file; `Polestar = ns` is set once in
+`local ADDON, ns = ...` in every file; `PolestarPlus = ns` is set once in
 `Core/Init.lua` (first file loaded). Packs reach it as the global.
 
 ### Lifecycle
 
 ```lua
-Polestar.OnInit(fn)    -- ADDON_LOADED("Polestar"). Saved settings are loaded; Get falls back to defaults.
-Polestar.OnLogin(fn)   -- PLAYER_LOGIN, in registration order. Player info valid.
+PolestarPlus.OnInit(fn)    -- ADDON_LOADED("PolestarPlus"). Saved settings are loaded; Get falls back to defaults.
+PolestarPlus.OnLogin(fn)   -- PLAYER_LOGIN, in registration order. Player info valid.
 ```
 
 **SavedVariables may come back nil after a cold client restart** on Forever
@@ -119,12 +119,12 @@ chosen guide, and manual check-offs; losing it must degrade gracefully.
 ### Message bus
 
 ```lua
-local h = Polestar.On(msg, fn)   -- fn(...) ; returns handle
-Polestar.Off(h)
-Polestar.Fire(msg, ...)
-Polestar.Dispatching() -> bool   -- a message is being handed out (one of its handlers runs): Polestar.API refuses calls from there
-Polestar.RegisterEvent(event, fn)    -- game events, one shared hidden frame; fn(event, ...)
-Polestar.UnregisterEvent(event, fn)
+local h = PolestarPlus.On(msg, fn)   -- fn(...) ; returns handle
+PolestarPlus.Off(h)
+PolestarPlus.Fire(msg, ...)
+PolestarPlus.Dispatching() -> bool   -- a message is being handed out (one of its handlers runs): PolestarPlus.API refuses calls from there
+PolestarPlus.RegisterEvent(event, fn)    -- game events, one shared hidden frame; fn(event, ...)
+PolestarPlus.UnregisterEvent(event, fn)
 ```
 
 Messages:
@@ -139,7 +139,7 @@ Messages:
 | `NAMES_LOADED` | — | Names, when the names pack loads after a refusal in combat (the quest tracker reads its names again) |
 | `NAME_LEARNED` | kind ("npc" \| "object"), id | Names, when a name learned in play is new or changed (the Codex, Dungeons and ItemDB caches drop their copy) |
 | `STEP_SKIPPED` | fromStep, toStep or nil, `{ { quest, title, reason, text }, ... }` | Engine, active tab, just before `STEP_CHANGED` (or `STEP_UPDATED`): the live step, or the step the player looks at as it follows forward, moved past a step whose open quest goals became unavailable (reasons as in "Unavailable quests"); while the player looks at another step the notice waits and fires once they are back on the live step, toStep being it |
-| `PLAYER_SKIPPED_STEP` | guideId, stepIndex | Engine, after `Skip()` (the window, the menu, `/polestar skip`): the guide window offers the undo |
+| `PLAYER_SKIPPED_STEP` | guideId, stepIndex | Engine, after `Skip()` (the window, the menu, `/polestarplus skip`): the guide window offers the undo |
 | `PLAYER_SKIPPED_QUEST` | questID, title or nil, ownUndo or nil | Engine, after `SkipQuest(questID)` (a quest's line, right-clicked): the guide window offers the undo; not with `ownUndo` (`SkipQuest(questID, true, true)`: the hand-in trip's "Left out: …" carries it) |
 | `PLAYER_UNSKIPPED_QUEST` | questID | Engine, after `SkipQuest(questID, false)` (a quest's line, the banner's Undo, the step list's Unskip it): the open step list redraws |
 | `WAYPOINT_CHANGED` | waypoint or nil | Engine (and Nav when an override is set/cleared) |
@@ -150,23 +150,23 @@ Messages:
 | `GUIDE_PLACED` | guideId, stepIndex or nil, `{ guideId, ... }` | Engine, active tab, once placement of a guide just opened ends (see "Placement"; not for a guide a login or /reload brings back): where the guide resumes, and the guides passed whole on the way; the guide window goes over the steps before it, titles and count rolling (`GF.PlayCatchUp`, after `PLAYER_ENTERING_WORLD`) |
 | `CATCH_UP` | true \| false | Guide window, while its catch-up goes over the steps (`GF.PlayCatchUp`): the arrow shows an hourglass turning over in its dial's place (`Arrow.SetBusy`; Media/UI `hourglass`, `hourglass-sand`, tools/media/ui.js) |
 | `SETTING_CHANGED` | path, value | Core settings |
-| `TOGGLE_FRAME` / `SHOW_FRAME` | — | commands, keybinds → UI (from a hidden Polestar both show it again, the window with it; a window on but out of sight stays on and they say why: see "Out of sight") |
-| `POLESTAR_HIDDEN` | hidden (true \| false) | Core, `Polestar.SetHidden` (and true again as "Keep the arrow when hidden" changes while hidden): see "Hiding Polestar" |
-| `POLESTAR_PAUSED` | state ("armed" \| "inside" \| nil), why ("hand", "entered", "left", "expired", "window") | Core, `Polestar.SetPaused`: Polestar paused or resumed, or armed to inside (or into another instance); see "Pause" |
+| `TOGGLE_FRAME` / `SHOW_FRAME` | — | commands, keybinds → UI (from a hidden PolestarPlus both show it again, the window with it; a window on but out of sight stays on and they say why: see "Out of sight") |
+| `POLESTARPLUS_HIDDEN` | hidden (true \| false) | Core, `PolestarPlus.SetHidden` (and true again as "Keep the arrow when hidden" changes while hidden): see "Hiding PolestarPlus" |
+| `POLESTARPLUS_PAUSED` | state ("armed" \| "inside" \| nil), why ("hand", "entered", "left", "expired", "window") | Core, `PolestarPlus.SetPaused`: PolestarPlus paused or resumed, or armed to inside (or into another instance); see "Pause" |
 | `SHOW_PICKER` | — | commands → UI |
-| `SHOW_OPTIONS` | section or nil, question or nil | commands (`/polestar ask <question>`: the question in the search box) → UI |
-| `SHOW_WELCOME` | page or nil | About's Install tile, the settings search's Install result, `/polestar install` (and `/polestar welcome`) → UI/Welcome.lua (Install) |
-| `SHOW_WHATSNEW` | — | About's "What's new", `/polestar whatsnew` → UI/WhatsNew.lua |
+| `SHOW_OPTIONS` | section or nil, question or nil | commands (`/polestarplus ask <question>`: the question in the search box) → UI |
+| `SHOW_WELCOME` | page or nil | About's Install tile, the settings search's Install result, `/polestarplus install` (and `/polestarplus welcome`) → UI/Welcome.lua (Install) |
+| `SHOW_WHATSNEW` | — | About's "What's new", `/polestarplus whatsnew` → UI/WhatsNew.lua |
 | `WELCOME_CLOSED` | — | UI/Welcome.lua, Install closed (not stepped aside) → UI/WhatsNew.lua |
-| `SHOW_COPY` | title, text | `/polestar where` → UI/Copy.lua |
+| `SHOW_COPY` | title, text | `/polestarplus where` → UI/Copy.lua |
 | `SHOW_COMMAND_BOX` | text or nil | the minimap button's menu and the Gamepad page of the settings (gamepad interface) → UI/CommandBox.lua |
-| `SHOW_REPORT` | — | `/polestar report` → UI/Report.lua |
-| `SHOW_DISCORD` | — | `/polestar discord` → UI/Report.lua |
-| `SHOW_QUEST_ROOM` | — | `/polestar questlog`, the full-log banner's Make room → UI/QuestRoom.lua |
-| `SHOW_IMPORT` | — | `/polestar import` (Core/Import.lua) → UI/Import.lua: Settings > Community guides at its Import a guide section |
-| `FREE_CHANGED` | — | Free mode's pin or left-out quests changed (Polestar_FreeMode/Free.lua) → its page (Page.lua) draws again |
-| `TOGGLE_PICKER` / `TOGGLE_OPTIONS` | — | key bindings and gamepad chords (`POLESTAR_MENU`, `POLESTAR_OPTIONS`) → UI: open, or close when open |
-| `TOGGLE_FOCUS` | — | `POLESTAR_FOCUS` → UI/GamepadGuide.lua (focus mode) |
+| `SHOW_REPORT` | — | `/polestarplus report` → UI/Report.lua |
+| `SHOW_DISCORD` | — | `/polestarplus discord` → UI/Report.lua |
+| `SHOW_QUEST_ROOM` | — | `/polestarplus questlog`, the full-log banner's Make room → UI/QuestRoom.lua |
+| `SHOW_IMPORT` | — | `/polestarplus import` (Core/Import.lua) → UI/Import.lua: Settings > Community guides at its Import a guide section |
+| `FREE_CHANGED` | — | Free mode's pin or left-out quests changed (PolestarPlus_FreeMode/Free.lua) → its page (Page.lua) draws again |
+| `TOGGLE_PICKER` / `TOGGLE_OPTIONS` | — | key bindings and gamepad chords (`POLESTARPLUS_MENU`, `POLESTARPLUS_OPTIONS`) → UI: open, or close when open |
+| `TOGGLE_FOCUS` | — | `POLESTARPLUS_FOCUS` → UI/GamepadGuide.lua (focus mode) |
 
 `UPDATE_KNOWN` (latest version) is fired by Core/Update.lua when a newer
 release than any known becomes known during a session (a party or guild
@@ -185,12 +185,12 @@ with their module.
 ### Settings
 
 ```lua
-Polestar.RegisterDefaults(section, tbl)  -- at file load; section = "ui" | "nav" | "behavior" | ...
-Polestar.Get("ui.scale")                 -- dotted path; falls back to defaults
-Polestar.Set("ui.scale", 1.1)            -- writes PolestarDB.settings, fires SETTING_CHANGED
-Polestar.CharState()                      -- PolestarCharDB, always a table
-Polestar.IsNewCharacter()                 -- true when there was no saved PolestarCharDB as the addon loaded
-Polestar.FormatDistance(yards, opts)      -- "120 yd", or "110 m" / "1.2 km" under nav.distanceUnit = "metres"
+PolestarPlus.RegisterDefaults(section, tbl)  -- at file load; section = "ui" | "nav" | "behavior" | ...
+PolestarPlus.Get("ui.scale")                 -- dotted path; falls back to defaults
+PolestarPlus.Set("ui.scale", 1.1)            -- writes PolestarPlusDB.settings, fires SETTING_CHANGED
+PolestarPlus.CharState()                      -- PolestarPlusCharDB, always a table
+PolestarPlus.IsNewCharacter()                 -- true when there was no saved PolestarPlusCharDB as the addon loaded
+PolestarPlus.FormatDistance(yards, opts)      -- "120 yd", or "110 m" / "1.2 km" under nav.distanceUnit = "metres"
 ```
 
 Every distance a player reads goes through `FormatDistance` (the arrow, the
@@ -200,19 +200,19 @@ the nearest 5, `opts.compact` writes yards from 1000 as "1.2k yd"
 (`Rares.YardsText`); metres turn to kilometres from 1000 m. The bug report
 keeps yards for whoever reads it.
 
-`PolestarDB = { schema = 1, settings = { [section] = { ... } }, packs = { [packId] = { off = true } }, imports = { [guideId] = { format, license, guide, frames } }, gearAdjust = { [CLASS] = { [spec] = { [stat] = { x } | { v } } } }, welcomeSeen = 1, gamepad = { chords = { [action] = "PADRSHOULDER+PADDUP" } } }`
-`PolestarCharDB = { schema = 1, guide = id|nil, tabs = { guideId, ... }, activeTab = n, absentAt = { [guideId] = place }, closedTabs = { { id, at }, ... }, manual = { [guideId] = { ["s:g"] = true|"tick" } }, skipped = { [guideId] = { [stepIndex] = true, ["s:g"] = true } }, pins = { [guideId] = { step, done } }, offers = { [questID] = true }, skippedQuests = { [questID] = true }, shapes = { [guideId] = shape }, stepKeys = { [guideId] = { hash, ... } }, guideDone = { [guideId] = true }, flags = { fp = { [name] = true }, ... }, dungeons = { [mapId] = true }, welcomeSeen = 0|1 }`
+`PolestarPlusDB = { schema = 1, settings = { [section] = { ... } }, packs = { [packId] = { off = true } }, imports = { [guideId] = { format, license, guide, frames } }, gearAdjust = { [CLASS] = { [spec] = { [stat] = { x } | { v } } } }, welcomeSeen = 1, gamepad = { chords = { [action] = "PADRSHOULDER+PADDUP" } } }`
+`PolestarPlusCharDB = { schema = 1, guide = id|nil, tabs = { guideId, ... }, activeTab = n, absentAt = { [guideId] = place }, closedTabs = { { id, at }, ... }, manual = { [guideId] = { ["s:g"] = true|"tick" } }, skipped = { [guideId] = { [stepIndex] = true, ["s:g"] = true } }, pins = { [guideId] = { step, done } }, offers = { [questID] = true }, skippedQuests = { [questID] = true }, shapes = { [guideId] = shape }, stepKeys = { [guideId] = { hash, ... } }, guideDone = { [guideId] = true }, flags = { fp = { [name] = true }, ... }, dungeons = { [mapId] = true }, welcomeSeen = 0|1 }`
 
 `packs[<id>].off` hides a pack's guides account-wide (the Community guides page's
 switch). `imports` holds the guides pasted in Settings, Community guides, Import a guide, as decoded
 ("The guide registry", imported guides). `welcomeSeen` (UI/Welcome.lua) is the version of Install (the
-welcome it grew out of, whose flag it keeps) last seen: in `PolestarDB`, the account has had its Install
-(later characters get only their own choices: the stat weights); in `PolestarCharDB`, this character has
+welcome it grew out of, whose flag it keeps) last seen: in `PolestarPlusDB`, the account has had its Install
+(later characters get only their own choices: the stat weights); in `PolestarPlusCharDB`, this character has
 (0 while due).
-`whatsNewSeen` (`PolestarDB`, UI/WhatsNew.lua) is the version of the release notes last shown; a fresh
-install (`ns.IsNewAccount()`: no saved `PolestarDB` as Polestar loaded) is set to the newest without them.
-`update` (`PolestarDB`, Core/Update.lua) is what the update notices keep: `firstRun` (when this account
-first ran Polestar; 0 for one from before), `since = { version, at }` (when this build was first run),
+`whatsNewSeen` (`PolestarPlusDB`, UI/WhatsNew.lua) is the version of the release notes last shown; a fresh
+install (`ns.IsNewAccount()`: no saved `PolestarPlusDB` as PolestarPlus loaded) is set to the newest without them.
+`update` (`PolestarPlusDB`, Core/Update.lua) is what the update notices keep: `firstRun` (when this account
+first ran PolestarPlus; 0 for one from before), `since = { version, at }` (when this build was first run),
 `peer`, `peerAt` (a player's newer release and when it was heard), `snooze` (Got it, until), `shown`,
 `shownAt` (the card's last version and time), `helloAt`, `replyAt` (the guild hello's), `probed` (the
 version probe's players, name -> when, at most 300), `heard` (players' answers to our probes, name -> `{ v,
@@ -300,7 +300,7 @@ the way (the catch-up's local rule), else the quest drops out with what
 follows. Safety: the mapping runs once per saved guide (the save is stamped
 with the pack version, `shapeVersions`); it runs under `Own.safely`, so an
 error puts the save back, restores it by kept steps alone, and writes one
-line to the debug log (`/polestar report`) instead of a Lua error;
+line to the debug log (`/polestarplus report`) instead of a Lua error;
 LegacySteps.lua is a function whose table is built only for that mapping and
 dropped at the first `QUEST_LOG_UPDATE`; Reset progress clears `gone` and
 `behind`, and none of them binds the step arrows, Skip or the guide list.
@@ -334,28 +334,28 @@ steps before pass as an update's new steps do.
 ### Profiles
 
 ```lua
-Polestar.Profiles.List() / Active() / Switch(name) / New(name, copyFrom?) / Copy(from, to) / Rename(old, new) / Delete(name)
-Polestar.Profiles.UseForCharacter(on) / UseForClass(on) / Source()   -- "character" | "class" | "account"
-Polestar.Profiles.CATEGORIES                              -- { { id, label, help }, ... }: the parts a string carries one by one
-Polestar.Profiles.Export(name?, { categories = { id = true, ... } }?) -> string, count   -- every category when nil
-Polestar.Profiles.Import(text) -> preview | nil, why     -- nothing changes until Apply
-Polestar.Profiles.Changes(preview, pick?) -> { { path, category, label, theirs, reset }, ... }
-Polestar.Profiles.Apply(preview, name, pick?) -> true, undo   -- name = Active(): into the profile in use; else a new profile
-Polestar.Profiles.Undo(undo) -> true | nil, why           -- an Apply taken back
-Polestar.Profiles.CategoryOf(path) -> id, how             -- how: "position" | "own" | "page" | "hidden" | "fallback"
-Polestar.Profiles.RegisterPosition(path, shape)          -- a position setting a string may carry ("xy" | "pxy" | "ppxy" | "anchor")
-Polestar.RegisterMigration(id, fn(settings, ran), opts?)  -- at file load: runs once per id over every profile; ran: the ids run over those settings before; opts.strings = false: never over a profile string
+PolestarPlus.Profiles.List() / Active() / Switch(name) / New(name, copyFrom?) / Copy(from, to) / Rename(old, new) / Delete(name)
+PolestarPlus.Profiles.UseForCharacter(on) / UseForClass(on) / Source()   -- "character" | "class" | "account"
+PolestarPlus.Profiles.CATEGORIES                              -- { { id, label, help }, ... }: the parts a string carries one by one
+PolestarPlus.Profiles.Export(name?, { categories = { id = true, ... } }?) -> string, count   -- every category when nil
+PolestarPlus.Profiles.Import(text) -> preview | nil, why     -- nothing changes until Apply
+PolestarPlus.Profiles.Changes(preview, pick?) -> { { path, category, label, theirs, reset }, ... }
+PolestarPlus.Profiles.Apply(preview, name, pick?) -> true, undo   -- name = Active(): into the profile in use; else a new profile
+PolestarPlus.Profiles.Undo(undo) -> true | nil, why           -- an Apply taken back
+PolestarPlus.Profiles.CategoryOf(path) -> id, how             -- how: "position" | "own" | "page" | "hidden" | "fallback"
+PolestarPlus.Profiles.RegisterPosition(path, shape)          -- a position setting a string may carry ("xy" | "pxy" | "ppxy" | "anchor")
+PolestarPlus.RegisterMigration(id, fn(settings, ran), opts?)  -- at file load: runs once per id over every profile; ran: the ids run over those settings before; opts.strings = false: never over a profile string
 ```
 
 `Core/Profiles.lua`. A profile is a named set of settings. The one in use
-stays in `PolestarDB.settings`, so `Get`/`Set` and every module are
-unchanged; the others wait in `PolestarDB.profiles[name]`, each its own table
-(never one table under two saved keys). `PolestarDB.profileActive` names the
-one in `settings`; a character uses its own (`PolestarCharDB.profile`), else
-its class's (`PolestarDB.classProfiles[CLASS]`), else the account's
-(`PolestarDB.profile`, `"Default"`). At `ADDON_LOADED`, before any `OnInit`
+stays in `PolestarPlusDB.settings`, so `Get`/`Set` and every module are
+unchanged; the others wait in `PolestarPlusDB.profiles[name]`, each its own table
+(never one table under two saved keys). `PolestarPlusDB.profileActive` names the
+one in `settings`; a character uses its own (`PolestarPlusCharDB.profile`), else
+its class's (`PolestarPlusDB.classProfiles[CLASS]`), else the account's
+(`PolestarPlusDB.profile`, `"Default"`). At `ADDON_LOADED`, before any `OnInit`
 handler (Init.lua calls `Profiles.Load`), that profile is swapped in and the
-registered migrations run (`PolestarDB.migrations[id] = true`, over the settings
+registered migrations run (`PolestarPlusDB.migrations[id] = true`, over the settings
 in use and every stored profile; one registered later runs at once). Each gets
 the ids that had run before this login (a string's: those it names), so it can
 tell which version the settings are from. An
@@ -367,9 +367,9 @@ at today's default.
 Settings saved before profiles are the profile `Default` where they are. A
 switch fires `SETTING_CHANGED("")` (as `ResetSettings`), so every module
 repaints; any change to the list or the choice fires `PROFILES_CHANGED`. A
-rename is kept in `PolestarDB.profileRenamed` so another character's own
+rename is kept in `PolestarPlusDB.profileRenamed` so another character's own
 choice follows it. `Default` is never renamed or deleted; the profile in use
-is not deleted. `/polestar profile <name>` switches.
+is not deleted. `/polestarplus profile <name>` switches.
 
 A profile string is `!PSS1!<Adler-32>!<base64 of zlib of JSON>` (the guide
 import string's envelope, its JSON reader and checksum), the JSON
@@ -401,7 +401,7 @@ key or the start of one); a setting no page shows goes by the start of its
 key (`HIDDEN`), and one no rule names goes with Quests & automation rather
 than out of the string (`how = "fallback"`). Profiles carry no key bindings:
 the bindings are the game's, and a profile's own key is the account's.
-`forge-addontest`'s `profiles.rs` fails on a setting of Polestar's that falls
+`forge-addontest`'s `profiles.rs` fails on a setting of PolestarPlus's that falls
 back and on a control whose category is not its page's.
 
 | Category (`id`) | Its settings |
@@ -424,14 +424,14 @@ writes the string's settings of the categories picked over the defaults and
 answers `{ made, from }`. `P.Undo` puts the profile's values back (through
 `ns.Set` while it is in use, else into its table), or switches back to
 `from` and deletes the profile made. The strings' code is the settings'
-addon's (`Polestar_Options/Core/ProfileStrings.lua`), never in memory at
+addon's (`PolestarPlus_Options/Core/ProfileStrings.lua`), never in memory at
 login: core's `Export`, `Import`, `Changes`, `Apply`, `Undo`, `Portable`,
 `FreeName`, `Pack`, `CategoryOf`, `LabelOf`, `ValueText` and `Same` load it
 on their first call (`UI.LoadOptions`; in a fight they answer
 `nil, "combat"`) and it takes their place; `RegisterPosition` keeps a shape
 for it until then.
 
-The Profiles page (`Polestar_Options/UI/Profiles.lua`, settings window,
+The Profiles page (`PolestarPlus_Options/UI/Profiles.lua`, settings window,
 Setup) has two tabs. **Profiles**: a picture card per profile, its picture
 drawn from that profile's own values by the elements' look code (its skin's
 guide window as the skin picker draws it, in its colours, `UI.SkinWindow`;
@@ -447,10 +447,10 @@ profile made. A profile's key (Set a key, then the key or gamepad button,
 through `Gamepad.Capture`; a key the game or another addon binds is
 refused, and with the game's gamepad interface on, a gamepad button;
 right-click takes it away) switches to it out of combat, with a word in
-chat: `P.Key(name)`, `P.SetKey(name, key)` in `PolestarDB.profileKeys` (the
+chat: `P.Key(name)`, `P.SetKey(name, key)` in `PolestarPlusDB.profileKeys` (the
 account's, one profile a key, following renames and gone with the profile),
 set by `P.ApplyKeys()` at login and on each change as override bindings of
-the hidden button `PolestarProfileKey` (never in a fight: it waits). The
+the hidden button `PolestarPlusProfileKey` (never in a fight: it waits). The
 footer's profile menu shows each profile's key in its tooltip. **Share**:
 Make a string (the profile it is made of; a checklist of the categories, each
 row its box, its name, how many of the profile's settings off their defaults
@@ -471,25 +471,25 @@ open at a time.
 ### Commands
 
 ```lua
-Polestar.RegisterCommand(name, fn(argString), help, quiet)
+PolestarPlus.RegisterCommand(name, fn(argString), help, quiet)
 ```
 
-`/polestar`, `/pole` and `/ps`. No argument fires `TOGGLE_FRAME`. `help` lists
+`/polestarplus`, `/pole` and `/ps`. No argument fires `TOGGLE_FRAME`. `help` lists
 registered commands with their `help` lines (already translated:
-`L["..."]`). A command typed while Polestar is hidden brings it back first
+`L["..."]`). A command typed while PolestarPlus is hidden brings it back first
 (`SetHidden(false)`), as it asks to see something, unless it is registered
 `quiet`: one that only prints or sets (`hide`, `status`, `tabs`, `debug`,
 `arrow`, `way`, `near`, `route`, `skipleg`, `xp`, `bags`, `questdb`,
 `instances`, `restock`, `pause`, `resume`). Core registers (Core/Commands.lua): `guides`,
-`options`, `show` (`SHOW_FRAME`), `hide` (hides or shows all of Polestar;
-`hide arrow` toggles "Keep the arrow when hidden", see "Hiding Polestar"),
+`options`, `show` (`SHOW_FRAME`), `hide` (hides or shows all of PolestarPlus;
+`hide arrow` toggles "Keep the arrow when hidden", see "Hiding PolestarPlus"),
 `next`, `prev` (look at the next/previous step; nothing changes), `skip`
 (skip the step shown, for good), `reset` (clear ticks, latches, skips and
 the saved view for the current guide), `guide <id>`, `status`, `tabs`,
 `tab <n>`, `close`, `path` (the route choice), `install` and `welcome` (`SHOW_WELCOME`),
 `packs` (Options at Community guides), `gamepad` (Options at Gamepad), `where`, `questlog` (`SHOW_QUEST_ROOM`), `report` (`SHOW_REPORT`),
 `discord` (`SHOW_DISCORD`), `debug`, in Core/Perf.lua `perf` (no argument
-toggles, `on`, `off`, `report`, `reset`; see "Caught errors and the Polestar
+toggles, `on`, `off`, `report`, `reset`; see "Caught errors and the PolestarPlus
 Discord"), and in Core/Pause.lua `pause` (no
 argument toggles, `on`, `off`) and `resume` (see "Pause"); Nav adds `arrow`, `way` and `route`;
 modules add theirs (`xp`, `gear`, `instances`, `dungeons`, `lookup`, `mount`,
@@ -497,24 +497,24 @@ modules add theirs (`xp`, `gear`, `instances`, `dungeons`, `lookup`, `mount`,
 `update` (the update card, Core/Update.lua)).
 
 The flight games (`Maps/Arcade.lua`) register `arcade` (Freedoom Arcade),
-`jewels` (Sky Jewels) and `tetris` (Tetris); each loads `Polestar_Arcade` on
+`jewels` (Sky Jewels) and `tetris` (Tetris); each loads `PolestarPlus_Arcade` on
 first use and puts any other game open away first. Sky Jewels keeps the
-current level and settled board in `PolestarCharDB.skyJewels` and its mute in
-`PolestarCharDB.skyJewelsMuted`; a saved board it can't use starts a new
+current level and settled board in `PolestarPlusCharDB.skyJewels` and its mute in
+`PolestarPlusCharDB.skyJewelsMuted`; a saved board it can't use starts a new
 board at the saved level when that level still exists. Tetris keeps its run
-and best score account-wide in `Polestar_TetrisDB`.
+and best score account-wide in `PolestarPlus_TetrisDB`.
 
 With the game's gamepad interface on, only Tetris is offered
 (`Arcade.Available`, the picker, the flight card, the guide menu's Play
 row): it plays with the gamepad (D-pad, A, B, X, Y and Start through
-`Polestar.Gamepad`, window `PolestarTetrisFrame`), and Freedoom Arcade and
+`PolestarPlus.Gamepad`, window `PolestarPlusTetrisFrame`), and Freedoom Arcade and
 Sky Jewels need the keyboard and mouse (`GAMES[].pad` marks a game that
 plays with the gamepad). A saved `arcade.game` of another game stays as
 saved: the flight offers Tetris instead, the picker shows Tetris
 (`Arcade.Shown`), and playing Tetris from the card leaves the saved game
 alone. The flight arcade section of the settings shows with the gamepad
 interface (a search for "arcade" finds it), its picker listing only the
-games that play there, and its help says why. Polestar_Arcade registers no
+games that play there, and its help says why. PolestarPlus_Arcade registers no
 Freedoom slash command (`/arcade`, `/doom`) with the gamepad interface on.
 
 `where` prints the player's map and position as two guide lines, `zone map
@@ -523,37 +523,37 @@ marked `live` because typed coordinates are read in the Era frame), then "For
 another goal, add @x,y live", and fires `SHOW_COPY` with the two lines. In an
 instance or on a map without a position it prints why instead.
 
-### Caught errors and the Polestar Discord
+### Caught errors and the PolestarPlus Discord
 
 ```lua
-Polestar.SafeCall(fn, ...)    -- runs fn; an error is noted, then handed to the error handler (the same message at most once every 30 s)
-Polestar.Safe(fn) -> fn'      -- fn through SafeCall (nil stays nil): every OnUpdate script's handler
-Polestar.After(s, fn) / NewTicker(s, fn, n) / NewTimer(s, fn)   -- C_Timer's, the callback through Safe; every timer of the addon's
-Polestar.Log(text)            -- a line into the rolling log (the last 200, "HH:MM:SS text"), kept whether or not debug is on
-Polestar.DebugLog(n?) -> { line, ... }   -- its last n lines, oldest first
-Polestar.NoteError(err)       -- notes an error Polestar caught (SafeCall, Hooks' callbacks)
-Polestar.Errors() -> { { msg, count, seq }, ... }   -- this session's, oldest first, the last 5 kept
-Polestar.NoteBlocked(addon, fn)   -- notes a protected call the game blocked from Polestar or Polestar_*
-Polestar.Blocked() -> { { addon, fn, count, at, seq }, ... }   -- this session's, oldest first, the last 5 kept
-Polestar.OwnAddon(name) -> bool  -- one of Polestar's own addons (Polestar, or a Polestar_* whose Author is Polestar)
-Polestar.OurSite(stack, skip) -> "Polestar/Core/Engine.lua:812" | nil   -- the first line of our code in a debugstack() text, past the files in skip
-Polestar.SetProbe(timed | nil)   -- the perf probe's way in: every handler goes to timed(fn, kind, where, ...); nil puts the plain dispatchers back
-Polestar.PROBE                -- the probe's kinds: EVENT 1, MESSAGE 2, SAFE 3, CALL 4
-Polestar.HandlerPlace(kind, where, fn) -> at, of | nil   -- fn's place among the live handlers of an event or message
-Polestar.NoteMadeAt(fn, from) -> fn / MadeAt(fn) -> site | nil   -- where a callback run through a shared function was made (past Init.lua and `from`), for the perf probe's names
-Polestar.Perf.Start() / Stop() / Reset() / IsOn() / Ran() / Cost()   -- the perf probe (/polestar perf); Cost: ms a call
-Polestar.Perf.ReportText() / ReportLines()   -- all it measured / the report's section; nil when it has not run this session
-Polestar.DiscordURL           -- the Polestar Discord's invite
+PolestarPlus.SafeCall(fn, ...)    -- runs fn; an error is noted, then handed to the error handler (the same message at most once every 30 s)
+PolestarPlus.Safe(fn) -> fn'      -- fn through SafeCall (nil stays nil): every OnUpdate script's handler
+PolestarPlus.After(s, fn) / NewTicker(s, fn, n) / NewTimer(s, fn)   -- C_Timer's, the callback through Safe; every timer of the addon's
+PolestarPlus.Log(text)            -- a line into the rolling log (the last 200, "HH:MM:SS text"), kept whether or not debug is on
+PolestarPlus.DebugLog(n?) -> { line, ... }   -- its last n lines, oldest first
+PolestarPlus.NoteError(err)       -- notes an error PolestarPlus caught (SafeCall, Hooks' callbacks)
+PolestarPlus.Errors() -> { { msg, count, seq }, ... }   -- this session's, oldest first, the last 5 kept
+PolestarPlus.NoteBlocked(addon, fn)   -- notes a protected call the game blocked from PolestarPlus or PolestarPlus_*
+PolestarPlus.Blocked() -> { { addon, fn, count, at, seq }, ... }   -- this session's, oldest first, the last 5 kept
+PolestarPlus.OwnAddon(name) -> bool  -- one of PolestarPlus's own addons (PolestarPlus, or a PolestarPlus_* whose Author is PolestarPlus)
+PolestarPlus.OurSite(stack, skip) -> "PolestarPlus/Core/Engine.lua:812" | nil   -- the first line of our code in a debugstack() text, past the files in skip
+PolestarPlus.SetProbe(timed | nil)   -- the perf probe's way in: every handler goes to timed(fn, kind, where, ...); nil puts the plain dispatchers back
+PolestarPlus.PROBE                -- the probe's kinds: EVENT 1, MESSAGE 2, SAFE 3, CALL 4
+PolestarPlus.HandlerPlace(kind, where, fn) -> at, of | nil   -- fn's place among the live handlers of an event or message
+PolestarPlus.NoteMadeAt(fn, from) -> fn / MadeAt(fn) -> site | nil   -- where a callback run through a shared function was made (past Init.lua and `from`), for the perf probe's names
+PolestarPlus.Perf.Start() / Stop() / Reset() / IsOn() / Ran() / Cost()   -- the perf probe (/polestarplus perf); Cost: ms a call
+PolestarPlus.Perf.ReportText() / ReportLines()   -- all it measured / the report's section; nil when it has not run this session
+PolestarPlus.DiscordURL           -- the PolestarPlus Discord's invite
 ```
 
 Every message and game-event handler, init and login callback and command
 runs through `SafeCall`, and Hooks' callbacks through their own `pcall`, so
-the errors Polestar catches are noted by their first line, counted, for the
-report a player copies (UI, "Reporting a problem"). Polestar never replaces
+the errors PolestarPlus catches are noted by their first line, counted, for the
+report a player copies (UI, "Reporting a problem"). PolestarPlus never replaces
 the game's error handler: wrapping it would shift the stack the game and
 !BugGrabber show for every error. Taint is no Lua error: `ADDON_ACTION_BLOCKED`
 and `ADDON_ACTION_FORBIDDEN` (the addon blamed, then the function) go to
-`NoteBlocked`, which keeps those blaming Polestar or a `Polestar_*` addon
+`NoteBlocked`, which keeps those blaming PolestarPlus or a `PolestarPlus_*` addon
 with the addon, how often and the time it last came (`%H:%M:%S`), so a
 report on a broken gamepad or button does not read "Errors: none". Each also
 says where: the first line of ours on the stack (the event fires inside the
@@ -562,40 +562,40 @@ blocked C function and the game's own line that called it, tainted by ours
 earlier. `seq`, one counter for both lists, says which came last.
 
 OnUpdate scripts and timer callbacks are run by the client, not the bus:
-each goes through `Polestar.Safe` / `Polestar.After`, so their errors are
+each goes through `PolestarPlus.Safe` / `PolestarPlus.After`, so their errors are
 noted and passed on like a handler's. An error handed on is passed to the
 game's handler at most once every 30 seconds per message (a loop that keeps
 failing would flood it); every one is still noted and counted. The rolling
-log holds `Polestar.Debug` lines, caught errors and blocked calls whether or
-not `/polestar debug` prints them; the report ends its details with its last
+log holds `PolestarPlus.Debug` lines, caught errors and blocked calls whether or
+not `/polestarplus debug` prints them; the report ends its details with its last
 five lines under "Log:", before anything else gives way to Discord's 2000
 characters, after the quest log ("Quest log 12/40: 783 1/3, 7 done, …", left
 out when empty) and the Settings section.
 
-The perf probe (`Core/Perf.lua`, `/polestar perf`, off at every login) finds
-which of Polestar's handlers make a player's game stutter. Off, none of it
+The perf probe (`Core/Perf.lua`, `/polestarplus perf`, off at every login) finds
+which of PolestarPlus's handlers make a player's game stutter. Off, none of it
 runs: game events' handlers on every bus, `Fire`, `Safe`'s callbacks and
 `SafeCall` are the plain ones (only each `QoL.Coalesce` notes where it was
 made as it loads, `NoteMadeAt`, so the report can tell the refreshes
-apart). On, `Polestar.SetProbe` swaps in timed ones for each handler,
-and the probe wraps Polestar_Nav's `Path.after` (the walking router's
+apart). On, `PolestarPlus.SetProbe` swaps in timed ones for each handler,
+and the probe wraps PolestarPlus_Nav's `Path.after` (the walking router's
 search slices); it times each with `debugprofilestop` (its own cost,
 measured when it starts, is about a microsecond a call) and keeps, per
 handler, the calls, total and own milliseconds and the slowest call; the
 last 200 spikes (a call of 2 ms or more, with its event or message, nested
 or not, and the step, quest log count, combat and map then; a frame where
-Polestar's handlers, or the game's profiler's figures for Polestar and
-Polestar_Nav, came to 5 ms or more, with its three slowest calls); the game
-frames of 50 ms or more and how many were Polestar's; and every 5 seconds
-`C_AddOnProfiler`'s figures for each of Polestar's addons, all addons, the
+PolestarPlus's handlers, or the game's profiler's figures for PolestarPlus and
+PolestarPlus_Nav, came to 5 ms or more, with its three slowest calls); the game
+frames of 50 ms or more and how many were PolestarPlus's; and every 5 seconds
+`C_AddOnProfiler`'s figures for each of PolestarPlus's addons, all addons, the
 whole game and the five addons with the highest peak and the most frames
 over 10 ms. A handler is named by where it was made while the probe was on
 ("timer Nav/Nav.lua:259") or as noted (`MadeAt`), else by its name in
-Polestar's tables ("Nav.Refresh"), else by its place among its event's
+PolestarPlus's tables ("Nav.Refresh"), else by its place among its event's
 handlers ("QUEST_LOG_UPDATE #3/14"). A profiler figure far above what the
 handlers add up to means the time is in code the probe does not wrap (a
 bare OnUpdate or C_Timer: UI/NameTargets.lua's watcher, Alts/Snapshot.lua's
-write, Nav/Journey.lua's tell). `/polestar perf report` shows it all in the copy window; once it has
+write, Nav/Journey.lua's tell). `/polestarplus perf report` shows it all in the copy window; once it has
 run, the report's details carry a compact section ("Perf: on 10m02s · …",
 the worst call, the worst frame, the handlers with the most time, the
 profiler's line) after the quest log. No names, realms or positions: only
@@ -620,7 +620,7 @@ account's Default profile with nothing changed. Each setting goes by its
 key: a switch as `on`/`off` (its default the other one), anything else as
 `default->value` (numbers to two places, a choice's id, a place's numbers, a
 colour as `#rrggbb`). A key no module registers a default for is left out.
-The list ranks what most often changes what Polestar does first (the guide
+The list ranks what most often changes what PolestarPlus does first (the guide
 and its automation, navigation, quests and dungeons, targeting and the quest
 buttons, gear, quality of life, then the rest); pure looks (where frames
 sit, sizes, colours, fonts, the skin's picks: the Look pages' own sections
@@ -644,21 +644,21 @@ report shows.
 ### Frames under the game's UI
 
 ```lua
-Polestar.CreateFrameUnder(kind, name, parent, template) -> frame   -- CreateFrame with no parent, then SetParent(parent)
+PolestarPlus.CreateFrameUnder(kind, name, parent, template) -> frame   -- CreateFrame with no parent, then SetParent(parent)
 ```
 
 Forever's gamepad interface hooks `CreateFrame`
 (`Blizzard_GamepadSmartNavigation`, `SetupFrameHooks`): when the parent is,
 or is under, one of its open panels (the world map, the quest frame, the
 talents, the settings...), it rebuilds that panel's button groups inside the
-caller's code. Called from Polestar, the panel's tables are left tainted and
+caller's code. Called from PolestarPlus, the panel's tables are left tainted and
 the next gamepad action there is blocked ("An action was blocked because of
-taint from Polestar"; seen in game as a quest reward was taken, then on every
-panel after it). `SetParent` is not hooked. So every frame of Polestar's
+taint from PolestarPlus"; seen in game as a quest reward was taken, then on every
+panel after it). `SetParent` is not hooked. So every frame of PolestarPlus's
 whose parent is a game frame, or is under one (the map canvases, the
 minimap, the quest reward and talent buttons, the XP bar, and the frames
-under those), is made through `CreateFrameUnder`; frames under Polestar's
-own windows, which hang off `Polestar.UIParent` (see "Hiding Polestar"), are made with `CreateFrame`. No
+under those), is made through `CreateFrameUnder`; frames under PolestarPlus's
+own windows, which hang off `PolestarPlus.UIParent` (see "Hiding PolestarPlus"), are made with `CreateFrame`. No
 `CreateFramePool` with a game frame either: it calls `CreateFrame` with its
 parent. `tests/lua/wow_stub.lua`'s `CreateFrame` raises on a call from addon
 code whose parent is, or is under, a frame addon code did not make
@@ -666,37 +666,37 @@ code whose parent is, or is under, a frame addon code did not make
 `rust/crates/forge-addontest/tests/addontest/qol.rs` (the reward marks, the XP bar mark) and
 `rust/crates/forge-addontest/tests/addontest/talents.rs` (the talent marks) check that none was made.
 
-### Hiding Polestar
+### Hiding PolestarPlus
 
 ```lua
-Polestar.UIParent                  -- PolestarUIParent: the layer every Polestar frame on the screen hangs off
-Polestar.Hidden() -> bool          -- Polestar is hidden (this character, kept through a /reload)
-Polestar.SetHidden(on) / Polestar.ToggleHidden()
-Polestar.HideKeepsArrow() -> bool  -- "Keep the arrow when hidden" (this character)
-Polestar.SetHideKeepsArrow(on)
-Polestar.ArrowHidden() -> bool     -- hidden and not keeping the arrow: the arrow, its travel button and arrival chime go
-Polestar.GuideShown() -> bool      -- the guide window's state shown, Polestar not hidden and not paused
-Polestar.GuideWindowOn() -> bool   -- the window's own state (ui.shown, the instance wait), hidden or not
-Polestar.PlaySound(kit, channel, arrow) / Polestar.PlaySoundFile(file, channel, arrow)
+PolestarPlus.UIParent                  -- PolestarPlusUIParent: the layer every PolestarPlus frame on the screen hangs off
+PolestarPlus.Hidden() -> bool          -- PolestarPlus is hidden (this character, kept through a /reload)
+PolestarPlus.SetHidden(on) / PolestarPlus.ToggleHidden()
+PolestarPlus.HideKeepsArrow() -> bool  -- "Keep the arrow when hidden" (this character)
+PolestarPlus.SetHideKeepsArrow(on)
+PolestarPlus.ArrowHidden() -> bool     -- hidden and not keeping the arrow: the arrow, its travel button and arrival chime go
+PolestarPlus.GuideShown() -> bool      -- the guide window's state shown, PolestarPlus not hidden and not paused
+PolestarPlus.GuideWindowOn() -> bool   -- the window's own state (ui.shown, the instance wait), hidden or not
+PolestarPlus.PlaySound(kit, channel, arrow) / PolestarPlus.PlaySoundFile(file, channel, arrow)
 ```
 
-One switch per character hides everything Polestar shows and brings it back
+One switch per character hides everything PolestarPlus shows and brings it back
 as it was: a click on the minimap button (`Maps/MinimapButton.lua`), on the
-floating button (`UI/Launcher.lua`) or on Polestar's row in the addon
-compartment, the `POLESTAR_HIDE` binding ("Hide/show Polestar"; a gamepad
-chord too, `UI/Gamepad.lua`) and `/polestar hide`. `SetHidden` keeps it in
-`PolestarCharDB.hidden` (read as the addon loads, so a `/reload` or the next
-login starts hidden and nothing flashes up), then fires `POLESTAR_HIDDEN`
+floating button (`UI/Launcher.lua`) or on PolestarPlus's row in the addon
+compartment, the `POLESTARPLUS_HIDE` binding ("Hide/show PolestarPlus"; a gamepad
+chord too, `UI/Gamepad.lua`) and `/polestarplus hide`. `SetHidden` keeps it in
+`PolestarPlusCharDB.hidden` (read as the addon loads, so a `/reload` or the next
+login starts hidden and nothing flashes up), then fires `POLESTARPLUS_HIDDEN`
 (hidden), and `GUIDE_SHOWN` when `GuideShown()` changes with it. The engine,
 party sync, the Recorder, the vendor and delete guards, the quest automation
-and the navigation's own state run on, so Polestar comes back on the step the
+and the navigation's own state run on, so PolestarPlus comes back on the step the
 player reached; nothing it would have shown meanwhile is kept for later (no
 toast, alert, sound or ping waits).
 
 How each surface hides:
 
-- Frames on the screen: every Polestar frame that would hang off `UIParent`
-  is made with `Polestar.UIParent` as its parent (anchored to `UIParent` as
+- Frames on the screen: every PolestarPlus frame that would hang off `UIParent`
+  is made with `PolestarPlus.UIParent` as its parent (anchored to `UIParent` as
   before). The layer is a plain frame the screen's size at `UIParent`'s frame
   level; hiding is its `Hide()`, so each window, card, toast and panel keeps
   its own shown state, their OnUpdate scripts stop, and they come back as
@@ -715,76 +715,76 @@ How each surface hides:
   rest goes at once and they go when it ends (back the same way). The arrow
   (`Nav/Arrow.lua`, `shouldShow`: `not ArrowHidden()`), which "Keep the arrow
   when hidden" may keep, and the ways back: the minimap button (dimmed:
-  `Maps.PaintHidden`, its tooltip says how to show Polestar), the floating
+  `Maps.PaintHidden`, its tooltip says how to show PolestarPlus), the floating
   button and the menu they open.
 - The maps: every drawing on a map canvas is made under the view's frame
-  (`view.frame`, MapCanvas), which `POLESTAR_HIDDEN` hides on every map; its
+  (`view.frame`, MapCanvas), which `POLESTARPLUS_HIDDEN` hides on every map; its
   listeners get "hide", and "show" with fresh values when it comes back. The
   world map's info bar and the instance and coordinates readouts check
   `Hidden()` too.
 - The minimap (its children are the game's, and the route lines, pins, pings
   and trail draw there): `Pins` and `RouteLines` draw nothing and sample
   nothing while hidden (their drivers hang off the layer, so their OnUpdate
-  stops), and redraw on `POLESTAR_HIDDEN`; pings due while hidden are marked
+  stops), and redraw on `POLESTARPLUS_HIDDEN`; pings due while hidden are marked
   played, not sounded on the way back.
 - Marks on the game's frames and lines in its tooltips and menus: the bag
   arrows and glow, the quest bag marks, quest levels, nameplate icons, the
   turn-in captions in another addon's quest tracker, the talent overlay, the
   XP bar mark, the reward marks, the flight map's node mark (the step key
   still flies there), the restock button, tooltip lines (`Hooks.decorate`),
-  item clicks, and Polestar's
+  item clicks, and PolestarPlus's
   entries in the quest log, map tracking and minimap menus: each asks
-  `Hidden()` and redraws on `POLESTAR_HIDDEN`. The Quick Keybind Mode shows
-  none of Polestar's buttons while it is hidden (`mayForce`), and its key
+  `Hidden()` and redraws on `POLESTARPLUS_HIDDEN`. The Quick Keybind Mode shows
+  none of PolestarPlus's buttons while it is hidden (`mayForce`), and its key
   catcher hangs off the layer.
-- Sounds go through `Polestar.PlaySound` / `PlaySoundFile`: silent while
+- Sounds go through `PolestarPlus.PlaySound` / `PlaySoundFile`: silent while
   hidden; one passed `arrow` (the arrival chime) is silent only while
-  `ArrowHidden()`. Toasts and banners showing as Polestar hides are taken
+  `ArrowHidden()`. Toasts and banners showing as PolestarPlus hides are taken
   down (the rare and while-here toasts, the transport banner and notices,
   open menus), and none shows while hidden (a rare spotted, a while-here
   line, a notice: `Alerts`' `present` returns at once).
 - `ArrowHidden()` also stops the arrow's mirrors (TomTom's and the game's
   waypoint, `Nav/Bridges.lua`) and the hand-off to Shortest Path Forever
   (`Nav/Handoff.lua`); the cast prompt (`Nav/Prompts.lua`) goes with the
-  arrow. `/polestar arrow`, `way` and `near` say why the arrow does not show
+  arrow. `/polestarplus arrow`, `way` and `near` say why the arrow does not show
   (`Nav.SayGuideHidden`).
 
-"Keep the arrow when hidden" (`PolestarCharDB.hideKeepsArrow`, off by
+"Keep the arrow when hidden" (`PolestarPlusCharDB.hideKeepsArrow`, off by
 default): the minimap button's menu, Options (Guide, Window, Show and hide)
-and `/polestar hide arrow`. Changed while hidden, it takes effect at once
-(`POLESTAR_HIDDEN` true again). The menu also has the guide window
+and `/polestarplus hide arrow`. Changed while hidden, it takes effect at once
+(`POLESTARPLUS_HIDDEN` true again). The menu also has the guide window
 (`TOGGLE_FRAME`) and the arrow (`nav.arrow`, `Nav.ToggleArrow`) on their own.
 
-Opening a window brings Polestar back first: the toggle and show of the
-guide window (`TOGGLE_FRAME`, `SHOW_FRAME`: hidden, they show Polestar and
+Opening a window brings PolestarPlus back first: the toggle and show of the
+guide window (`TOGGLE_FRAME`, `SHOW_FRAME`: hidden, they show PolestarPlus and
 turn `ui.shown` on), the menu's Guides, Lookup and Options, the bindings
 for the guide menu, the options, focus and the report, the game menu's
-Polestar button, and every command not registered `quiet`.
+PolestarPlus button, and every command not registered `quiet`.
 
 `rust/crates/forge-addontest/tests/addontest/hide-all.rs` hides and shows a
-loaded Polestar with every surface up (the round trip restores each frame's
+loaded PolestarPlus with every surface up (the round trip restores each frame's
 shown state, nothing draws or plays while hidden, a `/reload` keeps it, a
 fight holds only the secure buttons back), and keeps a registry of every
 frame parented to `UIParent`, the minimap or a game frame and every sound
 call: a new one fails the test until it is listed, so a new surface is
-decided on. New frames on the screen take `Polestar.UIParent` as their
-parent, new sounds go through `Polestar.PlaySound`, new toasts check
-`Polestar.Hidden()`, and new map drawings hang off `view.frame`.
+decided on. New frames on the screen take `PolestarPlus.UIParent` as their
+parent, new sounds go through `PolestarPlus.PlaySound`, new toasts check
+`PolestarPlus.Hidden()`, and new map drawings hang off `view.frame`.
 
 ### Out of sight
 
 ```lua
-Polestar.OutOfSight(frame) -> bool  -- shown, but another addon keeps it out of sight (its scale under 0.2)
-Polestar.SayOutOfSight() -> bool    -- one chat line: which of the window and the arrow is out of sight, how to get it back
-Polestar.WatchSight(frame, role)    -- role "window" | "arrow": post-hooks its SetScale and OnShow
+PolestarPlus.OutOfSight(frame) -> bool  -- shown, but another addon keeps it out of sight (its scale under 0.2)
+PolestarPlus.SayOutOfSight() -> bool    -- one chat line: which of the window and the arrow is out of sight, how to get it back
+PolestarPlus.WatchSight(frame, role)    -- role "window" | "arrow": post-hooks its SetScale and OnShow
 ```
 
 Some UI addons follow the guide's steps in their own quest tracker and route
 and keep one arrow on screen by turning the guide window and the arrow down
 to nothing (a scale far below a pixel, alpha 0) instead of hiding them, laid
-again after each of Polestar's own `SetScale` and `SetAlpha`. Both still read
+again after each of PolestarPlus's own `SetScale` and `SetAlpha`. Both still read
 as shown, so `GuideShown()` holds and the action buttons stay (the target
-button may be all the player sees). It is told by the scale alone: Polestar
+button may be all the player sees). It is told by the scale alone: PolestarPlus
 never sets its own frames' scale that low (the window's is 0.6 at least, the
 arrow's 0.5), while the player's own fades take both to alpha 0 in a fight
 (`guideWindow.combatAlpha`, `nav.arrowCombatAlpha`) and the window to 0.03 at
@@ -792,16 +792,16 @@ rest (`ui.opacity` 0.3 times `guideWindow.idleAlpha` 0.1).
 
 - The guide window (`UI/GuideFrame.lua`) and the arrow (`Nav/Arrow.lua`) are
   watched: the first time on the account one of them goes out of sight
-  (`PolestarDB.sightTold`), a notice at the top of the screen for 12 seconds
-  and the chat line say so; not while Polestar is hidden.
-- The window's toggle (`TOGGLE_FRAME`: `/polestar`, its key, the minimap
+  (`PolestarPlusDB.sightTold`), a notice at the top of the screen for 12 seconds
+  and the chat line say so; not while PolestarPlus is hidden.
+- The window's toggle (`TOGGLE_FRAME`: `/polestarplus`, its key, the minimap
   menu's Guide window) leaves a window that is on but out of sight on and
   says why instead: turning it off would take away only the action buttons.
   Showing a window that stays out of sight (the toggle, `SHOW_FRAME`) says
   so too. `Nav.ToggleArrow` does the same for the arrow, and
-  `Nav.SayGuideHidden` (`/polestar arrow show`, `way`, `near`) names it.
-  Polestar never takes its frames back from the other addon.
-- Scales are worked out from the scale Polestar set, never the frame's own:
+  `Nav.SayGuideHidden` (`/polestarplus arrow show`, `way`, `near`) names it.
+  PolestarPlus never takes its frames back from the other addon.
+- Scales are worked out from the scale PolestarPlus set, never the frame's own:
   `GF.ApplyScale` from `GF.scale`, and unlock mode's `Movers.Ratio` from the
   setting's scale while the frame is out of sight, so a box stands where the
   frame would and a drag saves a place on the screen.
@@ -812,39 +812,39 @@ stand-in for such an addon.
 ### Pause
 
 ```lua
-Polestar.Paused() -> nil | "armed" | "inside"
-Polestar.PauseHides(part) -> bool  -- "arrow", "window", "nagging" while paused; "map", "automation" with their setting too
-Polestar.SetPaused(on, why) / Polestar.TogglePaused(why)
-Polestar.PauseInside() -> bool, mapID  -- in a dungeon, raid, battleground or arena (mapID when the client gives it)
-Polestar.PauseHowToEnd() -> text   -- the key, the minimap button's menu or /polestar resume
-Polestar.Now() -> seconds          -- the pause's clock: Compat.Now(), or time() where the Compat in place has none
+PolestarPlus.Paused() -> nil | "armed" | "inside"
+PolestarPlus.PauseHides(part) -> bool  -- "arrow", "window", "nagging" while paused; "map", "automation" with their setting too
+PolestarPlus.SetPaused(on, why) / PolestarPlus.TogglePaused(why)
+PolestarPlus.PauseInside() -> bool, mapID  -- in a dungeon, raid, battleground or arena (mapID when the client gives it)
+PolestarPlus.PauseHowToEnd() -> text   -- the key, the minimap button's menu or /polestarplus resume
+PolestarPlus.Now() -> seconds          -- the pause's clock: Compat.Now(), or time() where the Compat in place has none
 ```
 
 The player levelling with a guide who goes off to run a dungeon pauses
-Polestar, one switch per character: the arrow and the guide window step aside
-on the way there and inside, and Polestar resumes by itself once the player
-leaves the dungeon alive. Pause stops what Polestar shows and steers with, not
+PolestarPlus, one switch per character: the arrow and the guide window step aside
+on the way there and inside, and PolestarPlus resumes by itself once the player
+leaves the dungeon alive. Pause stops what PolestarPlus shows and steers with, not
 the Engine, which keeps following the quest log. Ways to pause or resume: the
 guide window's menu and the minimap and floating buttons' menu ("Pause"), the
-`POLESTAR_PAUSE` binding ("Pause the guide"; a gamepad chord too), Options
-(Guide, Window, Dungeons and battlegrounds), `/polestar pause` (no argument
-toggles, `on`, `off`) and `/polestar resume`; each always says what it did.
-Pause is a state of its own beside "Hiding Polestar", not a layer on it: it
+`POLESTARPLUS_PAUSE` binding ("Pause the guide"; a gamepad chord too), Options
+(Guide, Window, Dungeons and battlegrounds), `/polestarplus pause` (no argument
+toggles, `on`, `off`) and `/polestarplus resume`; each always says what it did.
+Pause is a state of its own beside "Hiding PolestarPlus", not a layer on it: it
 never writes `ui.shown`, `nav.arrow`, `hidden` or a `behavior.*` setting, so
 resuming brings everything back by itself. Either can be turned on or off
 while the other is on, and each leaves the other as it was; hiding takes
-more, so a hidden Polestar shows nothing either way.
+more, so a hidden PolestarPlus shows nothing either way.
 
-`PolestarCharDB.pause = { state, at, map }` (Core/Init.lua, read as the addon
+`PolestarPlusCharDB.pause = { state, at, map }` (Core/Init.lua, read as the addon
 loads, so a `/reload` keeps it): "armed" when paused outside (`at`:
-`Polestar.Now()` then: `Compat.Now()`, or `time()` where the Compat in place
+`PolestarPlus.Now()` then: `Compat.Now()`, or `time()` where the Compat in place
 has none), "inside" in a dungeon, raid, battleground or arena (the
 guide window's instance kinds; `map`: the instance's map id). The watcher
 (Core/Pause.lua) looks one frame after `PLAYER_ENTERING_WORLD`,
 `ZONE_CHANGED_NEW_AREA`, `PLAYER_UNGHOST` and `PLAYER_ALIVE`. An armed pause
 that never went in resumes two hours after it was armed, wherever the player
 is: each arming, and an armed pause loaded at login or a `/reload`
-(`Polestar.OnInit`, as the load fires no `POLESTAR_PAUSED`), sets one
+(`PolestarPlus.OnInit`, as the load fires no `POLESTARPLUS_PAUSED`), sets one
 `C_Timer.After` for the time it has left, which does nothing if that arming
 has since resumed or gone inside. Every look checks the age first too, so a
 login after more than two hours away resumes before a dungeon is taken for it.
@@ -861,10 +861,10 @@ the way in says so in one line in chat; pausing by hand puts up a notice
 only when it is (`GuideShown()`). Asking for the guide window resumes and
 shows the window (inside, for the visit, as the instance rule's own opening):
 `TOGGLE_FRAME` and `SHOW_FRAME` (the menu's Guide window, the key,
-`/polestar`), and every other `ui.shown` set to true (a guide picked, a
+`/polestarplus`), and every other `ui.shown` set to true (a guide picked, a
 toast's button, the gamepad's focus: the guide window's `APPLY["ui.shown"]`,
-which only an explicit `Polestar.Set` reaches, so a `/reload` stays paused).
-The Options toggle repaints on `POLESTAR_PAUSED`.
+which only an explicit `PolestarPlus.Set` reaches, so a `/reload` stays paused).
+The Options toggle repaints on `POLESTARPLUS_PAUSED`.
 
 What it takes, and how:
 
@@ -901,9 +901,9 @@ Party chat progress lines go on as before. The report's Routes line says
 ### Gamepad interface
 
 ```lua
-Polestar.GamepadUI() -> bool   -- Forever's Gamepad interface style is on (read once, as the addon loads)
-Polestar.CloseOnEscape(name)   -- add a Polestar window to UISpecialFrames, except with the gamepad interface
-Polestar.RunCommand(msg)       -- what /polestar runs; a slash command only with the keyboard and mouse, the command box's line with the gamepad interface
+PolestarPlus.GamepadUI() -> bool   -- Forever's Gamepad interface style is on (read once, as the addon loads)
+PolestarPlus.CloseOnEscape(name)   -- add a PolestarPlus window to UISpecialFrames, except with the gamepad interface
+PolestarPlus.RunCommand(msg)       -- what /polestarplus runs; a slash command only with the keyboard and mouse, the command box's line with the gamepad interface
 ```
 
 With Forever's Gamepad interface on (Options, Gamepad, Enable Gamepad UI;
@@ -918,26 +918,26 @@ code running in that flow gets them blocked, and the "AddOn blocked"
 popup's own gamepad handling blocks the next one, thousands of times, until
 the client freezes. An addon whose only code is an empty slash command
 reproduces it (Blizzard forum threads 2367777 and 2370253). Other Forever
-addons (EllesmereUI, Olympus, Questie) do the same as Polestar: with the
+addons (EllesmereUI, Olympus, Questie) do the same as PolestarPlus: with the
 gamepad interface on, they keep to their own windows.
 
 `GamepadUI()` reads the style once, as `Core/Init.lua` loads (the client
-reloads the UI when it changes). With it on, Polestar:
+reloads the UI when it changes). With it on, PolestarPlus:
 
-- registers no slash command: `/polestar`, `/pole`, `/ps`, `/way` (Nav/Journey)
-  and `/psrec` (Polestar_Recorder, which reads the style itself). The chat
+- registers no slash command: `/polestarplus`, `/pole`, `/ps`, `/way` (Nav/Journey)
+  and `/psrec` (PolestarPlus_Recorder, which reads the style itself). The chat
   box calls a command's function, then closes itself in that function's
   taint. The minimap button (`maps.minimapButton`, on by default) and
-  the key bindings open Polestar; the Recorder page calls
-  `PolestarRecorder_Command`;
-- has the command box (`UI/CommandBox.lua`, frame `PolestarCommandBox`,
+  the key bindings open PolestarPlus; the Recorder page calls
+  `PolestarPlusRecorder_Command`;
+- has the command box (`UI/CommandBox.lua`, frame `PolestarPlusCommandBox`,
   `UI.ShowCommandBox(text)`, event `SHOW_COMMAND_BOX`): "Run a command" in
   the minimap button's menu (only with the gamepad interface) and on the
-  Gamepad page of the settings, an edit box of Polestar's own that runs
+  Gamepad page of the settings, an edit box of PolestarPlus's own that runs
   what the player would type in chat, with or without the slash, through
-  the same `Polestar.RunCommand`: `next`, `/ps options`, `/polestar way 52
-  40`, `/way 52 40` (a `/polestar` command too) and, with the Recorder
-  loaded, `/psrec on` (`PolestarRecorder_Command`). Nothing in it touches
+  the same `PolestarPlus.RunCommand`: `next`, `/ps options`, `/polestarplus way 52
+  40`, `/way 52 40` (a `/polestarplus` command too) and, with the Recorder
+  loaded, `/psrec on` (`PolestarPlusRecorder_Command`). Nothing in it touches
   ChatFrame or ChatEdit, so no taint reaches the chat box. It takes the
   keyboard (the box is focused as it opens), Enter runs the line and
   closes the box (the window a command opens takes the gamepad), a word
@@ -952,9 +952,9 @@ reloads the UI when it changes). With it on, Polestar:
 - opens no world map (`Compat.OpenWorldMap`; a dungeon page has no "Show
   on map") or quest log (`Compat.OpenQuestLog`; no "Show in quest log"
   entry) and adds no canvas click handler to it (Nav/Journey);
-- never closes the game's Settings panel for "Open Polestar settings"
+- never closes the game's Settings panel for "Open PolestarPlus settings"
   (UI/Options: the chat says to close it);
-- hooks no button the gamepad's navigation moves over: no Polestar line on
+- hooks no button the gamepad's navigation moves over: no PolestarPlus line on
   talent tooltips (Talents/Overlay), no route on the flight map
   (QoL/Flight; the node keeps its mark), no quest levels or "kept for"
   labels in the game's quest windows (Quests/QuestLevels, Quests/KeptFor,
@@ -962,7 +962,7 @@ reloads the UI when it changes). With it on, Polestar:
 - leaves the game's request dialogs for the player (QoL/Social) and the
   error-message setting off (QoL/Toggles, which writes the game's
   `BLACK_LISTED_MESSAGE_TYPES`);
-- sets no override binding on the gamepad's buttons: a Polestar window
+- sets no override binding on the gamepad's buttons: a PolestarPlus window
   holding the gamepad reads them through its own frame only; binds no chord
   unasked and names every chord on LB or RB as the game's own; a profile's
   key that is a gamepad button is left unbound (Core/Profiles, and the
@@ -971,13 +971,13 @@ reloads the UI when it changes). With it on, Polestar:
   (UI/Gamepad, see [Gamepad](#gamepad-uigamepadlua-uigamepadguidelua));
 - offers Tetris on flights (the only game with gamepad controls), saves
   Freedoom Arcade's and Sky Jewels's choice untouched, and has
-  Polestar_Arcade register no slash command (see "Commands" above).
+  PolestarPlus_Arcade register no slash command (see "Commands" above).
 
 Frames under the game's frames are made through `CreateFrameUnder` and the
 maps are only read (MapCanvas) with either style. The quest automation, the
 vendor and the trainer stay on: they call the game's API, never its
 windows, and the game opens and closes those from its own event handlers.
-`rust/crates/forge-addontest/tests/addontest/gamepad-ui.rs` loads Polestar with each style, and lists every
+`rust/crates/forge-addontest/tests/addontest/gamepad-ui.rs` loads PolestarPlus with each style, and lists every
 line of addon code that reaches into the game's UI (slash commands,
 `UISpecialFrames`, menus, panels, popups, the world map's tables, the error
 frame's settings, override bindings, the gamepad's managers): a new one fails
@@ -985,53 +985,53 @@ there until it is guarded and listed.
 
 ### Localisation
 
-`Polestar.L[key]`: a key is the English text, and a missing key returns
+`PolestarPlus.L[key]`: a key is the English text, and a missing key returns
 itself, so a client without a translation reads English. The translations
-are `Interface.lua` in each language folder `Polestar_<locale>` (one per
+are `Interface.lua` in each language folder `PolestarPlus_<locale>` (one per
 language of forge-guide's `locales.rs`; load on demand), so a client compiles
 only its own language's. `Core/Locale.lua` loads the client's folder
 (`C_AddOns.LoadAddOn`, not `Data.Pack`: never refused in combat, and a failure
 is not kept, so Names and Guide texts still try the folder later) right after
 `Core/GuideTexts.lua`: the folder's `Names.lua` and `Texts.lua` fill
-`Polestar.Names` and `GuideTexts` as it loads, and every file after it may
+`PolestarPlus.Names` and `GuideTexts` as it loads, and every file after it may
 read `L` at load. The files before it, Init.lua included, read `L` only when
 they print (the commands register in Core/Commands.lua). An English client
 loads nothing; a missing or disabled folder leaves the interface in English.
 If the early load fails and Names' or Guide texts' later one succeeds, `L`
 fills then: what was read at load (key binding names, the options' labels)
 stays English, the rest is translated. To try this load on an English
-client, `tools/dev/!PolestarLocaleTest` makes Polestar's own files see
+client, `tools/dev/!PolestarPlusLocaleTest` makes PolestarPlus's own files see
 another `GetLocale()` (its .lua says how).
 
-The Language setting (#3643) picks the language Polestar shows: Follow the
+The Language setting (#3643) picks the language PolestarPlus shows: Follow the
 game (the default), English, or any shipped language. It is account-wide and
-lives in a saved variable of its own, `PolestarLanguage` (nil: follow; else
-`enUS` or the locale), on Polestar's TOC, which the game hands over only at
-ADDON_LOADED. `Core/Locale.lua` reads it there (`Polestar.Language.Get`):
+lives in a saved variable of its own, `PolestarPlusLanguage` (nil: follow; else
+`enUS` or the locale), on PolestarPlus's TOC, which the game hands over only at
+ADDON_LOADED. `Core/Locale.lua` reads it there (`PolestarPlus.Language.Get`):
 another language than the client's empties `L`, `Names.SetLanguage` and
 `GuideTexts.SetLanguage` drop what the client's folder brought, and the
 chosen folder loads (none for English), its `Interface.lua` checking
-`Polestar.Names.Language()` rather than `GetLocale()`. A change takes effect
+`PolestarPlus.Names.Language()` rather than `GetLocale()`. A change takes effect
 at the next /reload, which the setting says, and what is read while the files
 load (key binding names, the options' labels) is read before the setting is,
 so it stays in the client's language. With another language shown, Names gives the pack's names only:
 the client's own (quest titles, learned NPC names, spells, areas) are in its
-language. `Polestar.Language.Set(name)` (one of `Language.CHOICES`: `game`,
-`enUS`, the shipped locales) and `/polestar language <name>` change it until
+language. `PolestarPlus.Language.Set(name)` (one of `Language.CHOICES`: `game`,
+`enUS`, the shipped locales) and `/polestarplus language <name>` change it until
 the setting has its row in Options. When Language follows the game and the
 client's folder is still not loaded at login because it is not in the
 AddOns folder at all, one English chat line says so ("the German language
-files (Polestar_deDE) are missing…"); a folder turned off in the AddOns list
+files (PolestarPlus_deDE) are missing…"); a folder turned off in the AddOns list
 was turned off on purpose and gets none.
 docs/TRANSLATING.md describes the files and `forge i18n`.
 
 A word with more than one meaning gets a key per meaning:
-`Polestar.LC(context, text)` is the translation of `"<context>: <text>"`, and
+`PolestarPlus.LC(context, text)` is the translation of `"<context>: <text>"`, and
 `text` while there is none: a dungeon boss that is a chest is
 `LC("boss", "Chest")`.
 
 A quest named in running text is set in the client's quote marks:
-`Polestar.Quoted(name)` fills `LC("quote marks", "“%s”")` (deDE „…“,
+`PolestarPlus.Quoted(name)` fills `LC("quote marks", "“%s”")` (deDE „…“,
 frFR « … » with no-break spaces, esES and ruRU «…», koKR ‘…’, zhTW 「…」,
 the others “…”), and leaves a name that holds double quotes, guillemets or
 corner brackets of its own as it is. The Engine quotes the quest of an
@@ -1044,10 +1044,10 @@ tooltip's Quest line) and NPC and item names stay bare; a quest link keeps
 its brackets (#1368).
 
 A game term the client names itself is shown in the client's words and has no
-key: reputation standings (`Polestar.StandingName(n)`,
+key: reputation standings (`PolestarPlus.StandingName(n)`,
 `FACTION_STANDING_LABELn` in the character's gender through `GetText`), item
-qualities (`Polestar.QualityName(q)`, `ITEM_QUALITYn_DESC`), the factions
-(`Polestar.FactionName(f)`, `FACTION_ALLIANCE`, `FACTION_HORDE`), gear slots
+qualities (`PolestarPlus.QualityName(q)`, `ITEM_QUALITYn_DESC`), the factions
+(`PolestarPlus.FactionName(f)`, `FACTION_ALLIANCE`, `FACTION_HORDE`), gear slots
 (`Gear.SlotName`, `HEADSLOT`…) and the Dungeon Journal (`ENCOUNTER_JOURNAL`).
 The test client (`tests/lua/wow_stub.lua`) holds their English values.
 Class and race names come from the client too, keeping their keys only as the
@@ -1067,19 +1067,19 @@ Talents/Builds.lua's `specs` and the Dungeons attunement notes of
 `data/codex/attunements.json`). Generated files carry their prose as
 literal keys too: `forge data talents build` writes the plan summary and per-level notes
 as `L["..."]` in `Talents/Builds.lua`. Data that names a game thing carries
-its id instead, and the display asks `Polestar.Names` (quests, NPCs, objects,
+its id instead, and the display asks `PolestarPlus.Names` (quests, NPCs, objects,
 items, spells, factions, instances, areas, flight points, encounters). The
 optional Recorder has its own `ns.L` and `Locales/<locale>.lua` (listed in
 its TOC); `forge i18n check` and `sync` cover it too.
 
-`Polestar.AI_LOCALES` names the languages whose translation is AI-made
+`PolestarPlus.AI_LOCALES` names the languages whose translation is AI-made
 (`status: "ai"` in locales.rs; the forge-i18n tests keep the two equal). On
-such a client with its file loaded, `Polestar.AITranslation()` is true and
+such a client with its file loaded, `PolestarPlus.AITranslation()` is true and
 Options > About says so, with the Discord invite.
 
 ### Names
 
-`Polestar.Names` (`Core/Names.lua`) names quests, NPCs, objects, items,
+`PolestarPlus.Names` (`Core/Names.lua`) names quests, NPCs, objects, items,
 spells, factions, areas, instances, flight points and dungeon encounters in
 the client's language. The guides and data packs keep their English; where a
 name is shown or matched, the caller asks Names first and keeps its English
@@ -1096,7 +1096,7 @@ Names.Cached(kind, id) -> name | nil   -- never asks the server; items from the 
 Names.Learn(unit) -> name | nil        -- keeps the name the client shows for unit
 Names.Localised() -> bool              -- false on enUS and enGB
 Names.Ready() -> bool                  -- the pack is in, or will not load this session
-Names.PackName() -> "Polestar_<locale>" | nil   -- the language folder
+Names.PackName() -> "PolestarPlus_<locale>" | nil   -- the language folder
 Names.AddChunk(locale, kind, lo, hi, text)   -- the pack's files only; any kind
 ```
 
@@ -1110,7 +1110,7 @@ Names.AddChunk(locale, kind, lo, hi, text)   -- the pack's files only; any kind
   somewhere other than the current zone (an older client ignores the
   argument). Flight points (`taxi`) and encounters are the pack's only.
   Then the names pack of the client's
-  language, `Names.lua` in the language folder `Polestar_<GetLocale()>`,
+  language, `Names.lua` in the language folder `PolestarPlus_<GetLocale()>`,
   in since `Core/Locale.lua` loaded the folder; when that failed, loaded
   through `Data.Pack` on the first ask (refused in combat, it loads when
   combat ends, fires `NAMES_LOADED` and redraws the guide window once; a
@@ -1122,7 +1122,7 @@ Names.AddChunk(locale, kind, lo, hi, text)   -- the pack's files only; any kind
   (`GOSSIP_SHOW`, `QUEST_GREETING`, `QUEST_DETAIL`, `QUEST_PROGRESS`,
   `QUEST_COMPLETE`, `MERCHANT_SHOW`, `TRAINER_SHOW`: the `npc` unit, a
   quest-giving object's GUID too) `Names.Learn` keeps the unit's name by its
-  GUID's id in `PolestarDB.names[<locale>].npc` / `.object` (account-wide,
+  GUID's id in `PolestarPlusDB.names[<locale>].npc` / `.object` (account-wide,
   per client language, read through `ns.DB()` each time; player-controlled
   units are skipped; a name equal to the pack's is not kept; at most 2,000
   ids, `order` oldest first, the oldest tenth dropped past the cap).
@@ -1161,7 +1161,7 @@ Names.AddChunk(locale, kind, lo, hi, text)   -- the pack's files only; any kind
   `fromKind`), so the goal line names them in the client's language;
   `from` and `fromAlso` are the English for older packs and English clients.
 - **The packs.** One load-on-demand language folder per language,
-  `addon/Polestar_<locale>/`, shared with our guides' texts (Guide texts)
+  `addon/PolestarPlus_<locale>/`, shared with our guides' texts (Guide texts)
   and the interface strings (`Interface.lua`, Localisation):
   `Names.lua` handing `Names.AddChunk`
   each kind's names as LuaChunks text, `"<id>\t<name>"` lines of up to 500
@@ -1172,7 +1172,7 @@ Names.AddChunk(locale, kind, lo, hi, text)   -- the pack's files only; any kind
   files alone; `forge data names` and `forge guide compile` remove the folder
   only once none of its `Interface.lua`, `Names.lua`, `Subzones.lua` and
   `Texts.lua` is left in it, and `forge data names` the old
-  `Polestar_Names_<locale>`), committed and shipped. Kinds: `quest`, `npc`, `object`, `item`, and `map`
+  `PolestarPlus_Names_<locale>`), committed and shipped. Kinds: `quest`, `npc`, `object`, `item`, and `map`
   (instance maps), `encounter` (DungeonEncounter ids), `faction`, `taxi`
   (TaxiNodes ids) and `objective` (the objective text of the dungeon quests
   whose objective is an event). `forge data names` builds
@@ -1199,7 +1199,7 @@ Names.AddChunk(locale, kind, lo, hi, text)   -- the pack's files only; any kind
   and the client tells only the subzone's name in its language
   (`GetSubZoneText`): `Subzones.lua` (`forge data subzones`) hands
   `Names.AddChunk` the kind `subzone`, each row the walking maps carry
-  (Polestar_Nav's `areaNames`) named as that language's client names the
+  (PolestarPlus_Nav's `areaNames`) named as that language's client names the
   subzone there (the row's own name, else its AreaTable row's: the rule the
   grid names them by in English), from the Forever client's WMOAreaTable and
   AreaTable in English and that language (wago.tools) at the client build the
@@ -1210,13 +1210,13 @@ Names.AddChunk(locale, kind, lo, hi, text)   -- the pack's files only; any kind
   `--no-questie` leaves DingDB out. `Data.CheckInstall` checks the client's
   language folder like the other optional data packs: never missing, named
   when its version differs. It also lists the languages whose old folders,
-  `Polestar_Guides_<locale>` or `Polestar_Names_<locale>` (before 0.3.0),
-  are still installed: Polestar never loads them, and at login one line asks
+  `PolestarPlus_Guides_<locale>` or `PolestarPlus_Names_<locale>` (before 0.3.0),
+  are still installed: PolestarPlus never loads them, and at login one line asks
   the player to delete them.
 
 ### Guide texts
 
-`Polestar.GuideTexts` (`Core/GuideTexts.lua`) shows a guide's own words in
+`PolestarPlus.GuideTexts` (`Core/GuideTexts.lua`) shows a guide's own words in
 the client's language. A compiled guide's texts (its `title`, `why`, `pitch`,
 `pros`, `cons` and reward `text`; each step's `title` and `note`; each goal's
 `note` and `text`) carry the game's names as tokens, `{kind:id}`, and the
@@ -1233,15 +1233,15 @@ texts; a folder named after a class reads as `LOCALIZED_CLASS_NAMES_MALE`'s.
 ```
 GuideTexts.Prepare(def, live) / GuideTexts.Refresh(def) -> changed
 GuideTexts.Load(addon) -> "loaded" | "combat" | nil
-GuideTexts.TextsAddon(addon) -> "<addon>_<locale>" | nil   -- nil on English; our pack's "Polestar_<locale>"
+GuideTexts.TextsAddon(addon) -> "<addon>_<locale>" | nil   -- nil on English; our pack's "PolestarPlus_<locale>"
 GuideTexts.PackText(packId, text) -> translation | text
-Polestar.RegisterGuideTexts(locale, packId, { pack = {...}, guides = { [id] = {...} } })
+PolestarPlus.RegisterGuideTexts(locale, packId, { pack = {...}, guides = { [id] = {...} } })
 ```
 
 - **Loading.** The translations of a pack are its texts addon for the
   client's language, `<pack addon>_<locale>` (load on demand, generated by
   `compile` from the pack's `locales/<locale>/` files; our own pack's,
-  `Polestar_Guides`, are `Texts.lua` in the language folder `Polestar_<locale>`
+  `PolestarPlus_Guides`, are `Texts.lua` in the language folder `PolestarPlus_<locale>`
   beside the game's names, so one load brings both, and `Core/Locale.lua`
   has loaded it before our pack registers): only that one loads,
   only on that client, through `Data.Pack`, at the pack's own
@@ -1260,9 +1260,9 @@ Polestar.RegisterGuideTexts(locale, packId, { pack = {...}, guides = { [id] = {.
 - `Data.CheckInstall` checks the client's language folder once, for our
   pack's texts and the names alike: never missing, named when its version differs.
 
-### Polestar.API — calls other addons build on
+### PolestarPlus.API — calls other addons build on
 
-`Core/API.lua` holds `Polestar.API.version` (1) and `API.ReplaceSteps`.
+`Core/API.lua` holds `PolestarPlus.API.version` (1) and `API.ReplaceSteps`.
 [docs/API.md](API.md) lists every call another addon may rely on, with its
 arguments, returns and messages, and the version rule; most of them live in
 their modules (`Lookup.RegisterPlanner`, `Lookup.BuildGuide`,
@@ -1274,13 +1274,13 @@ them raises the version and says so on that page and in the changelog.
 ### Compat — the client's game data goes through here
 
 UI, Nav and Engine read the client's quests, map, units and items through
-`Polestar.Compat`, with these exceptions that call the client themselves:
+`PolestarPlus.Compat`, with these exceptions that call the client themselves:
 Nav's Blizzard user waypoint (`C_Map`, `C_SuperTrack`, and Waypoint UI's
 `WaypointUIAPI.Navigation` when that addon is loaded; `Nav/Bridges.lua`),
 the minimap's radius, shape, rotation and indoors state (`Nav/Pins.lua`;
 `Maps/RouteLines.lua` reads them through `Pins.MinimapView()`), the gamepad's
 map cursor and A (`SoftCursor`, `IsKeyDown`; `Nav/Pins.lua`), the map frames
-Polestar draws on (only read; `Nav/MapCanvas.lua`),
+PolestarPlus draws on (only read; `Nav/MapCanvas.lua`),
 the run speed, taxi nodes, hearthstone cooldown and ghost state (`GetUnitSpeed`,
 `C_TaxiMap`, item cooldown, `UnitIsGhost`; `Nav/Travel.lua`), the player's
 height for the walking engine (`Compat.GetPlayerUnitPosition`, `Nav/Walk.lua`), the zone art's map art
@@ -1289,7 +1289,7 @@ layers and exploration (`UI/ZoneArt.lua`), the class name in the options
 (`GetQuestDifficultyColor`, `UI/Dungeons.lua`), item names, icons and
 quality colours (`C_Item`; `UI/Dungeons.lua`, `UI/GearPick.lua`,
 `UI/Lookup.lua`, `Rares/View.lua`), the game's item and spell tooltips
-and modified clicks on Polestar's item and spell buttons
+and modified clicks on PolestarPlus's item and spell buttons
 (`GameTooltip:SetHyperlink`, `SetSpellByID`, `HandleModifiedItemClick`,
 `ChatFrameUtil.InsertLink`; `W.ItemTip`, `W.SpellTip`, `W.ItemClick`,
 `W.SpellClick` in `Theme/Widgets.lua`), the
@@ -1327,7 +1327,7 @@ gamepad and key binding API (`C_GamePad`, `C_InputInterfaceStyle`,
 `C_KeyBindings`, `SetBinding`, `GetBindingKey`, `SetOverrideBindingClick`,
 `IsKeyDown`; `UI/Gamepad.lua`). Frame and system calls (`GetTime`, `GetServerTime`, `C_Timer`,
 `InCombatLockdown`, the cursor, CVars, addon loading, the build and locale)
-are not routed either. `Polestar_Nav` is a separate addon whose router
+are not routed either. `PolestarPlus_Nav` is a separate addon whose router
 (started from Shortest Path Forever's) has no Compat, so it calls the client directly:
 `C_EncodingUtil.DecodeBase64` and `C_EncodingUtil.DecompressString` with
 `Enum.CompressionMethod.Zlib` (decoding a map cluster, `Routing/PathGrid.lua`),
@@ -1346,7 +1346,7 @@ and the map opened through `C_Map.OpenWorldMap` at the quest's zone
 fallback without `C_Map.OpenWorldMap`). The client's Lua openers
 (`QuestMapFrame_OpenToQuestDetails`, `OpenQuestLog`) are never called, not even
 in Compat: from addon code they write the quest's page into the map's tables
-in Polestar's name, and the map's quest pins are blocked in combat while it
+in PolestarPlus's name, and the map's quest pins are blocked in combat while it
 stays open (#2924). The same test rejects them everywhere. Routing the rest keeps Forever specifics in few places and lets other modules' tests
 replace Compat with a fake.
 
@@ -1409,7 +1409,7 @@ Compat.IsInInstance()                  -> bool, instanceType ("party" | "raid" |
 Compat.IsIndoors()                     -> bool | nil (the client's indoor state; nil without IsIndoors or when secret)
 Compat.IsSwimming()                    -> bool | nil (the client's swimming state; nil without IsSwimming or when secret)
 Compat.IsShiftKeyDown()                -> bool
-Compat.AddOnPresent(name)              -> bool   (installed and enabled: loaded, or loadable after Polestar)
+Compat.AddOnPresent(name)              -> bool   (installed and enabled: loaded, or loadable after PolestarPlus)
 Compat.Supports(feature)               -> bool   ("skill" | "spell" | "faction" | "explore" | "achievement")
 Compat.GetSkillRank(skillLineOrName)   -> rank, maxRank | nil  (profession/secondary skill)
 Compat.IsSpellKnown(spellID)           -> bool
@@ -1430,11 +1430,11 @@ read), while the realm is unknown:
 
 | Data | Key with the realm | Key without | Taken over |
 |---|---|---|---|
-| Characters page (`PolestarDB.alts.chars`) | `"Name-Realm"` | `"Name"` | the character's one `"Name-<realm>"` entry, its saved `realm` kept; with several (one name on more than one realm) none, and the page says so under the list (`Alts.Unclaimed`) |
-| Instance entries (`PolestarDB.instances.entries[].char`) | `"Name-Realm"` | `"Name"` | entries naming one realm for this name; several: kept |
-| Prices (`PolestarDB.materials.prices`) | `"Realm-Faction"` | `"Faction"` | the faction's one realm; several: kept until they age out (14 days) |
-| Boat and zeppelin timings (`PolestarDB.transit`) | `realm` | `"?"` | the one realm's sightings, the newer per route; several: kept until they age out (6 hours) |
-| Rares met (`PolestarDB.rares.history`) | `realm` | `"?"` | the one realm's history (a rare in both keeps the newer entry, both counts); several: kept, and the Characters page says so (`Rares.UnclaimedRealms`) |
+| Characters page (`PolestarPlusDB.alts.chars`) | `"Name-Realm"` | `"Name"` | the character's one `"Name-<realm>"` entry, its saved `realm` kept; with several (one name on more than one realm) none, and the page says so under the list (`Alts.Unclaimed`) |
+| Instance entries (`PolestarPlusDB.instances.entries[].char`) | `"Name-Realm"` | `"Name"` | entries naming one realm for this name; several: kept |
+| Prices (`PolestarPlusDB.materials.prices`) | `"Realm-Faction"` | `"Faction"` | the faction's one realm; several: kept until they age out (14 days) |
+| Boat and zeppelin timings (`PolestarPlusDB.transit`) | `realm` | `"?"` | the one realm's sightings, the newer per route; several: kept until they age out (6 hours) |
+| Rares met (`PolestarPlusDB.rares.history`) | `realm` | `"?"` | the one realm's history (a rare in both keeps the newer entry, both counts); several: kept, and the Characters page says so (`Rares.UnclaimedRealms`) |
 
 Keys written while the client already read `""` and before this was handled
 (`"Name-"`, `"-Faction"`) always move to the key without the realm: they are
@@ -1471,11 +1471,11 @@ Plaguelands, Redridge Mountains, Stormwind City), and more may. Packs embed
 the Era world bounds for every map they reference:
 
 ```lua
-Polestar.RegisterMapFrames({ era = { [uiMapID] = { c = continentMapID, left = wy0, right = wy1, top = wx0, bottom = wx1 }, ... } }, packId)
+PolestarPlus.RegisterMapFrames({ era = { [uiMapID] = { c = continentMapID, left = wy0, right = wy1, top = wx0, bottom = wx1 }, ... } }, packId)
 ```
 
-`packId` nil is Polestar itself (its data addons, class trainers). Frames from
-Polestar and our pack (`guides`) win for a map both cover, whatever the load
+`packId` nil is PolestarPlus itself (its data addons, class trainers). Frames from
+PolestarPlus and our pack (`guides`) win for a map both cover, whatever the load
 order; another pack only adds maps they lack (lint warns where its frame
 differs).
 
@@ -1491,25 +1491,25 @@ Shared by every module (summarised in `docs/SUITE.md`, "Runtime services");
 each file's header lists its full API.
 
 ```lua
-Polestar.Data.Pack(name) -> loaded, reason|nil   -- C_AddOns.LoadAddOn once per session; never in combat ("combat", retried later)
-Polestar.Data.Info(name) -> { loaded, reason, memoryKB }
-Polestar.Data.CheckInstall() -> missing, stale, retired   -- stale: "name version" of every Polestar_* folder (loaded or not, Polestar_Recorder aside) whose known version differs from Polestar's
-Polestar.Data.InstallLine() -> string|nil   -- a mixed install in one English line for the report ("mixed: Polestar 0.3.5, Polestar_Guides 0.3.4")
+PolestarPlus.Data.Pack(name) -> loaded, reason|nil   -- C_AddOns.LoadAddOn once per session; never in combat ("combat", retried later)
+PolestarPlus.Data.Info(name) -> { loaded, reason, memoryKB }
+PolestarPlus.Data.CheckInstall() -> missing, stale, retired   -- stale: "name version" of every PolestarPlus_* folder (loaded or not, PolestarPlus_Recorder aside) whose known version differs from PolestarPlus's
+PolestarPlus.Data.InstallLine() -> string|nil   -- a mixed install in one English line for the report ("mixed: PolestarPlus 0.3.5, PolestarPlus_Guides 0.3.4")
 
-Polestar.Hooks.ItemLines(owner, fn(tooltip, link, itemID))       -- GameTooltip, ItemRefTooltip
-Polestar.Hooks.UnitLines(owner, fn(tooltip, unit))               -- GameTooltip
-Polestar.Hooks.ObjectLines(owner, fn(tooltip, objectID, name))   -- GameTooltip; either may be nil
-Polestar.Hooks.QuestRows(owner, fn(tooltip, kind, id, name, row, rowType, data) -> true)  -- the client's own quest rows on a unit or object tooltip, each before it is drawn; true leaves it out
-Polestar.Hooks.ItemClick(owner, fn(link, itemID))                -- modified clicks on chat links, bag and loot items
-Polestar.Hooks.AddLine(tooltip, left, right?, r, g, b, rr, rg, rb)
+PolestarPlus.Hooks.ItemLines(owner, fn(tooltip, link, itemID))       -- GameTooltip, ItemRefTooltip
+PolestarPlus.Hooks.UnitLines(owner, fn(tooltip, unit))               -- GameTooltip
+PolestarPlus.Hooks.ObjectLines(owner, fn(tooltip, objectID, name))   -- GameTooltip; either may be nil
+PolestarPlus.Hooks.QuestRows(owner, fn(tooltip, kind, id, name, row, rowType, data) -> true)  -- the client's own quest rows on a unit or object tooltip, each before it is drawn; true leaves it out
+PolestarPlus.Hooks.ItemClick(owner, fn(link, itemID))                -- modified clicks on chat links, bag and loot items
+PolestarPlus.Hooks.AddLine(tooltip, left, right?, r, g, b, rr, rg, rb)
 
-Polestar.BagSlots.Painter(owner, fn(button, view, itemID, link))  -- view "client" or "ellesmere"; one painter per owner, in registration order through SafeCall
-Polestar.BagSlots.Widget(owner, id, label, show, make, corner)  -- show(details) -> bool, make(button) -> region; Baganator and BagSmith, registered once each
-Polestar.BagSlots.Redraw(owner)  -- that owner's shown client slots and active corner widgets; EllesmereUI's shown slots with every painter
+PolestarPlus.BagSlots.Painter(owner, fn(button, view, itemID, link))  -- view "client" or "ellesmere"; one painter per owner, in registration order through SafeCall
+PolestarPlus.BagSlots.Widget(owner, id, label, show, make, corner)  -- show(details) -> bool, make(button) -> region; Baganator and BagSmith, registered once each
+PolestarPlus.BagSlots.Redraw(owner)  -- that owner's shown client slots and active corner widgets; EllesmereUI's shown slots with every painter
 
-Polestar.Search.Query(text, opts) -> results, counts, more   -- opts = { kinds, limit = 60, perKind, offset, subtitles = false }
+PolestarPlus.Search.Query(text, opts) -> results, counts, more   -- opts = { kinds, limit = 60, perKind, offset, subtitles = false }
    -- result = { kind, id, title, subtitle, quality, score, status, curated }; exact > prefix > word prefix > substring
-Polestar.Search.Subtitle(result) ; Search.KINDS ; Search.Status() -> codexLoaded, reason
+PolestarPlus.Search.Subtitle(result) ; Search.KINDS ; Search.Status() -> codexLoaded, reason
 ```
 
 `Hooks` owns the client hooks: `TooltipDataProcessor.AddTooltipPostCall`
@@ -1539,18 +1539,18 @@ Generated by `forge guide compile` from `.guide` sources
 `Pack.lua`, `MapFrames.lua`, `Guides.lua` (one `RegisterGuide` per guide, each
 built in its own function) and `LICENSE-DATA.txt`, plus `LICENSE.txt` (the
 pack's `LICENSE`) when the pack folder has one. Ours is
-`addon/Polestar_Guides/`; a community pack's is `<pack>/dist/<folder>/`. Our
-faction parts (`Polestar_Guides_Alliance`, `Polestar_Guides_Horde`) carry the
+`addon/PolestarPlus_Guides/`; a community pack's is `<pack>/dist/<folder>/`. Our
+faction parts (`PolestarPlus_Guides_Alliance`, `PolestarPlus_Guides_Horde`) carry the
 same `LICENSE-DATA.txt`, and `forge release pack` refuses a guide part
 without one, as it refuses a data addon without its notice. The
 full contract for pack authors' tools is `docs/PACK_FORMAT.md`.
 
 ```lua
 local ADDON = ...
-Polestar.RegisterPack({ addon = ADDON, id = "guides", format = 2, title = "Polestar Guides",
-  author = "Polestar", version = "0.2.0", license = "GPL-3.0-only" })   -- optional: website, source, notes
+PolestarPlus.RegisterPack({ addon = ADDON, id = "guides", format = 2, title = "PolestarPlus Guides",
+  author = "PolestarPlus", version = "0.2.0", license = "GPL-3.0-only" })   -- optional: website, source, notes
 
-Polestar.RegisterGuide({
+PolestarPlus.RegisterGuide({
   id = "forever/alliance/human/01-elwynn-forest",
   pack = "guides",
   title = "Elwynn Forest",
@@ -1561,7 +1561,7 @@ Polestar.RegisterGuide({
   category = "Leveling",
   zone = 1429, zoneName = "Elwynn Forest",
   next = "forever/alliance/02-westfall",   -- or nil
-  author = "Polestar", version = 1,
+  author = "PolestarPlus", version = 1,
   group = true,                    -- or nil: a goal of the route (not optional) needs a group
   reward = { { spell = 23161, spellName = "Summon Dreadsteed" } },  -- or nil: what the goal gives (format 2)
   why = "...",                     -- or nil: one line on why it is worth doing (format 2)
@@ -1592,7 +1592,7 @@ for those who passed it over and `Own.wantsFrom` stops asking for it),
 radius in yards), `group` (group content, below). A goal placed at an NPC or
 object that spawns at several
 places carries spawn areas, `spots = { { x, y, r, n, alt }, ... }` (in
-Polestar's own pack one string, `spotsPacked`, built into these tables on the
+PolestarPlus's own pack one string, `spotsPacked`, built into these tables on the
 goal's first read of `spots`, shared by every goal with the same string on the
 same map and frame; PACK_FORMAT, "Format 8"): cluster
 centre in the goal's `map` and frame, radius in yards, spawn count; together
@@ -1630,7 +1630,7 @@ candidate's `z`, else the chosen spot's, else the goal's while the waypoint is
 the goal's own point), and on the step view's goals and groups, so a click on
 a goal's row, header or map pin and the training reminder's and Nearby's class
 trainer (`Nav.SetTarget`'s `z`) keep it; the walk to it is searched with it
-("Walking paths" under Nav). Packs stay format 2: an older Polestar ignores it.
+("Walking paths" under Nav). Packs stay format 2: an older PolestarPlus ignores it.
 
 Group content (format 2; GUIDE_FORMAT, "Group content"): `group = { kind =
 "elite", rank = 1|2|3 }`, `{ kind = "dungeon"|"raid", name = "Dire Maul" }` or
@@ -1650,7 +1650,7 @@ quest's accept, `complete` and objective goals, derived by
 "Escort: if the NPC is not there, wait for it to respawn"), once per card.
 While you're here never takes an escort's accept ahead of its own step
 (`Own.aheadOk`: no "Take X: saves a trip back" line, no early auto-accept),
-since the NPC walks off the moment it is taken (#1618). Older Polestar
+since the NPC walks off the moment it is taken (#1618). Older PolestarPlus
 ignores it.
 
 A dungeon's way in: the goal view's `entrance` is set on a dungeon guide's
@@ -1746,13 +1746,13 @@ negations.
 
 Every guide belongs to a registered pack. The rules a pack meets (ids, no
 overrides, clashes, map frames, format, problems, literal text, packs on disk
-and their statuses) are in PACK_FORMAT.md, "Rules Polestar enforces"; lint
+and their statuses) are in PACK_FORMAT.md, "Rules PolestarPlus enforces"; lint
 applies the same ones (`rust/crates/forge-addontest/tests/addontest/packs-parity.rs`). Where `Core/Guides.lua`
 implements them:
 
 - Ids: `Guides.RESERVED` (reserved pack ids, as forge's `RESERVED_IDS`; only
-  `guides` from `Polestar_Guides` and `polestar-experimental` from
-  `Polestar` (`Experimental/`, its own folder before 0.4.3) may register theirs) and `Guides.OwnsId` (which
+  `guides` from `PolestarPlus_Guides` and `polestarplus-experimental` from
+  `PolestarPlus` (`Experimental/`, its own folder before 0.4.3) may register theirs) and `Guides.OwnsId` (which
   prefix a pack owns: `forever/` and `draft/` for `guides`, `lookup/` for the
   internal `lookup` pack, registered with `internal = true` and never listed
   or switchable, every `<author>/` that is a valid, unreserved pack id for
@@ -1762,7 +1762,7 @@ implements them:
   until that addon's `ADDON_LOADED`; guides registered before their pack are
   refused, their ids kept in a per-pack list and listed as `guide-refused`
   problems when it comes.
-- Format: `Guides.FORMATS` (the formats this Polestar reads, `1` to `4`);
+- Format: `Guides.FORMATS` (the formats this PolestarPlus reads, `1` to `4`);
   `Guides.Validate` checks each guide against the `REQUIRED` verb table
   (`Guides.VERBS`).
 - Problems: each refusal goes on the pack's record,
@@ -1770,18 +1770,18 @@ implements them:
   and to `ns.Debug`.
 - Literal text: `ns.EscapeText` (`|` doubled), ids excepted.
 - Packs on disk: `Guides.ScanInstalled`, at login before `GUIDES_REGISTERED`,
-  gives every addon whose TOC has `X-Polestar-Pack` and never registered a
+  gives every addon whose TOC has `X-PolestarPlus-Pack` and never registered a
   record from its TOC (`tocOnly`).
 - Packs that load on demand (`## LoadOnDemand: 1`; `Own.demand`, pack id ->
-  addon; PACK_FORMAT rule 10): off until switched on (`PolestarDB.packs[id].on`);
+  addon; PACK_FORMAT rule 10): off until switched on (`PolestarPlusDB.packs[id].on`);
   `SetPackShown(id, true)` and the login handler (after the scan, before the
   Engine reopens the saved tabs) load the addon through `Data.Pack`, a load
   refused in combat waits for `PLAYER_REGEN_ENABLED`; the scan then merges
   the registered record in place of its TOC's.
-- Never suggested: `Guides.NEVER_SUGGESTED` (`polestar-experimental`) is
+- Never suggested: `Guides.NEVER_SUGGESTED` (`polestarplus-experimental`) is
   never a suggestion source, and its guides never in `OfferedBy`.
-- Experimental index (PACK_FORMAT, "Polestar's own extra packs"):
-  Polestar_Guides' `Guides.lua` ends with `Polestar.RegisterExperimental`,
+- Experimental index (PACK_FORMAT, "PolestarPlus's own extra packs"):
+  PolestarPlus_Guides' `Guides.lua` ends with `PolestarPlus.RegisterExperimental`,
   the guides of a NEVER_SUGGESTED pack our route choices offer, each a header
   without steps (`steps = {}`) plus its route's `topLevel`, `questIds`,
   `joins`, `start`, `focus`, `viaMap`/`via`; its texts go through GuideTexts
@@ -1794,28 +1794,28 @@ A pack record: `id`, `addon`, `format`, `title`, `author`, `version`,
 `license`, `website`, `source`, `notes`, `official` (ours), `imported` (the
 imported guides' pack), `tocOnly` (made from its TOC: its guides are not
 in), `status` (the statuses of PACK_FORMAT rule 9; `off` from
-`PolestarDB.packs[id].off`, or for a pack that loads on demand from no
-`PolestarDB.packs[id].on`), `reason`, `needs`, `problems`, `guides` (ids),
+`PolestarPlusDB.packs[id].off`, or for a pack that loads on demand from no
+`PolestarPlusDB.packs[id].on`), `reason`, `needs`, `problems`, `guides` (ids),
 `guideCount`.
 
 ```lua
-Polestar.RegisterPack(meta) -> ok, err
-Polestar.RegisterGuide(def) -> ok, err      -- def.pack must be registered and own def.id; validates shape
-Polestar.RegisterMapFrames(frames, packId)
-Polestar.Guides.Packs() -> { record, ... }  -- every pack but internal ones and `imported`, ours first, then by title
-Polestar.Guides.Pack(id) -> record | nil
-Polestar.Guides.PackShown(id) -> bool
-Polestar.Guides.SetPackShown(id, shown)     -- PolestarDB.packs[id].off (.on for a pack that loads on demand: on loads it); fires PACKS_CHANGED(id)
-Polestar.Guides.ProblemCount() -> n         -- over every listed pack (the Options dot)
-Polestar.Guides.OwnsId(packId, guideId) -> bool
-Polestar.Guides.SuggestSources() -> { packId, ... }  -- "guides", then shown packs with leveling guides (never `imported` nor NEVER_SUGGESTED)
-Polestar.Guides.SuggestSource() -> packId   -- behavior.suggestFrom when it can, else "guides"
-Polestar.Guides.OfferedBy(id) -> { guide, ... }      -- shown guides whose route choice offers id now (Engine.RouteOffered), none of a NEVER_SUGGESTED pack
-Polestar.RegisterExperimental(list)        -- the experimental index (Polestar_Guides only; an entry of no NEVER_SUGGESTED pack is dropped)
-Polestar.Guides.Experimental(id) -> entry | nil      -- an experimental guide's index entry
-Polestar.Guides.ExperimentalOffer(from, id) -> bool  -- `from`'s option `id` is an experimental guide offered from outside its pack
-Polestar.Guides.ExperimentalLoadable(id) -> bool     -- its pack is installed and enabled, and not loaded yet or loaded with it
-Polestar.Guides.DropImported(id) -> bool    -- takes an imported guide out (Import.Delete), nothing else
+PolestarPlus.RegisterPack(meta) -> ok, err
+PolestarPlus.RegisterGuide(def) -> ok, err      -- def.pack must be registered and own def.id; validates shape
+PolestarPlus.RegisterMapFrames(frames, packId)
+PolestarPlus.Guides.Packs() -> { record, ... }  -- every pack but internal ones and `imported`, ours first, then by title
+PolestarPlus.Guides.Pack(id) -> record | nil
+PolestarPlus.Guides.PackShown(id) -> bool
+PolestarPlus.Guides.SetPackShown(id, shown)     -- PolestarPlusDB.packs[id].off (.on for a pack that loads on demand: on loads it); fires PACKS_CHANGED(id)
+PolestarPlus.Guides.ProblemCount() -> n         -- over every listed pack (the Options dot)
+PolestarPlus.Guides.OwnsId(packId, guideId) -> bool
+PolestarPlus.Guides.SuggestSources() -> { packId, ... }  -- "guides", then shown packs with leveling guides (never `imported` nor NEVER_SUGGESTED)
+PolestarPlus.Guides.SuggestSource() -> packId   -- behavior.suggestFrom when it can, else "guides"
+PolestarPlus.Guides.OfferedBy(id) -> { guide, ... }      -- shown guides whose route choice offers id now (Engine.RouteOffered), none of a NEVER_SUGGESTED pack
+PolestarPlus.RegisterExperimental(list)        -- the experimental index (PolestarPlus_Guides only; an entry of no NEVER_SUGGESTED pack is dropped)
+PolestarPlus.Guides.Experimental(id) -> entry | nil      -- an experimental guide's index entry
+PolestarPlus.Guides.ExperimentalOffer(from, id) -> bool  -- `from`'s option `id` is an experimental guide offered from outside its pack
+PolestarPlus.Guides.ExperimentalLoadable(id) -> bool     -- its pack is installed and enabled, and not loaded yet or loaded with it
+PolestarPlus.Guides.DropImported(id) -> bool    -- takes an imported guide out (Import.Delete), nothing else
 ```
 
 **Imported guides** (`Core/Import.lua`; the string's format: PACK_FORMAT.md,
@@ -1823,12 +1823,12 @@ Polestar.Guides.DropImported(id) -> bool    -- takes an imported guide out (Impo
 Import a guide, belongs to the reserved pack `imported`, which Import.lua
 registers (`imported = true`) as its file loads, before any pack can. Its
 guides keep their authors' ids (`yendi/cozy-sleeping-bag`), carry
-`license` (the string's) and are kept in `PolestarDB.imports[id]` as
+`license` (the string's) and are kept in `PolestarPlusDB.imports[id]` as
 decoded. Guides.lua's login handler calls `Import.Load` after
 `ScanInstalled` and before `GUIDES_REGISTERED`, so every stored guide goes
 through the same checks as a pasted string with every community addon
 known. The reader: the client's `C_EncodingUtil.DecodeBase64` and
-`DecompressString` (zlib, as `Polestar_Nav`'s maps; a client without them
+`DecompressString` (zlib, as `PolestarPlus_Nav`'s maps; a client without them
 is told it cannot read strings), Adler-32 over the payload, a JSON parser of
 its own (no `null`, 12 levels deep at most), then the guide built field by
 field from a fixed schema of the compiler's keys and types (`Import.KEYS`;
@@ -1842,15 +1842,15 @@ place is taken by its open tab where it stands (Engine, `PACKS_CHANGED`:
 `restoredTab`, so ticks and skips follow the steps it kept).
 
 ```lua
-Polestar.Import.Decode(text) -> entry | nil, reason   -- entry = { format, license, guide, frames }
-Polestar.Import.Preview(text) -> info | nil, reason   -- info: entry, id, title, author, version, steps, minLevel, maxLevel, faction, license, state ("new"|"update"|"same"|"older"), have
-Polestar.Import.Save(entry) -> ok, reason             -- checks again, registers, stores
-Polestar.Import.Delete(id) -> bool
-Polestar.Import.List() -> { { id, title, author, version, license, steps, problem }, ... }  -- by title
-Polestar.Import.Load()                                -- at login
-Polestar.Import.LIMITS                                -- { length = 50000, steps = 60, payload = 262144, text = 4096 }
-Polestar.Import.Adler32(s) -> 8 hex digits
-Polestar.Import.Envelope(prefix, payload) -> string   -- prefix .. Adler-32 .. "!" .. base64 of zlib: profile strings (!PSS1!) and the report's packed settings (!PSR1!); the client's encoder when it reads back the same, else stored zlib blocks in plain Lua
+PolestarPlus.Import.Decode(text) -> entry | nil, reason   -- entry = { format, license, guide, frames }
+PolestarPlus.Import.Preview(text) -> info | nil, reason   -- info: entry, id, title, author, version, steps, minLevel, maxLevel, faction, license, state ("new"|"update"|"same"|"older"), have
+PolestarPlus.Import.Save(entry) -> ok, reason             -- checks again, registers, stores
+PolestarPlus.Import.Delete(id) -> bool
+PolestarPlus.Import.List() -> { { id, title, author, version, license, steps, problem }, ... }  -- by title
+PolestarPlus.Import.Load()                                -- at login
+PolestarPlus.Import.LIMITS                                -- { length = 50000, steps = 60, payload = 262144, text = 4096 }
+PolestarPlus.Import.Adler32(s) -> 8 hex digits
+PolestarPlus.Import.Envelope(prefix, payload) -> string   -- prefix .. Adler-32 .. "!" .. base64 of zlib: profile strings (!PSS1!) and the report's packed settings (!PSR1!); the client's encoder when it reads back the same, else stored zlib blocks in plain Lua
 ```
 
 Only guides of shown packs (`on`, plus the internal `lookup`) are visible to
@@ -1861,49 +1861,49 @@ window, Lookup and the Engine's tabs ("Tabs", absent guides).
 ### Engine
 
 ```lua
-Polestar.Guides.Get(id) -> guide | nil
-Polestar.Guides.ReplaceSteps(id, steps) -> guide | nil, reason   -- Engine.ReplaceSteps' registry part: the steps checked and prepared as at registration, in a new table with the guide's other fields as registered (no baked legs), for the session; Polestar's own guides refused
-Polestar.Guides.List() -> { header, ... }   -- header = guide without steps, plus stepCount
-Polestar.Guides.Suggestions() -> { id, ... } -- the leveling guides of the suggestion source (Guides.SuggestSource) for the player's faction/race/class/level, best first; ours fill in where it has none; none fits: the nearest upcoming one alone
-Polestar.Guides.Suggest() -> id | nil       -- the first of Suggestions()
+PolestarPlus.Guides.Get(id) -> guide | nil
+PolestarPlus.Guides.ReplaceSteps(id, steps) -> guide | nil, reason   -- Engine.ReplaceSteps' registry part: the steps checked and prepared as at registration, in a new table with the guide's other fields as registered (no baked legs), for the session; PolestarPlus's own guides refused
+PolestarPlus.Guides.List() -> { header, ... }   -- header = guide without steps, plus stepCount
+PolestarPlus.Guides.Suggestions() -> { id, ... } -- the leveling guides of the suggestion source (Guides.SuggestSource) for the player's faction/race/class/level, best first; ours fill in where it has none; none fits: the nearest upcoming one alone
+PolestarPlus.Guides.Suggest() -> id | nil       -- the first of Suggestions()
 
-Polestar.Engine.GetGuide() -> guide | nil
-Polestar.Engine.SetGuide(id)                -- persists CharState().guide, recomputes, fires GUIDE_CHANGED
-Polestar.Engine.ReplaceSteps(id, steps) -> true | false, reason   -- Polestar.API.ReplaceSteps: the guide takes `steps` in place, in its tab; done steps before the live step that the list leaves out stay in front (Own.stepsKept); ticks, skips, `when` outcomes and the view go with their steps by step key (Own.remap with the old steps' goals); the live step is found again, not placed afresh; GUIDE_CHANGED once while its tab is active
-Polestar.Engine.GetStepIndex() -> i | nil
-Polestar.Engine.GetStepCount() -> n
-Polestar.Engine.GetStepView(i, shared?) -> view | nil   -- built afresh; shared = true for a reader that never writes into the view: one view per step for every such reader of the same moment (the same frame and ns.Moment(): no timer, script, game event or message since, no Engine.RequestUpdate; the same evaluation and guide). QoL.CurrentStep, the map layers, the quest log's room, Gossip, Up next, the hand-off and party share it; the guide window, which keeps its view, does not. Every view of one such moment, shared or not, works each quest's prerequisite chain out once (Own.momentComing, #2827: a reader of every step, the step list or the route plan, followed each chain again from every step); the Engine's own evaluations and tries ask afresh
-Polestar.Engine.GetSection(i) -> { index, title, skill, skillLine, from, to, rank, state } | nil   -- the skill range step i of a profession guide is under (GUIDE_FORMAT.md, "Sections"): title "First Aid 1-40" (the client's profession name), state "done" (the player's skill reached `to`), "current" (the first range it has not) or "ahead"; the view's `section`. The steps of a done range are done unless one trains a rank the player lacks, and a range's counted collect/buy goals ask for their count less what its `craft … until` goals would have used from `from` to the skill (Own.needOf)
-Polestar.Engine.Next() / Prev() / Goto(i)    -- look at another step; changes nothing (Goto un-skips its target)
-Polestar.Engine.Skip() -> stepIndex         -- skip the step shown, saved; fires PLAYER_SKIPPED_STEP
-Polestar.Engine.Unskip(i) -> bool           -- undo a skip
-Polestar.Engine.SkipUpTo(i) -> n             -- party sync accepted: skip the open steps from the live one up to i (ticks, skips kept); one undo of the first takes all back
-Polestar.Engine.GetLiveStep() -> i | nil    -- the first open step, whatever step is shown
-Polestar.Engine.LevelTarget(level?) -> N, stepIndex, frac | nil   -- the first `level N` goal from the step shown for this character (step `only`/`when`, goal `only`; skips left out) with N above `level` (default: the character's), or a point inside that level (`frac`) not reached yet; QoL's XP bar mark
-Polestar.Engine.KeptItems() -> { [itemID] = stepIndex }   -- items the active guide still needs in the bags (see "Items kept for later"); built once per evaluation, read only
-Polestar.Engine.StartGate(id) -> gate | nil -- a Class guide this character cannot start yet: { level } or { pre, preTitle }, with giver, map (see "Not yet available")
-Polestar.Engine.AwayStart(id) -> away | nil -- another race's starting zone the player has not reached: { races, zone, zoneName } (see "Another race's starting zone")
-Polestar.Engine.GoalDone(stepIndex, goalIndex) -> bool     -- the goal is done (live state, arrival or check-off); Nav/Walk.lua's FollowsGoto asks it of a guide `goto`
-Polestar.Engine.ToggleGoal(stepIndex, goalIndex) -> bool   -- tick any goal but a note done, or clear its check-off
-Polestar.Engine.SkipGoal(stepIndex, goalIndex) -> bool     -- skip an optional goal, or bring it back
-Polestar.Engine.SkipQuest(questID, on) -> bool               -- skip a quest and what follows from it, in every guide; on = false brings it back
-Polestar.Engine.IsQuestSkipped(questID) -> bool
-Polestar.Engine.SkipLoses(questID?) -> { { id, title }, ... } | nil   -- the open accepts of this guide (other quests, other steps) that skipping questID, or with none the live step, would leave out; tried on the saved state and put back (see "Quests the player skipped")
-Polestar.Engine.SkippedOut() -> { step, title } | nil   -- with no live step, the player's step skip that left the rest of the guide out (see "Quests the player skipped")
-Polestar.Engine.AcceptGate(stepIndex, goalIndex) -> { level, short, needs = { text, ... } } | nil   -- what the game asks before it offers an accept (its tooltip's Level and Needs lines, #1247): the quest's minimum level above 1 (`short`: the character is below it) and, until the quest is taken or done, the prerequisites not handed in yet (each missing `preAll` by name; a `pre` list none of which is done as one "A or B" entry; a child quest's `parent` while it is neither in the log nor handed in, "X in your quest log"); from the compiled goal, else from the quest database when it is loaded (never loads it); nil for a goal that is no accept or one with nothing known
-Polestar.Engine.LostQuestion() -> questID, title | nil      -- a quest the route had passed that left the log, held for the player's answer (see "Quests that leave the log")
-Polestar.Engine.AnswerLost(questID, "back" | "skip")        -- go back to its giver, or skip it and what follows (SkipQuest)
-Polestar.Engine.AimGoal(stepIndex, goalIndex) -> bool[, "accept", title]  -- lead the arrow to a goal of the current step (a click on its line, on the step's header for the header group's first open goal, or on its map pin: #1653, so the arrow keeps its spots); a goal whose quest waits for its accept in the step leaves the arrow on that accept: false, "accept", the quest's title (the window says "Take <quest> first")
-Polestar.Engine.GetAlong() -> { { index, title, untilStep?, goals = { goal view, ... } }, ... }  -- open goals of along steps behind the live step; untilStep: an `along until` step's labelled step
-Polestar.Engine.AimAlong(stepIndex, goalIndex) -> bool     -- lead the arrow to one of them (row click); holds while it is listed
-Polestar.Engine.GetWaypoint() -> waypoint | nil
-Polestar.Engine.GetProgress() -> doneSteps, totalSteps
-Polestar.Engine.ProgressSoon(fn) -> doneSteps, totalSteps | nil   -- the same count for the guide window's bar without the frame's spike: kept for this evaluation, else nil and counted 40 steps a frame (none while an update is due; an evaluation half way starts it again), then fn(done, total), each fn once
-Polestar.Engine.StepGate(i) -> nil | 0 | k          -- step i applies (nil), is not for this character or gone (0), or its k-th `when` predicate is the first to fail; reads no goal
-Polestar.Engine.StepNumber(i) -> number, hidden     -- step i of the active guide as the player counts it (see "Steps the character has")
-Polestar.Engine.StepTotal() -> number               -- the steps the player sees
-Polestar.Engine.StepNumberOf(guide, i) -> number, hidden; Polestar.Engine.StepTotalOf(guide) -> number  -- the same for any guide
-Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who = { class, race, faction } (default: the player); party sync counts the steps both have
+PolestarPlus.Engine.GetGuide() -> guide | nil
+PolestarPlus.Engine.SetGuide(id)                -- persists CharState().guide, recomputes, fires GUIDE_CHANGED
+PolestarPlus.Engine.ReplaceSteps(id, steps) -> true | false, reason   -- PolestarPlus.API.ReplaceSteps: the guide takes `steps` in place, in its tab; done steps before the live step that the list leaves out stay in front (Own.stepsKept); ticks, skips, `when` outcomes and the view go with their steps by step key (Own.remap with the old steps' goals); the live step is found again, not placed afresh; GUIDE_CHANGED once while its tab is active
+PolestarPlus.Engine.GetStepIndex() -> i | nil
+PolestarPlus.Engine.GetStepCount() -> n
+PolestarPlus.Engine.GetStepView(i, shared?) -> view | nil   -- built afresh; shared = true for a reader that never writes into the view: one view per step for every such reader of the same moment (the same frame and ns.Moment(): no timer, script, game event or message since, no Engine.RequestUpdate; the same evaluation and guide). QoL.CurrentStep, the map layers, the quest log's room, Gossip, Up next, the hand-off and party share it; the guide window, which keeps its view, does not. Every view of one such moment, shared or not, works each quest's prerequisite chain out once (Own.momentComing, #2827: a reader of every step, the step list or the route plan, followed each chain again from every step); the Engine's own evaluations and tries ask afresh
+PolestarPlus.Engine.GetSection(i) -> { index, title, skill, skillLine, from, to, rank, state } | nil   -- the skill range step i of a profession guide is under (GUIDE_FORMAT.md, "Sections"): title "First Aid 1-40" (the client's profession name), state "done" (the player's skill reached `to`), "current" (the first range it has not) or "ahead"; the view's `section`. The steps of a done range are done unless one trains a rank the player lacks, and a range's counted collect/buy goals ask for their count less what its `craft … until` goals would have used from `from` to the skill (Own.needOf)
+PolestarPlus.Engine.Next() / Prev() / Goto(i)    -- look at another step; changes nothing (Goto un-skips its target)
+PolestarPlus.Engine.Skip() -> stepIndex         -- skip the step shown, saved; fires PLAYER_SKIPPED_STEP
+PolestarPlus.Engine.Unskip(i) -> bool           -- undo a skip
+PolestarPlus.Engine.SkipUpTo(i) -> n             -- party sync accepted: skip the open steps from the live one up to i (ticks, skips kept); one undo of the first takes all back
+PolestarPlus.Engine.GetLiveStep() -> i | nil    -- the first open step, whatever step is shown
+PolestarPlus.Engine.LevelTarget(level?) -> N, stepIndex, frac | nil   -- the first `level N` goal from the step shown for this character (step `only`/`when`, goal `only`; skips left out) with N above `level` (default: the character's), or a point inside that level (`frac`) not reached yet; QoL's XP bar mark
+PolestarPlus.Engine.KeptItems() -> { [itemID] = stepIndex }   -- items the active guide still needs in the bags (see "Items kept for later"); built once per evaluation, read only
+PolestarPlus.Engine.StartGate(id) -> gate | nil -- a Class guide this character cannot start yet: { level } or { pre, preTitle }, with giver, map (see "Not yet available")
+PolestarPlus.Engine.AwayStart(id) -> away | nil -- another race's starting zone the player has not reached: { races, zone, zoneName } (see "Another race's starting zone")
+PolestarPlus.Engine.GoalDone(stepIndex, goalIndex) -> bool     -- the goal is done (live state, arrival or check-off); Nav/Walk.lua's FollowsGoto asks it of a guide `goto`
+PolestarPlus.Engine.ToggleGoal(stepIndex, goalIndex) -> bool   -- tick any goal but a note done, or clear its check-off
+PolestarPlus.Engine.SkipGoal(stepIndex, goalIndex) -> bool     -- skip an optional goal, or bring it back
+PolestarPlus.Engine.SkipQuest(questID, on) -> bool               -- skip a quest and what follows from it, in every guide; on = false brings it back
+PolestarPlus.Engine.IsQuestSkipped(questID) -> bool
+PolestarPlus.Engine.SkipLoses(questID?) -> { { id, title }, ... } | nil   -- the open accepts of this guide (other quests, other steps) that skipping questID, or with none the live step, would leave out; tried on the saved state and put back (see "Quests the player skipped")
+PolestarPlus.Engine.SkippedOut() -> { step, title } | nil   -- with no live step, the player's step skip that left the rest of the guide out (see "Quests the player skipped")
+PolestarPlus.Engine.AcceptGate(stepIndex, goalIndex) -> { level, short, needs = { text, ... } } | nil   -- what the game asks before it offers an accept (its tooltip's Level and Needs lines, #1247): the quest's minimum level above 1 (`short`: the character is below it) and, until the quest is taken or done, the prerequisites not handed in yet (each missing `preAll` by name; a `pre` list none of which is done as one "A or B" entry; a child quest's `parent` while it is neither in the log nor handed in, "X in your quest log"); from the compiled goal, else from the quest database when it is loaded (never loads it); nil for a goal that is no accept or one with nothing known
+PolestarPlus.Engine.LostQuestion() -> questID, title | nil      -- a quest the route had passed that left the log, held for the player's answer (see "Quests that leave the log")
+PolestarPlus.Engine.AnswerLost(questID, "back" | "skip")        -- go back to its giver, or skip it and what follows (SkipQuest)
+PolestarPlus.Engine.AimGoal(stepIndex, goalIndex) -> bool[, "accept", title]  -- lead the arrow to a goal of the current step (a click on its line, on the step's header for the header group's first open goal, or on its map pin: #1653, so the arrow keeps its spots); a goal whose quest waits for its accept in the step leaves the arrow on that accept: false, "accept", the quest's title (the window says "Take <quest> first")
+PolestarPlus.Engine.GetAlong() -> { { index, title, untilStep?, goals = { goal view, ... } }, ... }  -- open goals of along steps behind the live step; untilStep: an `along until` step's labelled step
+PolestarPlus.Engine.AimAlong(stepIndex, goalIndex) -> bool     -- lead the arrow to one of them (row click); holds while it is listed
+PolestarPlus.Engine.GetWaypoint() -> waypoint | nil
+PolestarPlus.Engine.GetProgress() -> doneSteps, totalSteps
+PolestarPlus.Engine.ProgressSoon(fn) -> doneSteps, totalSteps | nil   -- the same count for the guide window's bar without the frame's spike: kept for this evaluation, else nil and counted 40 steps a frame (none while an update is due; an evaluation half way starts it again), then fn(done, total), each fn once
+PolestarPlus.Engine.StepGate(i) -> nil | 0 | k          -- step i applies (nil), is not for this character or gone (0), or its k-th `when` predicate is the first to fail; reads no goal
+PolestarPlus.Engine.StepNumber(i) -> number, hidden     -- step i of the active guide as the player counts it (see "Steps the character has")
+PolestarPlus.Engine.StepTotal() -> number               -- the steps the player sees
+PolestarPlus.Engine.StepNumberOf(guide, i) -> number, hidden; PolestarPlus.Engine.StepTotalOf(guide) -> number  -- the same for any guide
+PolestarPlus.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who = { class, race, faction } (default: the player); party sync counts the steps both have
 ```
 
 #### Smart logic
@@ -1912,20 +1912,20 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   (from `train <Profession>`, `train class`, `buy … nearest`, `vendor nearest`, `sethome nearest`; see GUIDE_FORMAT;
   `skill … nearest` gives places with no `npc`: the step's gotos, #2529).
   The Engine filters by the character's faction (and races/classes when given),
-  then picks the cheapest by `Polestar.Nav.EstimateTravel(from, to)` seconds when
+  then picks the cheapest by `PolestarPlus.Nav.EstimateTravel(from, to)` seconds when
   Nav provides it, else world distance on the same continent with a large penalty
   across continents. A candidate in a zone whose level range (`Maps.GetZoneLevels`)
   starts more than 10 levels above the character comes after every other
   choice, other continents included. A `train class` goal carries its step's zone
   (`zone`, a uiMapID): when that map has a candidate for the character, every
   candidate off it comes after all of the map's, unless it stands within 100 yards of the
-  player, so the step's town wins wherever the step comes up (#1357). Only Polestar's own packs rank by that zone (an id
-  reserved for Polestar): Guides' `Own.trainZones` lists a community pack's or an imported guide's `train class` goals
+  player, so the step's town wins wherever the step comes up (#1357). Only PolestarPlus's own packs rank by that zone (an id
+  reserved for PolestarPlus): Guides' `Own.trainZones` lists a community pack's or an imported guide's `train class` goals
   in `Guides.AnyTrainer` as their steps come in, since those can't know the player's race, and they go to the nearest
   trainer. The goal keeps its zone as written (a shared string carries it, #1364). It re-picks on step start, zone change and landing, never per
   frame. In a tab behind the one shown, a goal (a gathering area's aside) is ranked by distance alone, without the
   route plans; once that tab is the one shown it is ranked again in full. The goal view then carries the chosen `npc`, `npcName`, `map`, `x`, `y`,
-  `f`, plus `alternatives = n`; `Polestar.Engine.CycleCandidate(stepIndex, goalIndex)`
+  `f`, plus `alternatives = n`; `PolestarPlus.Engine.CycleCandidate(stepIndex, goalIndex)`
   moves to the next-best one. Profession `train` goals are done when the
   profession's max rank reaches that rank's cap (75/150/225/300), so a trainer
   anywhere counts. `train class` is done on a spell learned at a candidate
@@ -2071,8 +2071,8 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
 - **Class-training reminder.** Class trainers ship in the core:
   `Core/ClassTrainers.lua` (generated by `forge data trainers`,
   one trainer per town and class, with the Era frames of their maps) calls
-  `Polestar.RegisterClassTrainers({ { npc, npcName, map, x, y, f, faction, classes }, ... })`,
-  then `Polestar.RegisterClassTrainerIds({ WARRIOR = { npcId, ... }, ... })`
+  `PolestarPlus.RegisterClassTrainers({ { npc, npcName, map, x, y, f, faction, classes }, ... })`,
+  then `PolestarPlus.RegisterClassTrainerIds({ WARRIOR = { npcId, ... }, ... })`
   with every class trainer in `trainers.json`, not only one per town.
   `Engine.NearestClassTrainer()` returns the best one for the character (same
   ranking as candidate goals) or nil; `Engine.IsClassTrainer(npc)` whether an
@@ -2153,7 +2153,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   of Lordaeron the Horde's, The Hall of Thanes and the Stockade the Alliance's, which also keeps such a
   dungeon out of `Engine.ChooseDungeon`'s Run, `Engine.GuideDungeons`, the hub's For your level
   (`Dungeons.EnemyCapital`) and the dungeon heads-up (`UI.DungeonToast.Candidates`); none holds while `ns.dungeonRoute` is off),
-  Polestar's gear advice on an item (`Own.isUpgrade`: `Gear.IsUpgrade`,
+  PolestarPlus's gear advice on an item (`Own.isUpgrade`: `Gear.IsUpgrade`,
   counted as an upgrade when the advice is off or cannot judge the item), a
   profession's rank (`Compat.GetSkillRank` by skill line, else by name; not
   learned is 0), and an item or spell on cooldown (`Own.onCooldown`: longer
@@ -2455,7 +2455,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   for the character's faction or neutral, and its class, that Nav does not
   know, once a flight map has opened on that continent for the character,
   `flags.taxiSeen`, below; on another, none: one not known there may have
-  been learnt before Polestar ran, #1795) within the
+  been learnt before PolestarPlus ran, #1795) within the
   radius is a line of its own, kind "flight": "Learn the flight path at
   Thelsamar" (the node's name in the client's language before the comma),
   under it the later step whose `getfp` learns it ("Step 25"), else "Flight
@@ -2473,7 +2473,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   flight master (`Own.fpKnown`), as an early pick-up does; the live step stays.
   Gathering spots (0.4.0; `behavior.whileHereGather`, off by default,
   Options' "Gathering spots"; `Core/Gather.lua` with the data of
-  `Core/GatherData.lua`, `node tools/polestar.js profession gathering spots`:
+  `Core/GatherData.lua`, `node tools/polestarplus.js profession gathering spots`:
   each herb, ore and fishing pool kind's spawns, points within 40 yd one spot,
   and the skill it asks): within the radius, a spot where a node the character
   gathers at its skill (Herbalism, Mining, Fishing) can spawn is a line of kind
@@ -2486,7 +2486,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   GameObject GUID's entry id: `Gather.UpNow`), and its view carries `tracking`
   (the panel's "Tracking is on" chip) while the minimap tracks that
   profession's nodes (`C_Minimap.GetTrackingInfo`, Find Herbs 2383, Find
-  Minerals 2580); Polestar never changes the tracking nor the Interact Key's
+  Minerals 2580); PolestarPlus never changes the tracking nor the Interact Key's
   settings. Candidates: one per kind with spots on the continent
   (`Own.hereGather`, `Own.hereGatherOf` kept across builds: a dismiss mutes the
   kind around here, twice for the zone); its goal, a `gather` of its own (no
@@ -2632,7 +2632,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   `GetQuestIndexForTimer`, else `C_QuestLog.GetTimeAllowed` total less
   elapsed, ready quests included: the hand-in is timed too), else the
   accept's server time plus the `limit` of the guide's accept, else of the
-  quest database (`QuestDB.TimeLimit`: Polestar_QuestDB's 20th quest field,
+  quest database (`QuestDB.TimeLimit`: PolestarPlus_QuestDB's 20th quest field,
   quests.json's `limit`; 0.3.7) (`CharState().timedAccepts`); each deadline only moves earlier. A chat line
   and a Master-channel sound at 5 and 1 minutes left and when the quest
   fails (`qol.questTimerAlerts`); the shown step's turn-in of the quest (else
@@ -2786,12 +2786,12 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   a skip (Fitz, #741: a giver the server lacks would otherwise take the quest
   and its later steps out of the guide): the accept stays open, the focus and
   the arrow stay on that giver, and its view's `noticeText` reads "Not
-  offered by <giver>? Report it with /polestar" (`Own.notListed`, for the
+  offered by <giver>? Report it with /polestarplus" (`Own.notListed`, for the
   session, until that giver's window lists the quest or it is taken; never
   saved). From a gossip window with a chat option (`Compat.GossipHasChat`:
   an option whose icon is not the goods, training, bind or flight one) it
   reads "Not in <giver>'s quest list: try a chat option, or report it with
-  /polestar if none offers it": the quest can sit behind that option (Sovik
+  /polestarplus if none offers it": the quest can sit behind that option (Sovik
   gives Chief Engineer Scooty only from his, #1762), and the quest's detail
   window opened from it clears the line. The player can still skip it (Skip
   this quest). Nor is a refusal
@@ -2861,7 +2861,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   with Undo the skip (`Engine.Unskip`) and Choose a guide; taking that
   step's quests by hand brings the rest back too (#1372). A leveling guide
   skipped to its end finishes, hands off and asks as before. With no step
-  open, the guide menu's Skip this step is off and `/polestar skip` says
+  open, the guide menu's Skip this step is off and `/polestarplus skip` says
   there is nothing to skip.
 - **Quests that leave the log** after the route has passed their accept
   (abandoned, failed): the live step does not jump back to the giver
@@ -2959,7 +2959,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   and each once.
   The guide window's banner says so on the live step ("Quest log full …",
   dismissed per step) and its Make room opens `UI/QuestRoom.lua`
-  (`/polestar questlog`, `SHOW_QUEST_ROOM`; also the guide window menu's
+  (`/polestarplus questlog`, `SHOW_QUEST_ROOM`; also the guide window menu's
   "Clean up quest log (N)", shown while `Unneeded()` lists any, and the
   button under Questing > Quests > Tooltips and quest log): the unneeded
   quests, each with its reason and
@@ -3060,7 +3060,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   another race's start of their own faction (`Guides.OtherStart`: a Leveling
   guide from level 1 with `races` they are not, their faction, their class;
   the one exception to `Guides.GuideMatches`, and no other race-locked guide
-  is one). Polestar does not guide them there: while the player is outside the
+  is one). PolestarPlus does not guide them there: while the player is outside the
   guide's `zone` and nothing of it is played (as above), `Engine.AwayStart(id)`
   gives `{ races, zone, zoneName }` and the guide window shows "Another race's
   starting zone" with where to make their own way to and that the class
@@ -3086,7 +3086,7 @@ Polestar.Engine.StepHiddenFor(step, who?) -> bool  -- no step of its own for who
   (clustered item droppers; `faction` is zone safety; `rate` is the items a
   looted kill yields; no `npc`). Among the spots the character's faction may
   use, the Engine drops those whose weakest mobs (`lvl.min`) are 2+ levels
-  above the player (`Own.TOO_HIGH`, the route rule; Polestar 0.4.4, #3661),
+  above the player (`Own.TOO_HIGH`, the route rule; PolestarPlus 0.4.4, #3661),
   unless every spot is: then it keeps them all and ranks the smallest level
   gap first. Spots rank (after the continent tier, as for other candidates)
   by travel seconds plus farm seconds `missing / (rate * killsPerMinute) * 60`,
@@ -3146,7 +3146,7 @@ numbers are counted again on every answer (`Own.dungeonGen`).
 A travel step holds, for the character, nothing open but gotos and a `fly`
 (a flight step: the walk to a flight master and the flight) or gotos alone
 (a walk): it is a way to the work after it (#1191, #1212; `Own.transitKind`).
-With the travel planner leading on Polestar's own arrow (`nav.travel` and
+With the travel planner leading on PolestarPlus's own arrow (`nav.travel` and
 `nav.arrow` on, not TomTom's arrow, not handed off; `Own.plannerFlies`) and the flight's end
 a node the character knows (`Nav.GetTaxiNode`, `Nav.GetKnownTaxiNodes`):
 
@@ -3236,7 +3236,7 @@ map are as written, so no step moves. With the planner leading
 
 Planner off, TomTom's arrow or a hand-off: the step leads as written, except that a flight to a landing the
 character never learned leads there as travel ("Go to") when the way is handed to Shortest Path Forever too, as
-with Polestar's arrow on or off (#4192): the hand-off then plans its own way to the landing (`Own.travelsToLanding`).
+with PolestarPlus's arrow on or off (#4192): the hand-off then plans its own way to the landing (`Own.travelsToLanding`).
 
 #### Steps of places only are vias
 
@@ -3408,18 +3408,18 @@ carry `pitch`, `pros`, `cons` (see GUIDE_FORMAT). `next <id> when ...` adds
 `nextChoices` then lists the options even when there is one.
 
 ```lua
-Polestar.Engine.GetRouteChoice(fromId) -> { from, fromTitle, recommended, chosen, joinsAt,
+PolestarPlus.Engine.GetRouteChoice(fromId) -> { from, fromTitle, recommended, chosen, joinsAt,
     options = { { id, title, zoneName, minLevel, maxLevel, pitch, pros, cons, seconds,
                   quests, steps, recommended, chosen, outleveled, open, experimental,
                   newInForever, thenId, thenGuideTitle, thenLevel, detour }, ... } } | nil
-Polestar.Engine.ChooseRoute(fromId, toId) -> bool, why -- remembers, loads, fires ROUTE_CHOSEN; an experimental
+PolestarPlus.Engine.ChooseRoute(fromId, toId) -> bool, why -- remembers, loads, fires ROUTE_CHOSEN; an experimental
                                                     -- offer's pack switched on first (why: its load failed)
-Polestar.Engine.PendingRouteChoice() -> fromId | nil -- the active tab's finished guide waiting for a choice
-Polestar.Engine.RouteChoiceFor(id) -> fromId | nil  -- the choice that offers guide `id` to this character
-Polestar.Engine.RouteOffered(fromId, toId) -> bool  -- fromId's `next` names toId and its `when`, if any, holds now
-Polestar.Engine.NextGuide(fromId) -> id | nil       -- where the hand-off goes now; nil: none offered, or the player chooses
-Polestar.Engine.OfferRouteChoice() -> fromId | nil  -- /polestar path: fires ROUTE_CHOICE
-Polestar.Engine.GuideFocus(id) -> x, y | nil       -- live-frame percent of where the guide is for this character, for the
+PolestarPlus.Engine.PendingRouteChoice() -> fromId | nil -- the active tab's finished guide waiting for a choice
+PolestarPlus.Engine.RouteChoiceFor(id) -> fromId | nil  -- the choice that offers guide `id` to this character
+PolestarPlus.Engine.RouteOffered(fromId, toId) -> bool  -- fromId's `next` names toId and its `when`, if any, holds now
+PolestarPlus.Engine.NextGuide(fromId) -> id | nil       -- where the hand-off goes now; nil: none offered, or the player chooses
+PolestarPlus.Engine.OfferRouteChoice() -> fromId | nil  -- /polestarplus path: fires ROUTE_CHOICE
+PolestarPlus.Engine.GuideFocus(id) -> x, y | nil       -- live-frame percent of where the guide is for this character, for the
                                                     -- guide menu's zone art: open in a tab and unfinished, the current
                                                     -- step's first goal on the guide's zone map (`zone`); else (or when
                                                     -- that step is elsewhere) its first goal on it: a route option's focusX/Y
@@ -3442,7 +3442,7 @@ Polestar.Engine.GuideFocus(id) -> x, y | nil       -- live-frame percent of wher
   lines never count) and `thenLevel` the level it takes the character to.
   `newInForever`: most of its quests are Forever's own (`NewQuests.IsNew`).
 - **Experimental offers** (`experimental`): an option that is one of
-  Polestar's experimental guides (`Guides.ExperimentalOffer`). While its pack
+  PolestarPlus's experimental guides (`Guides.ExperimentalOffer`). While its pack
   is off it comes from the experimental index (`Guides.Experimental`, offered
   only while `Guides.ExperimentalLoadable`), and either way its card reads
   its whole route from the index: levels to `topLevel`, `quests` of every
@@ -3488,11 +3488,11 @@ Polestar.Engine.GuideFocus(id) -> x, y | nil       -- live-frame percent of wher
   hand-in plan (`Core/RoutePlan.lua`) treats a guide with a conditional
   option like a choice not made yet, unless the remembered choice is an
   unconditional option.
-- **UI** (`UI/RouteChoice.lua`, frame `PolestarRouteChoice`): one card per
+- **UI** (`UI/RouteChoice.lua`, frame `PolestarPlusRouteChoice`): one card per
   option. Each card opens on the zone's art (`UI.ZoneArt`, below) framed on
   `focusX/focusY` (where the route starts), lightly desaturated, inset in its
   own hairline, with the zone's name on it and the ∞ mark after the name for
-  a zone that is mostly Forever's own (`newInForever`). Polestar ships no zone
+  a zone that is mostly Forever's own (`newInForever`). PolestarPlus ships no zone
   art; without the API or art for the map, a stretch of the night band stands
   in. Under the art one line of facts: levels (in text), travel time and
   quest count. Then the chips (the state, "New in Forever"), the pitch, and
@@ -3505,15 +3505,15 @@ Polestar.Engine.GuideFocus(id) -> x, y | nil       -- live-frame percent of wher
   waits out combat. The guide window's completed state and the out-levelled
   banner open it when a choice applies; Options → Guide → Automation →
   "Where to level next".
-  `POLESTAR_CLIENT_ART=<folder>` lets `preview` draw real map art from a local
+  `POLESTARPLUS_CLIENT_ART=<folder>` lets `preview` draw real map art from a local
   cache of decoded client tiles (base and overlay tiles, `maps.json` with each
   map's `artID`); those renders go to `<folder>/preview/`, never into `docs/`.
 
 #### End of a leveling guide
 
 ```lua
-Polestar.Engine.GuideEnded(id) -> bool       -- the player reached the end of leveling guide `id` (this character)
-Polestar.Engine.StartNext(fromId) -> bool    -- the guide after fromId (NextGuide) in fromId's tab, as the hand-off;
+PolestarPlus.Engine.GuideEnded(id) -> bool       -- the player reached the end of leveling guide `id` (this character)
+PolestarPlus.Engine.StartNext(fromId) -> bool    -- the guide after fromId (NextGuide) in fromId's tab, as the hand-off;
                                              -- false with none or a route choice to make first
 ```
 
@@ -3597,7 +3597,7 @@ and both of its values start on `"ask"`.
   quests done (`GUIDES_END_HISTORY`).
 - **Ask:** no hand-off by itself (the catch-up still passes guides done
   whole); `GUIDE_END` fires after the evaluation and the guide-end window
-  (`UI/GuideEnd.lua`, frame `PolestarGuideEnd`) says "You've completed
+  (`UI/GuideEnd.lua`, frame `PolestarPlusGuideEnd`) says "You've completed
   <guide>" or "You've reached the end of <guide>" with the open steps left,
   and names the next guide, with where the character stands against its
   levels under it (`GE.Standing`: "Level 40.9: right on time" from a level
@@ -3649,15 +3649,15 @@ and both of its values start on `"ask"`.
 #### Tabs (several guides at once)
 
 ```lua
-Polestar.Engine.GetTabs([counts]) -> { { guideId, title, category, stepIndex, stepCount, done, total, complete }, ... }, activeIndex
+PolestarPlus.Engine.GetTabs([counts]) -> { { guideId, title, category, stepIndex, stepCount, done, total, complete }, ... }, activeIndex
                                      -- done, total only with counts (the done rules over each tab's steps: the tab tooltip, the guide menu)
-Polestar.Engine.OpenTab(guideId [, activate])  -> index   -- already open: just activates it (when activate ~= false)
-Polestar.Engine.CloseTab(index [, quiet])                  -- the last tab may be closed (no guide); quiet: Polestar's own close
-Polestar.Engine.ReloadTab(guideId) -> index | nil          -- the guide registered anew under its open tab's id takes that tab in place: placed afresh, one evaluation
-Polestar.Engine.ClosedTabs() -> { { guideId, title, at }, ... }   -- newest first, registered and not open
-Polestar.Engine.ReopenClosedTab([guideId]) -> index | nil -- the last closed (or guideId's), at its old place, active
-Polestar.Engine.SelectTab(index)
-Polestar.Engine.MoveTab(from, to)
+PolestarPlus.Engine.OpenTab(guideId [, activate])  -> index   -- already open: just activates it (when activate ~= false)
+PolestarPlus.Engine.CloseTab(index [, quiet])                  -- the last tab may be closed (no guide); quiet: PolestarPlus's own close
+PolestarPlus.Engine.ReloadTab(guideId) -> index | nil          -- the guide registered anew under its open tab's id takes that tab in place: placed afresh, one evaluation
+PolestarPlus.Engine.ClosedTabs() -> { { guideId, title, at }, ... }   -- newest first, registered and not open
+PolestarPlus.Engine.ReopenClosedTab([guideId]) -> index | nil -- the last closed (or guideId's), at its old place, active
+PolestarPlus.Engine.SelectTab(index)
+PolestarPlus.Engine.MoveTab(from, to)
 ```
 
 Up to 6 tabs per character, persisted as `CharState().tabs = { guideId, ... }` and
@@ -3696,11 +3696,11 @@ list and opens it as a reload restores a saved tab: at the step the player
 was looking at (`Own.takeClosed`, the pin carried by `checkShape` to the
 steps as planned now), placed from the quest log. Ticks and skips are per
 guide and never went with the tab.
-`CloseTab(index, true)` is Polestar closing a tab it is done with (a finished
+`CloseTab(index, true)` is PolestarPlus closing a tab it is done with (a finished
 dungeon pick-up or class guide, a generated Lookup guide reopening rebuilt):
 not kept, no `TAB_CLOSED`. The guide window offers "Closed <guide> · Reopen"
 for 10 seconds (also with no tab left); its menu and the tab menu have
-"Reopen closed tab"; `/polestar reopen` and the `POLESTAR_REOPEN_TAB` binding
+"Reopen closed tab"; `/polestarplus reopen` and the `POLESTARPLUS_REOPEN_TAB` binding
 reopen the last one; the guide menu's Recent leads with Recently closed.
 
 Step view (render-ready; the UI never re-derives status):
@@ -3768,7 +3768,7 @@ each goal):
   The row and the arrow's label only: the goto completes as before.
 
 Placement: when a tab loads a guide (login and reload, `SetGuide`/`OpenTab`,
-auto-chaining to `next`, `/polestar reset`), the evaluations until the quest
+auto-chaining to `next`, `/polestarplus reset`), the evaluations until the quest
 log is readable (the first `QUEST_LOG_UPDATE` of the session), at most 10 s,
 and ended early by the player's own Next/Prev/Skip/Goto or check-off, place
 it from the quest log (a Class guide not yet available is not placed: it
@@ -3990,7 +3990,7 @@ that window (`CloseQuest`, `C_GossipInfo.CloseGossip`) on the next frame when
 it shows nothing the guide takes: no `accept` goal not yet taken, no quest in
 the log with a `turnin` goal, no `direct` goal, in the live step,
 whatever the automation settings. Only the first quest or gossip
-window at the same NPC within 2 seconds of Polestar's accept or turn-in
+window at the same NPC within 2 seconds of PolestarPlus's accept or turn-in
 counts; a later window, one at another NPC or one the player opens from a
 list stays. Never in combat, with Shift held, on a progress or reward
 window, or on a gossip window with options of its own (a vendor, trainer or
@@ -4001,8 +4001,8 @@ With `behavior.spokenDelay` on (the default; Options, Integrations, Spoken,
 shown and honoured only while Spoken Quests is installed) each quest or
 gossip window waits 200 ms before automation acts on it, and `QoL/Rewards.lua`'s reward pick waits the same
 (`Automation.Delay`). Spoken Quests records a quest page in its own handler of
-the event that opened the window; it loads after Polestar, so an accept made
-in Polestar's handler leaves it nothing to record and the page is never read.
+the event that opened the window; it loads after PolestarPlus, so an accept made
+in PolestarPlus's handler leaves it nothing to record and the page is never read.
 Everything is decided when the wait ends, so Shift held then skips the action.
 A newer window replaces the wait, and only a close of its own kind drops it:
 `QUEST_FINISHED` for a quest window, `GOSSIP_CLOSED` for a gossip window, since
@@ -4013,9 +4013,9 @@ come after the quest window it opened. The test is the events, not
 ## Theme — used by UI and Nav
 
 ```lua
-Polestar.Theme.Accent() -> r, g, b
-Polestar.Theme.ClassColor(classFile) -> r, g, b | nil     -- the client's colour for a class file; nil: the player's class
-Polestar.Theme.Color(name) -> r, g, b, a
+PolestarPlus.Theme.Accent() -> r, g, b
+PolestarPlus.Theme.ClassColor(classFile) -> r, g, b | nil     -- the client's colour for a class file; nil: the player's class
+PolestarPlus.Theme.Color(name) -> r, g, b, a
    -- grounds "bg","panel","panelAlt","sidebar","footer","sky"; text "text","textDim","textMuted";
    -- "accent","ink" (hairlines/washes),"star","shade" (wells, text shadows, art fades),
    -- "scrim" (dark grounds on zone art),"onAccent" (text on accent fills),"shadow";
@@ -4023,61 +4023,61 @@ Polestar.Theme.Color(name) -> r, g, b, a
    -- "dungeon" (dungeon and raid entrances); "mapUnexplored" (tint multiplied onto unexplored
    -- world map overlays: game art, the same in every scheme, outside the legibility guard);
    -- "discord" (Discord's Blurple, on its own mark only, outside the legibility guard)
-Polestar.Theme.Wash(role) -> r, g, b, a     -- ink at the role's alpha: "border","divider","hover",
+PolestarPlus.Theme.Wash(role) -> r, g, b, a     -- ink at the role's alpha: "border","divider","hover",
    -- "selected","progress","track","toggle" (the off switch's edge),"box","thumb","swatch","chip","watermark","mover"
-Polestar.Theme.SwitchColors(on, hover, enabled) -> { track, edge, knob, contact = { r, g, b }, shadow = { r, g, b, a } }
+PolestarPlus.Theme.SwitchColors(on, hover, enabled) -> { track, edge, knob, contact = { r, g, b }, shadow = { r, g, b, a } }
    -- the settings switch's colours for one state (W.Toggle, W.Switch); disabled: hueless; contact: the track where
    -- the knob's shadow meets the knob (what an on knob is read against; tests hold it and the off knob to 3:1)
-Polestar.Theme.Hex(name) -> "ffrrggbb"     -- for |c escapes
-Polestar.Theme.TipColor(name) -> r, g, b   -- name's colour for a line on the game's tooltip: as it is where it reads
+PolestarPlus.Theme.Hex(name) -> "ffrrggbb"     -- for |c escapes
+PolestarPlus.Theme.TipColor(name) -> r, g, b   -- name's colour for a line on the game's tooltip: as it is where it reads
    -- at 4.5:1 on the tooltip's dark ground (Theme.TIP_GROUND), else (a light look's ink) moved toward the look's
    -- paper until it does; W.Tooltip's lines and Gear's item tooltip lines take it
-Polestar.Theme.Palette() -> { name = { r, g, b, a }, ..., scheme = key }  -- resolved, read-only
-Polestar.Theme.SchemeKey() -> "dusk" | "night" | "graphite" | "ellesmere"
-Polestar.Theme.Band(parent, layer, sub) -> sky texture  -- the night-sky band (sky mask + stars)
-Polestar.Theme.GroundAlpha() -> a          -- ui.bgOpacity, every Polestar window's ground
-Polestar.Theme.Font(fontString, role)     -- role: "hero","display","title","heading","body","label","note","small","number","caption","goal","name","mono"
-Polestar.Theme.FontSpec(role) -> path, size, flags
-Polestar.Theme.SetOutline(fontString, on)   -- true: OUTLINE, "thick": THICKOUTLINE, nil: follow ui.fontOutline
-Polestar.Theme.SetFontScale(fontString, k)  -- one string's own size against its role's (nil/1: the role's)
-Polestar.Theme.FontChoices() -> { { value, label, font = path }, ... }   -- the faces ui.font offers
-Polestar.Theme.FacePath(family, weight) -> path   -- "skin" resolves; weight "regular"|"medium"|"semibold"
-Polestar.Theme.OutlineFlags() -> "" | "OUTLINE" | "THICKOUTLINE"   -- ui.fontOutline
-Polestar.Theme.ShowsRim() -> bool         -- ui.rim
-Polestar.Theme.SUBJECTS                   -- the subject/status colours a player may set (ui.colors.<name>)
-Polestar.Theme.Skin(frame, kind)          -- "window","panel","inset","button","editbox","checkbox","dropdown","scrollbar","tab","close"
-Polestar.Theme.Media(name) -> texturePath -- e.g. "icon-accept", "check", "white", "glow"
-Polestar.Theme.SharpMedia(family, region, height) -> texturePath   -- "disc", "switch-edge", "switch-fill", "switch-focus"
+PolestarPlus.Theme.Palette() -> { name = { r, g, b, a }, ..., scheme = key }  -- resolved, read-only
+PolestarPlus.Theme.SchemeKey() -> "dusk" | "night" | "graphite" | "ellesmere"
+PolestarPlus.Theme.Band(parent, layer, sub) -> sky texture  -- the night-sky band (sky mask + stars)
+PolestarPlus.Theme.GroundAlpha() -> a          -- ui.bgOpacity, every PolestarPlus window's ground
+PolestarPlus.Theme.Font(fontString, role)     -- role: "hero","display","title","heading","body","label","note","small","number","caption","goal","name","mono"
+PolestarPlus.Theme.FontSpec(role) -> path, size, flags
+PolestarPlus.Theme.SetOutline(fontString, on)   -- true: OUTLINE, "thick": THICKOUTLINE, nil: follow ui.fontOutline
+PolestarPlus.Theme.SetFontScale(fontString, k)  -- one string's own size against its role's (nil/1: the role's)
+PolestarPlus.Theme.FontChoices() -> { { value, label, font = path }, ... }   -- the faces ui.font offers
+PolestarPlus.Theme.FacePath(family, weight) -> path   -- "skin" resolves; weight "regular"|"medium"|"semibold"
+PolestarPlus.Theme.OutlineFlags() -> "" | "OUTLINE" | "THICKOUTLINE"   -- ui.fontOutline
+PolestarPlus.Theme.ShowsRim() -> bool         -- ui.rim
+PolestarPlus.Theme.SUBJECTS                   -- the subject/status colours a player may set (ui.colors.<name>)
+PolestarPlus.Theme.Skin(frame, kind)          -- "window","panel","inset","button","editbox","checkbox","dropdown","scrollbar","tab","close"
+PolestarPlus.Theme.Media(name) -> texturePath -- e.g. "icon-accept", "check", "white", "glow"
+PolestarPlus.Theme.SharpMedia(family, region, height) -> texturePath   -- "disc", "switch-edge", "switch-fill", "switch-focus"
    -- (Media/UI <family>-16/-32/-64): the smallest at or above `height` (region units) on screen, so the client, which
    -- makes no mipmaps for addon textures, never shrinks one by two or more
-Polestar.Theme.PixelsPerUnit(region) -> n -- physical pixels per unit of the region's coordinate space
-Polestar.Widgets.Capsule(parent, w, h, art?, mode?) -> frame   -- a capsule from one disc's halves and middle column
+PolestarPlus.Theme.PixelsPerUnit(region) -> n -- physical pixels per unit of the region's coordinate space
+PolestarPlus.Widgets.Capsule(parent, w, h, art?, mode?) -> frame   -- a capsule from one disc's halves and middle column
    -- (no join, any width or alpha; :SetColor, :SetCapsule(w, h), :SetSpan(w)); mode "whole": the art at its own
    -- shape over the frame, "span": whole while square (a knob). W.Pill is the same.
-Polestar.Theme.OnChanged(fn, full)        -- fn() on any scheme/colour/font change; full: after a full refresh only, not a dragged slider's live repaint
-Polestar.Theme.LiveChanged() -> { [token] = true } | nil   -- while listeners hear a live repaint: the palette tokens it changed
-Polestar.Theme.IsEllesmere() -> bool   -- a UI suite's look is followed (EllesmereUI, or ErgoBars: the same contract)
-Polestar.Theme.SkinProvider() -> "EllesmereUI" | "ErgoBars" | nil   -- whose; named in the scheme, accent note and Integrations
-Polestar.Theme.SkinId() -> id             -- ui.skin as drawn: a registered skin that has not failed, else "polestar"
-Polestar.Theme.SkinKey() -> "polestar" | "halo" | "hearth" | "forever" | "blizzard" | "classic"   -- the built-in look SkinId() is drawn from
-Polestar.Theme.SkinChoices() -> { { value, text, addon?, desc?, author? }, ... }   -- built-ins, then registered skins (loads the installed skin addons first)
-Polestar.Theme.SchemeChoices() -> { { value, text, addon?, desc?, author? }, ... }
-Polestar.Theme.RegisterScheme(id, spec) / RegisterSkin(id, spec) -> ok, message   -- the Skin API (version 2), docs/skins/reference.md
-Polestar.Theme.API_VERSION, HasCapability(name), Capabilities(), SkinSurfaces(), SkinInfo(id), SchemeInfo(id), SkinScheme()
-Polestar.Theme.SkinVariants(id), SkinVariant(id), SkinToken(name), GuideParts(), TintArt(texture, r, g, b, a)
-Polestar.Theme.InstalledSkins(), LoadSkinAddon(id), LoadInstalledSkins()   -- skin addons that declare ## X-Polestar-Skin
-Polestar.Theme.SkinArrowStyle(), SkinMapIcons(), SkinMedia(name)   -- read by Nav/Arrow.lua, Nav/Pins.lua
-Polestar.Theme.SkinHook(surface, ...), SkinHookValue(surface, ...) -> ran, answer, SkinHooks(surface)   -- a module hands its frames to the skin in use
-Polestar.Theme.DrawSkinCard(frame, id, variant?, fit?), DrawSchemeCard(frame, id)   -- the Theme page's picker cards (Polestar_Options/Theme/SkinPicker.lua); fit: the whole window shrunk to a small frame (Install's look thumbnails), never the crop at the least legible scale
-Polestar.Theme.PaletteFor(id)
-Polestar.Theme.Metric(key, house) -> n   -- a size in the skin in use; `house` in the house style
-Polestar.Theme.House(key) -> token | nil   -- the house look's own (Theme/House.lua); nil in every other look
-Polestar.Theme.Icon(name) -> name        -- a glyph a skin draws its own way ("bug" -> "flag")
-Polestar.Theme.FontKey() -> "opensans" | "game" | "inter" | "fira"   -- ui.font, "skin" resolved
+PolestarPlus.Theme.OnChanged(fn, full)        -- fn() on any scheme/colour/font change; full: after a full refresh only, not a dragged slider's live repaint
+PolestarPlus.Theme.LiveChanged() -> { [token] = true } | nil   -- while listeners hear a live repaint: the palette tokens it changed
+PolestarPlus.Theme.IsEllesmere() -> bool   -- a UI suite's look is followed (EllesmereUI, or ErgoBars: the same contract)
+PolestarPlus.Theme.SkinProvider() -> "EllesmereUI" | "ErgoBars" | nil   -- whose; named in the scheme, accent note and Integrations
+PolestarPlus.Theme.SkinId() -> id             -- ui.skin as drawn: a registered skin that has not failed, else "polestarplus"
+PolestarPlus.Theme.SkinKey() -> "polestarplus" | "halo" | "hearth" | "forever" | "blizzard" | "classic"   -- the built-in look SkinId() is drawn from
+PolestarPlus.Theme.SkinChoices() -> { { value, text, addon?, desc?, author? }, ... }   -- built-ins, then registered skins (loads the installed skin addons first)
+PolestarPlus.Theme.SchemeChoices() -> { { value, text, addon?, desc?, author? }, ... }
+PolestarPlus.Theme.RegisterScheme(id, spec) / RegisterSkin(id, spec) -> ok, message   -- the Skin API (version 2), docs/skins/reference.md
+PolestarPlus.Theme.API_VERSION, HasCapability(name), Capabilities(), SkinSurfaces(), SkinInfo(id), SchemeInfo(id), SkinScheme()
+PolestarPlus.Theme.SkinVariants(id), SkinVariant(id), SkinToken(name), GuideParts(), TintArt(texture, r, g, b, a)
+PolestarPlus.Theme.InstalledSkins(), LoadSkinAddon(id), LoadInstalledSkins()   -- skin addons that declare ## X-PolestarPlus-Skin
+PolestarPlus.Theme.SkinArrowStyle(), SkinMapIcons(), SkinMedia(name)   -- read by Nav/Arrow.lua, Nav/Pins.lua
+PolestarPlus.Theme.SkinHook(surface, ...), SkinHookValue(surface, ...) -> ran, answer, SkinHooks(surface)   -- a module hands its frames to the skin in use
+PolestarPlus.Theme.DrawSkinCard(frame, id, variant?, fit?), DrawSchemeCard(frame, id)   -- the Theme page's picker cards (PolestarPlus_Options/Theme/SkinPicker.lua); fit: the whole window shrunk to a small frame (Install's look thumbnails), never the crop at the least legible scale
+PolestarPlus.Theme.PaletteFor(id)
+PolestarPlus.Theme.Metric(key, house) -> n   -- a size in the skin in use; `house` in the house style
+PolestarPlus.Theme.House(key) -> token | nil   -- the house look's own (Theme/House.lua); nil in every other look
+PolestarPlus.Theme.Icon(name) -> name        -- a glyph a skin draws its own way ("bug" -> "flag")
+PolestarPlus.Theme.FontKey() -> "opensans" | "game" | "inter" | "fira"   -- ui.font, "skin" resolved
 ```
 
 **The house look** (`Theme/House.lua`, loaded before `Theme/Theme.lua`):
-Polestar gold, the status and subject colours every look starts from
+PolestarPlus gold, the status and subject colours every look starts from
 (`SHARED`), the colour schemes (`SCHEMES`), the type ladder (`ROLES`) and
 the frame painters (`HOUSE_PAINT`, handed Theme.lua's paint helpers by
 `House.Bind` as Theme.lua loads). Theme.lua takes them as its own locals; the
@@ -4085,15 +4085,15 @@ Skin API fills the same tables. The house's sizes stay each module's own
 constants, read through `Theme.Metric(key, house)`. What the house look alone
 draws (the 0.3.8 glow-up, docs/DESIGN.md "The House Look's Own Touches") is
 its own `TOKENS`, read through `Theme.House(key)`: the token while the house
-skin itself is drawn (`Theme.SkinId()` is `polestar`), nil for every other
+skin itself is drawn (`Theme.SkinId()` is `polestarplus`), nil for every other
 look, a skin built on the house look and a picker card of another skin
 included, where the caller keeps its own way.
 
-**Skins** (`ui.skin`, Appearance > Windows > Frame): `polestar`, the house
+**Skins** (`ui.skin`, Appearance > Windows > Frame): `polestarplus`, the house
 style everything below describes (the default); the two directions of the
 design handoff, `halo` (Forever · Halo: no frame, a dark veil with soft edges,
 an off-white ladder, the game's gold, Fira Sans) and `hearth` (Forever ·
-Hearth: an inn by the fire, in Polestar's own art: walnut grounds lit from
+Hearth: an inn by the fire, in PolestarPlus's own art: walnut grounds lit from
 above by an ember light, parchment text, copper hairlines, an ember accent,
 the game's font); and the game's own looks, `forever`, `blizzard` and
 `classic` (below). `Theme.GameSkin()` is true for the game's looks alone: the
@@ -4144,9 +4144,9 @@ dart up close. The skins' textures are drawn by `tools/media/skins.js`.
 `Theme/SkinApi.lua` (resident: the version and capabilities, the built-in
 schemes and skins taken as they are, the hooks' dispatch, the facts a picker
 shows, installed skin addons), `Theme/SkinCheck.lua` (with the core since
-0.4.3, `Polestar_SkinAPI` before: the checks a spec goes through, taken by
+0.4.3, `PolestarPlus_SkinAPI` before: the checks a spec goes through, taken by
 `Theme.RegisterScheme` / `Theme.RegisterSkin` as `ThemeInternal.register`)
-and `Polestar_Options/Theme/SkinPicker.lua` (with
+and `PolestarPlus_Options/Theme/SkinPicker.lua` (with
 the settings window: the picker's cards and the presets applied and undone).
 A card is a small guide window and the arrow built from frames and painted
 with Theme.lua's own paint and font calls (`ThemeInternal.paint`,
@@ -4185,11 +4185,11 @@ is noted (`ns.NoteError`, one chat line) and the skin is off for the session
 (`FAILED`), the saved `ui.skin` kept; Theme.Refresh repaints everything in
 the house style. A saved `ui.skin` / `ui.scheme` naming an unregistered one
 draws the house style until it registers, then applies at once; an installed
-addon that declares it (`## X-Polestar-Skin`) is loaded for it at login, when
+addon that declares it (`## X-PolestarPlus-Skin`) is loaded for it at login, when
 the player picks it, and when the settings list the skins. A refused skin the
 player chose says so once in chat. The example addon
-`addon/Polestar_Skin_Example` is never shipped (forge-release's list is
-closed) and the install check skips `Polestar_Skin_*` folders.
+`addon/PolestarPlus_Skin_Example` is never shipped (forge-release's list is
+closed) and the install check skips `PolestarPlus_Skin_*` folders.
 
 The arrow's look (Settings > Arrow, `Nav/ArrowOptions.lua`; the `nav.arrow*`
 keys registered in Nav/Arrow.lua, each default the old look): glow on/off and
@@ -4204,7 +4204,7 @@ dial, so the page's preview builds sandbox dials and paints them through
 the skin picker's cards paint theirs in another skin after `Nav.ReadPalette`
 and `Arrow.ReadSkin` (the colours, the skin's dart and glow, read again).
 
-**The game's looks** (Theme/Looks/GameSkins.lua, with the core since 0.4.3) draw Polestar in the client's art,
+**The game's looks** (Theme/Looks/GameSkins.lua, with the core since 0.4.3) draw PolestarPlus in the client's art,
 the three looks EllesmereUI offers on the Forever client (its visual spec
 only; nothing of that addon is used), composed as the client's own FrameXML
 composes its windows: SharedUIPanelTemplates (ButtonFrameTemplateNoPortrait,
@@ -4247,7 +4247,7 @@ change hides them:
   `Theme.SetArt`): Forever's quest arrow and the campaign quest's shield,
   Classic's world map arrow (`UI-WorldMapArrow`, the vanilla silver arrow
   at 64 px, the client's sharpest) and the minimap's dark disc, Blizzard's
-  Polestar's own dart in its accent, the damage meter's light grey, edged in
+  PolestarPlus's own dart in its accent, the damage meter's light grey, edged in
   the meter's black (`dartEdgeTint`), and the quest marker: the client has
   no crisp neutral arrow (its navigation arrow is 22 by 18). A dart of the
   client's (`dartArt`) shows in its own colours with no edge while far; each
@@ -4255,13 +4255,13 @@ change hides them:
   dart does. Every dart is square art pointing straight up, turned by the
   heading alone. The client's art sits in its own outline and shadow margin,
   so a part is drawn larger than its square (`dartScale`, `medallionScale`)
-  to show at Polestar's size.
+  to show at PolestarPlus's size.
 
 Sources: `forever` names atlas elements (the Forever client draws its own
 -c60 art for them); `blizzard` draws the same elements in their retail art,
 which still ships with the client but which SetAtlas does not draw there, by
 file ID and coordinates from `Theme/Looks/GameArt.lua` (generated with the slice
-margins by `node tools/polestar.js media game-art`, tools/media/game-art.js);
+margins by `node tools/polestarplus.js media game-art`, tools/media/game-art.js);
 `classic` names the vanilla files, composed as InterfaceOptionsFrame and the
 chat frame compose them: the dialog box's tile and 32-unit border with the
 header plate on its top edge round the big windows, the options list's box
@@ -4274,8 +4274,8 @@ corner form of SetTexCoord), never through a BackdropTemplate frame, so the
 previews draw it and nothing sits between a window and its content.
 
 No client art is copied into the addon; the kits name files and atlases. With
-POLESTAR_CLIENT_ART holding the client's UI textures decoded to <fileID>.tga
-plus atlases.json and files.json, `node tools/polestar.js preview` draws them
+POLESTARPLUS_CLIENT_ART holding the client's UI textures decoded to <fileID>.tga
+plus atlases.json and files.json, `node tools/polestarplus.js preview` draws them
 (SetAtlas, GetAtlasInfo and file paths resolve) and renders the local-only
 `skins-game-*` scenes into that folder.
 
@@ -4295,7 +4295,7 @@ scheme.
 - Accent: `ui.accent` (`false` or `{ r, g, b }`) > the class colour when
   `ui.classAccent` (default off; `C_ClassColor`/`RAID_CLASS_COLORS`, moved
   toward the text colour until it reads at 4.5:1 on the panel) > EllesmereUI's
-  when `ui.matchAccent` (default on) or the EllesmereUI scheme > Polestar gold.
+  when `ui.matchAccent` (default on) or the EllesmereUI scheme > PolestarPlus gold.
   One source at a time: turning one of `ui.accent`, `ui.classAccent`,
   `ui.matchAccent` on turns the other two off.
 - Grounds: `ui.bgColor` (`false` or `{ r, g, b }`; every ground derived from it
@@ -4335,7 +4335,7 @@ scheme.
   `ui.shadowStrength` (0–2, the `shadow` token's alpha), `ui.starAlpha` (0–1,
   the band's stars), `ui.haze` (the header haze), `ui.rim` (`Theme.ShowsRim()`,
   the accent rim of `W.Rim`).
-- Motion: `ui.animSpeed` (0.5–2) divides every `Polestar.Anim` tween's
+- Motion: `ui.animSpeed` (0.5–2) divides every `PolestarPlus.Anim` tween's
   duration, after `ui.reduceMotion`.
 - Settings from before schemes: a stored accent equal to the old gold default
   is dropped at load (Theme.lua's `migrate`); any other stays the user's own.
@@ -4358,7 +4358,7 @@ EllesmereUI is read only through its documented skinning API
 (`EllesmereUI.RegisterSkin`, `S.GetAccentColor`, `S.GetPanelColor`, `S.GetFont`,
 `S.OnLooksChanged`); its frame primitives are not applied. ErgoBars, a whole UI
 for Forever, offers the same contract as `ErgoBarsLooks.RegisterSkin` (the same
-`S` calls, handed over at `PLAYER_LOGIN`), so Polestar follows it on the same
+`S` calls, handed over at `PLAYER_LOGIN`), so PolestarPlus follows it on the same
 path when EllesmereUI is not installed; EllesmereUI wins when both are.
 `Theme.SkinProvider()` names which, and the "ellesmere" scheme and the
 Integrations section carry that name. Every surface paints
@@ -4381,23 +4381,23 @@ after its last value).
 ## Nav
 
 ```lua
-Polestar.Nav.SetTarget(map, x, y, label, f, stop, z)   -- user picked a goal; overrides the engine waypoint until the step changes;
+PolestarPlus.Nav.SetTarget(map, x, y, label, f, stop, z)   -- user picked a goal; overrides the engine waypoint until the step changes;
                                                         -- stop: what stands there ("dungeon", "trainer", ...), for the hand-off below;
                                                         -- z: the height of the NPC or object there, optional (the walk ends on its floor);
                                                         -- returns the override (the target table) or false
-Polestar.Nav.ClearTarget()
-Polestar.Nav.ReleaseTarget()                           -- the point picked by hand lets go; the engine waypoint is guided to again
-Polestar.Nav.IsOverride() -> bool                      -- the arrow is on a point picked by hand ("your own waypoint")
-Polestar.Nav.StartTrip(target, name, label, ends) -> trip | nil   -- SetTarget's target becomes a trip (below); ends "arrive" (default) | "instance"
-Polestar.Nav.Trip() -> { target, name, label, ends, inside } | nil   -- the trip under way, while its target is the one shown
-Polestar.Nav.EndTrip(arrived) -> ok                    -- back to the guide: the trip's target lets go
-Polestar.Nav.BackToGuide() -> ok                       -- any point picked by hand lets go (a trip as EndTrip); false on the guide's own
-Polestar.Nav.MoveTarget(target, map, x, y) -> ok       -- a point of your own that moves (a party member): the same target, its arrival kept (one chime)
-Polestar.Nav.Hold(map, x, y, label, f, z) -> target | nil  -- the arrow held there over every other target until Unhold (the death helper); z: the floor's height there, optional
-Polestar.Nav.Unhold()
-Polestar.Nav.IsHeld() -> bool
-Polestar.Nav.GetTarget() -> waypoint | nil
-Polestar.Nav.GetDistance() -> yards | nil      -- to an area target's edge, 0 inside it
+PolestarPlus.Nav.ClearTarget()
+PolestarPlus.Nav.ReleaseTarget()                           -- the point picked by hand lets go; the engine waypoint is guided to again
+PolestarPlus.Nav.IsOverride() -> bool                      -- the arrow is on a point picked by hand ("your own waypoint")
+PolestarPlus.Nav.StartTrip(target, name, label, ends) -> trip | nil   -- SetTarget's target becomes a trip (below); ends "arrive" (default) | "instance"
+PolestarPlus.Nav.Trip() -> { target, name, label, ends, inside } | nil   -- the trip under way, while its target is the one shown
+PolestarPlus.Nav.EndTrip(arrived) -> ok                    -- back to the guide: the trip's target lets go
+PolestarPlus.Nav.BackToGuide() -> ok                       -- any point picked by hand lets go (a trip as EndTrip); false on the guide's own
+PolestarPlus.Nav.MoveTarget(target, map, x, y) -> ok       -- a point of your own that moves (a party member): the same target, its arrival kept (one chime)
+PolestarPlus.Nav.Hold(map, x, y, label, f, z) -> target | nil  -- the arrow held there over every other target until Unhold (the death helper); z: the floor's height there, optional
+PolestarPlus.Nav.Unhold()
+PolestarPlus.Nav.IsHeld() -> bool
+PolestarPlus.Nav.GetTarget() -> waypoint | nil
+PolestarPlus.Nav.GetDistance() -> yards | nil      -- to an area target's edge, 0 inside it
 ```
 
 Settings live under `nav.*`; `nav.distanceUnit` (`"yards"`, the default, or
@@ -4441,7 +4441,7 @@ Every place the current step's open goals spawn is a region on the map
 (`Layers.lua`, read from `Engine.GetGuide().steps[step].goals[i].spots` for
 the goals `GetStepView` shows active or pending). `Layers.Regions(goal)`
 groups a goal's spots once per goal (cached by the compiled goal table)
-through `Polestar.Regions.Of(cs, xs, ys, rs [, work])` (`Nav/Regions.lua`,
+through `PolestarPlus.Regions.Of(cs, xs, ys, rs [, work])` (`Nav/Regions.lua`,
 shared with the quest objective areas): each
 spot's disc (its radius covers its spawns, at least 15 yd, plus 10 yd) joins
 the spots on its continent whose discs come within 90 yd, nearest first, while the region stays
@@ -4519,20 +4519,20 @@ to the gather steps. The way is never stored on a step; only the goals' own bag-
 latches are, as for `collect` and `buy`.
 
 ```lua
-Polestar.Materials.Way(guide, item, player[, farmMinutes]) -> "gather" | "buy", reason   -- first rule that fits: Self-Found (C_PlayerInfo.IsSelfFoundActive) gathers ("selfFound"); no auction goal for the character gathers ("noBuy"), no gather goal buys ("noGather"); the player's pick ("picked"); else bought when the character can't gather it: a profession or rank it lacks ("skill"), mobs more than Materials.LOW (2) levels above ("low"), a bag count with no place more than Materials.PAST (5) levels past its mobs ("past"), a farm of what is still needed longer than Materials.LONG (45) minutes ("long": farmMinutes(), the Engine's Engine.FarmMinutes(item): the current stretch's need at the farm spot's rate, Core/KindCraft.lua); else gather ("can")
-Polestar.Materials.Pick(guideId, item) -> "gather" | "buy" | nil  -- the player's pick (CharState().materials.guides[guideId] = { ways = { [item] = way } })
-Polestar.Materials.SetWay(guideId, item, "gather" | "buy" | nil) -- a pick from the get step's ways (nil: back to the automatic way); MATERIALS_CHANGED, Engine.RefreshMaterials
-Polestar.Materials.Have(item) -> total, { bags, bank, mail, coming, alts = { { name, count } }, altsCounted }
-Polestar.Materials.Stored(item) -> bank, mail, coming
-Polestar.Materials.Price(item, count) -> copper | nil, { each, age, source = "search" | "auctionator", short }
-Polestar.Materials.NoteSearch(item, rows)                        -- a search's listings: { { price, quantity } }
-Polestar.Materials.BuyRows() -> { { guide, guideTitle, section, item, name, toBuy, need, have, price, info } }  -- the running guide's materials whose way is Buy, still to buy, the earliest section first (the shopping list at the Auction House)
-Polestar.Materials.Search(item, count) -> bool                   -- at the open Auction House: the game's own buy view of the item, the count filled in once its listings come; one native search out at a time, a click meanwhile waits (the last one wins)
-Polestar.Materials.SearchWait() -> bool                          -- a native search is out or waits, or the Auction House's throttle is not ready (MATERIALS_SEARCH on each change)
-Polestar.Materials.SearchFailed(item) -> bool                    -- the item's search was dropped by the throttle twice, until its next search or the Auction House closes
-Polestar.Materials.ToAuctionator(title, { { item, name, count } }) -> bool  -- Auctionator's shopping list, while it is installed
-Polestar.Engine.MaterialRows() -> { { n, title, from, to, rank, items = { { item, name, need, held, toGet, way, reason, buy, price, info } } } }  -- the sections the skill has not passed; what the character holds counts toward the earliest section first
-Polestar.Engine.RefreshMaterials()                               -- the ways changed: forget them, evaluate
+PolestarPlus.Materials.Way(guide, item, player[, farmMinutes]) -> "gather" | "buy", reason   -- first rule that fits: Self-Found (C_PlayerInfo.IsSelfFoundActive) gathers ("selfFound"); no auction goal for the character gathers ("noBuy"), no gather goal buys ("noGather"); the player's pick ("picked"); else bought when the character can't gather it: a profession or rank it lacks ("skill"), mobs more than Materials.LOW (2) levels above ("low"), a bag count with no place more than Materials.PAST (5) levels past its mobs ("past"), a farm of what is still needed longer than Materials.LONG (45) minutes ("long": farmMinutes(), the Engine's Engine.FarmMinutes(item): the current stretch's need at the farm spot's rate, Core/KindCraft.lua); else gather ("can")
+PolestarPlus.Materials.Pick(guideId, item) -> "gather" | "buy" | nil  -- the player's pick (CharState().materials.guides[guideId] = { ways = { [item] = way } })
+PolestarPlus.Materials.SetWay(guideId, item, "gather" | "buy" | nil) -- a pick from the get step's ways (nil: back to the automatic way); MATERIALS_CHANGED, Engine.RefreshMaterials
+PolestarPlus.Materials.Have(item) -> total, { bags, bank, mail, coming, alts = { { name, count } }, altsCounted }
+PolestarPlus.Materials.Stored(item) -> bank, mail, coming
+PolestarPlus.Materials.Price(item, count) -> copper | nil, { each, age, source = "search" | "auctionator", short }
+PolestarPlus.Materials.NoteSearch(item, rows)                        -- a search's listings: { { price, quantity } }
+PolestarPlus.Materials.BuyRows() -> { { guide, guideTitle, section, item, name, toBuy, need, have, price, info } }  -- the running guide's materials whose way is Buy, still to buy, the earliest section first (the shopping list at the Auction House)
+PolestarPlus.Materials.Search(item, count) -> bool                   -- at the open Auction House: the game's own buy view of the item, the count filled in once its listings come; one native search out at a time, a click meanwhile waits (the last one wins)
+PolestarPlus.Materials.SearchWait() -> bool                          -- a native search is out or waits, or the Auction House's throttle is not ready (MATERIALS_SEARCH on each change)
+PolestarPlus.Materials.SearchFailed(item) -> bool                    -- the item's search was dropped by the throttle twice, until its next search or the Auction House closes
+PolestarPlus.Materials.ToAuctionator(title, { { item, name, count } }) -> bool  -- Auctionator's shopping list, while it is installed
+PolestarPlus.Engine.MaterialRows() -> { { n, title, from, to, rank, items = { { item, name, need, held, toGet, way, reason, buy, price, info } } } }  -- the sections the skill has not passed; what the character holds counts toward the earliest section first
+PolestarPlus.Engine.RefreshMaterials()                               -- the ways changed: forget them, evaluate
 ```
 
 - **Once per evaluation.** The Engine works out each item's way once per
@@ -4576,7 +4576,7 @@ Polestar.Engine.RefreshMaterials()                               -- the ways cha
   them), kept per auction house (realm and faction; the faction alone while
   the client does not give the realm, "Unknown realm") for 14 days and dropped at
   login after; else Auctionator's (`Auctionator.API.v1.GetAuctionPriceByItemID`
-  and `GetAuctionAgeByItemID`, caller "Polestar") when it is installed. Shown
+  and `GetAuctionAgeByItemID`, caller "PolestarPlus") when it is installed. Shown
   with their age, never a gate.
 - **Searching.** `Materials.Search` does at the open Auction House what a click
   on the item in the game's browse list does
@@ -4589,7 +4589,7 @@ Polestar.Engine.RefreshMaterials()                               -- the ways cha
   as the view's refresh button does (`AuctionHouseFrame:RefreshSearchResults`).
   The server throttles these queries (`C_AuctionHouse.IsThrottledMessageSystemReady`
   and the `AUCTION_HOUSE_THROTTLED_*` events, which name no query: one sent
-  too soon is queued, one queued behind another dropped). One Polestar search
+  too soon is queued, one queued behind another dropped). One PolestarPlus search
   is out at a time and goes only while the throttle is ready; a search while
   one is out or the throttle is busy waits, the last one winning, and goes on
   `AUCTION_HOUSE_THROTTLED_SYSTEM_READY` or once ours is answered (its
@@ -4607,7 +4607,7 @@ Polestar.Engine.RefreshMaterials()                               -- the ways cha
   the one place a way is picked, a click on one is `Materials.SetWay`; the
   shopping list beside the Auction House reads `Materials.BuyRows`. Nothing
   asks for a guide-wide way (0.4.4 took away the heads-up card, the Materials
-  window, its menu rows, `/polestar materials` and `professions.materials`;
+  window, its menu rows, `/polestarplus materials` and `professions.materials`;
   the migration `materialsAskGone` drops that setting, and the login drops
   the saved guide-wide `mode` and the card's `asked`, keeping the picks).
   Options: Guide › Automation › Profession guides
@@ -4622,33 +4622,33 @@ dropped when the guide's step changes.
 
 ```lua
 -- Public, for other addons. Points: a uiMapID and x, y as 0-1 fractions (as TomTom and C_Map).
-Polestar.Nav.API.version                      -- 1
-Polestar.Nav.API.Estimate(fromMap, fromX, fromY, toMap, toX, toY) -> seconds | nil, "invalid" | "unknown" | "busy"
+PolestarPlus.Nav.API.version                      -- 1
+PolestarPlus.Nav.API.Estimate(fromMap, fromX, fromY, toMap, toX, toY) -> seconds | nil, "invalid" | "unknown" | "busy"
     -- the travel planner's estimate (Nav.EstimateTravel: flights, boats, timetables, cached a few
     -- seconds per start cell and destination), else a straight run on one continent; fromMap nil:
     -- from the player, the Hearthstone counted. An uncached call runs a full route plan
-    -- (up to its 40 ms cap). Once a frame has spent 25 ms planning estimates (Polestar's own
+    -- (up to its 40 ms cap). Once a frame has spent 25 ms planning estimates (PolestarPlus's own
     -- included) no new plan starts for the API and the answer is nil, "busy": ask again next frame
-Polestar.Nav.API.Navigate(owner, map, x, y, title) -> true | false   -- owner: a non-empty string
-Polestar.Nav.API.Cancel(owner) -> true | false  -- that owner's target, while it is the one shown, lets go
-Polestar.Nav.API.Active() -> active, owner      -- anything guided to; owner while an API caller's target shows
--- Minor 1 (Polestar.Nav.API.minor): for an addon that shows Polestar's target itself (a world pin, a bar)
-Polestar.Nav.API.Target() -> t | nil            -- a new table each call: { map, x, y, title, kind, quest, area,
+PolestarPlus.Nav.API.Navigate(owner, map, x, y, title) -> true | false   -- owner: a non-empty string
+PolestarPlus.Nav.API.Cancel(owner) -> true | false  -- that owner's target, while it is the one shown, lets go
+PolestarPlus.Nav.API.Active() -> active, owner      -- anything guided to; owner while an API caller's target shows
+-- Minor 1 (PolestarPlus.Nav.API.minor): for an addon that shows PolestarPlus's target itself (a world pin, a bar)
+PolestarPlus.Nav.API.Target() -> t | nil            -- a new table each call: { map, x, y, title, kind, quest, area,
     -- search, handedOff, next }; map, x, y in C_Map's terms (0-1 of the map's live frame, Nav.LiveCoords);
     -- quest only > 0; next = { map, x, y, kind, title }: the end of the leg the arrow is on while more legs
     -- follow (the flight master, the landing), path nodes on the way (a `via` leg) skipped, else nil
-Polestar.Nav.API.Follow(owner, fn, { pin, shows }) -> true | false  -- fn() the frame after the target or the
+PolestarPlus.Nav.API.Follow(owner, fn, { pin, shows }) -> true | false  -- fn() the frame after the target or the
     -- route changes (many changes in one frame: one call); again for the same owner replaces its options
-Polestar.Nav.API.Unfollow(owner) -> true | false
-Polestar.Nav.API.Dismiss(owner) -> true | false -- a follower's player let the target go: as Nav.ClearTarget
+PolestarPlus.Nav.API.Unfollow(owner) -> true | false
+PolestarPlus.Nav.API.Dismiss(owner) -> true | false -- a follower's player let the target go: as Nav.ClearTarget
 -- Internal
-Polestar.Nav.journey.PlanTo(map, x, y, label, f) -> ok   -- onto the zone under a continent spot; refuses open sea
-Polestar.Nav.journey.Estimate(from, to, budgeted) -> seconds | nil[, "busy"] -- from, to = { map, x, y, f } (percent); from nil: the player; "busy" only when budgeted (the API)
-Polestar.Nav.nearby.Find(kind, skillLine) -> place, seconds | nil, "kind" | "codex" | "combat" | "none"
-Polestar.Nav.nearby.Go(kind, skillLine) -> ok           -- weapon: skillLine is the weapon skill's line, or nil for any
-Polestar.Nav.nearby.Weapons() -> { { line, label, known, level }, ... }   -- the weapons the class can use that a master of its side teaches
-Polestar.Nav.nearby.MenuItems() -> items                  -- the guide window button's list (vendor first; a weapons page)
-Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the player to the cursor on the minimap
+PolestarPlus.Nav.journey.PlanTo(map, x, y, label, f) -> ok   -- onto the zone under a continent spot; refuses open sea
+PolestarPlus.Nav.journey.Estimate(from, to, budgeted) -> seconds | nil[, "busy"] -- from, to = { map, x, y, f } (percent); from nil: the player; "busy" only when budgeted (the API)
+PolestarPlus.Nav.nearby.Find(kind, skillLine) -> place, seconds | nil, "kind" | "codex" | "combat" | "none"
+PolestarPlus.Nav.nearby.Go(kind, skillLine) -> ok           -- weapon: skillLine is the weapon skill's line, or nil for any
+PolestarPlus.Nav.nearby.Weapons() -> { { line, label, known, level }, ... }   -- the weapons the class can use that a master of its side teaches
+PolestarPlus.Nav.nearby.MenuItems() -> items                  -- the guide window button's list (vendor first; a weapons page)
+PolestarPlus.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the player to the cursor on the minimap
 ```
 
 - **Followers** (minor 1). An addon that shows the target itself follows it:
@@ -4666,9 +4666,9 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   world map (a canvas click handler, so it takes the click before the map
   zooms) or the minimap; Alt-click anywhere on the world map, its icons
   included (`GLOBAL_MOUSE_DOWN`; the icon's name labels the target), except
-  Polestar's own clickable pins. The label is "Zone x, y". Shift- or
+  PolestarPlus's own clickable pins. The label is "Zone x, y". Shift- or
   Alt-clicking within 1.5% of the map's width (8% of the minimap's radius) of
-  the shown pick, or Shift-clicking its pin (`Pins.OnWorldClick`; Polestar's
+  the shown pick, or Shift-clicking its pin (`Pins.OnWorldClick`; PolestarPlus's
   pins are its own frames, `Pins.WorldPinOf` tells them under the mouse),
   lets it go. With a chat edit box
   open Shift-click stays Blizzard's (links into chat). A spot on no zone (open
@@ -4682,7 +4682,7 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   `RemoveWaypoint`, `ClearWaypoint`, `ClearAllWaypoints`, `SetCrazyArrow`,
   `IsValidWaypoint`, `WaypointExists`, `GetDistanceToWaypoint`, `GetKey` and
   `SetClosestWaypoint` through `API.Navigate("TomTom", ...)`, one waypoint at a
-  time; `corpse` waypoints (the death helper's job) and `from = "Polestar"`
+  time; `corpse` waypoints (the death helper's job) and `from = "PolestarPlus"`
   ones are refused. Any other method name with an upper-case first letter
   (TomTom's style) is a no-op returning nil, so an addon calling more of
   TomTom's API never errors; fields (`TomTom.db`, profiles) are not provided
@@ -4691,27 +4691,27 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   back (cleared) when the setting goes off or TomTom loads. `Nav/Bridges.lua`
   mirrors into TomTom itself only (installed and enabled:
   `Compat.AddOnPresent("TomTom")`), never into this stand-in, Shortest Path
-  Forever's own (a waypoint there starts a journey of its own, which Polestar
+  Forever's own (a waypoint there starts a journey of its own, which PolestarPlus
   steps aside for, #306) or another addon's TomTom-compatible global (a
   waypoint addon's makes the mirror its own arrow's when it has none: a second
-  arrow on Polestar's target). Default off: the
+  arrow on PolestarPlus's target). Default off: the
   stand-in has methods only, so an addon that finds the global and reads
   TomTom's settings (`TomTom.db`, its profile) would error; the option ("Let
   other addons set waypoints", Options, Integrations, TomTom) says so. With it
   off nothing sets `TomTom` and `/way` is not claimed.
 - **Following TomTom** (`nav.followTomTom`, off; real TomTom only): hooks on
-  TomTom's table: `SetCrazyArrow(uid)` points Polestar's arrow at that
-  waypoint (not `corpse`, not `from = "Polestar"`), `RemoveWaypoint` and
+  TomTom's table: `SetCrazyArrow(uid)` points PolestarPlus's arrow at that
+  waypoint (not `corpse`, not `from = "PolestarPlus"`), `RemoveWaypoint` and
   `ClearWaypoint` of it let it go ("Remove all waypoints" clears through
   `ClearWaypoint` alone). Waypoints TomTom restores at login are followed one
   frame after `PLAYER_ENTERING_WORLD`, the one its arrow was left on, unless
   something is picked already. A followed waypoint is not mirrored back.
 - **TomTom's arrow** (`nav.useTomTomArrow`, off; real TomTom with
   `nav.tomtom`): `Nav/Bridges.lua` mirrors the target with `crazy` and
-  Polestar's arrow hides while `Nav.TomTomArrowGuides()`: the player and the
+  PolestarPlus's arrow hides while `Nav.TomTomArrowGuides()`: the player and the
   target on one continent, or either unknown. TomTom's arrow measures no
   distance to a waypoint on another continent and hides itself there, so on
-  the way to one Polestar's own arrow and its route guide (#1325), and give
+  the way to one PolestarPlus's own arrow and its route guide (#1325), and give
   way to TomTom's on arriving (`ZONE_CHANGED_NEW_AREA`, `Nav.Refresh`).
   While it guides a route, the waypoint is the current leg's stop
   (`Travel.Stop`: a flight master, a dock, a portal), moved on at every
@@ -4719,12 +4719,12 @@ Polestar.Pins.MinimapCursor() -> dNorth, dWest | nil      -- yards from the play
   and the target once the last walk begins: from Booty Bay to Grom'gol with
   the flight known, Booty Bay's flight master, not the far target up the
   coast (#1834). As a mirror only (TomTom's arrow off) it stays on the target.
-- **`/way`** (with `nav.answerTomTom`): claimed at login (`SLASH_POLESTARWAY1`)
+- **`/way`** (with `nav.answerTomTom`): claimed at login (`SLASH_POLESTARPLUSWAY1`)
   only when TomTom is not loaded and no `SLASH_*` global spells `/way`.
   `/way [#mapID | zone] x y [title]`: the zone is any name under the player's
   world, exactly, the one zone it begins, else the one it is part of
   ("barrens"); several print their names. `/way reset` clears.
-- **Nearby services** (`/polestar near <kind> [profession]`; `nav.nearbyMenu`
+- **Nearby services** (`/polestarplus near <kind> [profession]`; `nav.nearbyMenu`
   adds a "Nearby services" submenu to `MENU_WORLD_MAP_TRACKING` and
   `MENU_MINIMAP_TRACKING`): kinds trainer (profession, by skill line, or any),
   class, weapon (a weapon skill's line, or any), repair, reagents, vendor,
@@ -4803,31 +4803,31 @@ grows) the two never guide at once:
 
 - **Hand-off** (`nav.spfHandoff` on; an option, off by default since 0.2.5:
   Options, Integrations, Shortest Path Forever: "Hand guiding to Shortest
-  Path Forever", shown only with it installed): Polestar's target is guided
-  by it and Polestar's own guidance steps aside.
-- **Yield** (the option off, the default): Polestar guides, and steps aside
+  Path Forever", shown only with it installed): PolestarPlus's target is guided
+  by it and PolestarPlus's own guidance steps aside.
+- **Yield** (the option off, the default): PolestarPlus guides, and steps aside
   exactly as it does when handing off while Shortest Path Forever runs a
-  journey that is not Polestar's (`Active()` true and no
-  `CurrentStop("Polestar")`: one the player started there, or another
+  journey that is not PolestarPlus's (`Active()` true and no
+  `CurrentStop("PolestarPlus")`: one the player started there, or another
   addon's). It looks on `Subscribe`'s news (else on Nav's once-a-second
   tick), at `PLAYER_ENTERING_WORLD` and when the option is turned off; never
   in combat (the news waits for `PLAYER_REGEN_ENABLED`). When that journey
-  ends Polestar guides again (`Nav.Reapply()`, the TomTom stand-in with it).
+  ends PolestarPlus guides again (`Nav.Reapply()`, the TomTom stand-in with it).
   `Nav.SayHandedOff()` then says "Shortest Path Forever is guiding a journey
-  of its own. Polestar's arrow comes back when it ends."
-  A journey of Polestar's left running in it from 0.2.4 (which handed off by
+  of its own. PolestarPlus's arrow comes back when it ends."
+  A journey of PolestarPlus's left running in it from 0.2.4 (which handed off by
   default) is cancelled once with the option off, at the first
-  `PLAYER_ENTERING_WORLD` (in combat, when combat ends; until then Polestar
+  `PLAYER_ENTERING_WORLD` (in combat, when combat ends; until then PolestarPlus
   steps aside as if yielding, since that journey may still guide).
   `Subscribe` is called at `PLAYER_ENTERING_WORLD` and when the option
   changes, never in combat (then once combat ends); turning the option off in
-  combat cancels Polestar's journey there once combat ends.
+  combat cancels PolestarPlus's journey there once combat ends.
 
 ```lua
-Polestar.Nav.HandedOff() -> bool   -- the one predicate: handing off (installed, on, the last stop not refused, and it guides that stop), or yielding
-Polestar.Nav.Reapply()             -- (Nav.lua) re-plan and tell every module the same target again, unannounced
-Polestar.Nav.handoff.Available() -> bool
-Polestar.Nav.handoff.Yielding() -> bool  -- the option off and a journey not Polestar's runs in it
+PolestarPlus.Nav.HandedOff() -> bool   -- the one predicate: handing off (installed, on, the last stop not refused, and it guides that stop), or yielding
+PolestarPlus.Nav.Reapply()             -- (Nav.lua) re-plan and tell every module the same target again, unannounced
+PolestarPlus.Nav.handoff.Available() -> bool
+PolestarPlus.Nav.handoff.Yielding() -> bool  -- the option off and a journey not PolestarPlus's runs in it
 ```
 
 - **What steps aside.** While `Nav.HandedOff()`: the arrow hides
@@ -4835,7 +4835,7 @@ Polestar.Nav.handoff.Yielding() -> bool  -- the option off and a journey not Pol
   are no route lines, journey steps (`UI/JourneyPanel.lua`), travel button
   (`Nav/Prompts.lua`) or leg alerts; the trail is cleared (`Layers.lua`);
   transport alerts are off (`Alerts.Check`); `Nav/Walk.lua` neither loads
-  `Polestar_Nav` (`Data.Pack` is never called) nor searches; Shift/Alt map
+  `PolestarPlus_Nav` (`Data.Pack` is never called) nor searches; Shift/Alt map
   clicks plan nothing, the TomTom stand-in is not installed and `/way` is not
   claimed (`Nav/Journey.lua`, at login and when the setting changes; the
   addon then claims its own); `Nav/Bridges.lua` mirrors into neither TomTom
@@ -4843,7 +4843,7 @@ Polestar.Nav.handoff.Yielding() -> bool  -- the option off and a journey not Pol
   The guide window, the target pin, spawn regions, every other pin and the
   Engine's own arrival checks stay. When the predicate flips,
   `Nav.Reapply()` brings each surface back or sends it away again.
-- **The stop.** One stop through `NavigateRoute("Polestar", { stop })`
+- **The stop.** One stop through `NavigateRoute("PolestarPlus", { stop })`
   (`Navigate` with title and kind when only that exists): the target's live
   map point (`Nav.LiveCoords`, as 0-1), its label as the title, and a kind:
   the hand-set target's `stop` (Dungeons' entrances, Nearby's trainers, inns
@@ -4864,45 +4864,45 @@ Polestar.Nav.handoff.Yielding() -> bool  -- the option off and a journey not Pol
   churn. In combat, without a position or in an instance nothing is called and
   the stop waits (`PLAYER_REGEN_ENABLED`, `PLAYER_ENTERING_WORLD`,
   `ZONE_CHANGED_NEW_AREA`); a call refused because combat began waits the
-  same way. No target: `Cancel("Polestar")` while its journey runs. Dead or a
+  same way. No target: `Cancel("PolestarPlus")` while its journey runs. Dead or a
   ghost (`UnitIsDeadOrGhost`): no call at all, as it guides corpse runs
   itself; alive again the target goes as it is (the same stop is not resent).
 - **Not fighting.** `Subscribe` (else Nav's once-a-second tick) reads
-  `Ended("Polestar")` and `CurrentStop`: once the journey arrived or was
+  `Ended("PolestarPlus")` and `CurrentStop`: once the journey arrived or was
   cleared it is left ended, nothing is resent and no `Cancel` is called,
-  until Polestar's target changes. One another journey replaced (the
+  until PolestarPlus's target changes. One another journey replaced (the
   player's own, or another addon's: `Ended` says `"replaced"`) goes back
   once no journey runs there (`Active()` false and `Journey()` nil, not
-  `"loading"`) and the target is the same, as Polestar guides again in
+  `"loading"`) and the target is the same, as PolestarPlus guides again in
   yield; never in combat or dead (combat's end looks again).
-- **Map clicks.** With it installed, Polestar's Shift- and Alt-clicks on the
+- **Map clicks.** With it installed, PolestarPlus's Shift- and Alt-clicks on the
   world map and its minimap click defer a frame and plan only if Shortest
   Path Forever planned nothing of its own for that click
-  (`Handoff.ClickTaken()`: `Active()` with no `CurrentStop("Polestar")`; in
+  (`Handoff.ClickTaken()`: `Active()` with no `CurrentStop("PolestarPlus")`; in
   combat always taken): its own click planning (Journeys on) is the player's
-  journey, Polestar yields and keeps the guide's target for after it.
+  journey, PolestarPlus yields and keeps the guide's target for after it.
 - **The game's pin.** Stepping aside never clears the game's user waypoint,
-  and Polestar clears it only while it is still the pin Polestar set
+  and PolestarPlus clears it only while it is still the pin PolestarPlus set
   (`Nav/Bridges.lua`): its guide keeps the pin it found to put back and
   reads a pin cleared under it as the player taking over, and a pin someone
-  else set over Polestar's is theirs.
+  else set over PolestarPlus's is theirs.
 - **Refused.** A stop refused out of combat (its Journeys off, or a point it
-  cannot place) and a target with no live point: Polestar guides that target
+  cannot place) and a target with no live point: PolestarPlus guides that target
   itself (`Nav.HandedOff()` false) and cancels its earlier journey; the next
   target, or a zone change, offers a stop again, and the first one taken hands
   back.
 - **No way there.** A stop it took that it then guides nothing to (its
-  `CurrentStop("Polestar")` set but `Active()` false: its search found no
+  `CurrentStop("PolestarPlus")` set but `Active()` false: its search found no
   way, `StopGuide` in its `Journey.lua`, the tracker saying "No way there
-  from here."; or its guidance turned off in its tracker): Polestar guides
+  from here."; or its guidance turned off in its tracker): PolestarPlus guides
   that target itself (`Nav.HandedOff()` false), leaving its journey in place
   and sending nothing. It is read on `Subscribe`'s news (else Nav's tick) and
   at death and coming back; it is never set while dead or a ghost (its corpse
-  run). Polestar goes on guiding after that journey ends, and steps aside as
+  run). PolestarPlus goes on guiding after that journey ends, and steps aside as
   soon as it guides anything again (that journey, the player's own, another
   addon's, its corpse run); the next stop taken hands back.
-- **Off.** Turning `nav.spfHandoff` off cancels the journey and Polestar
-  guides again (`Polestar_Nav` loads then), unless a journey not Polestar's
+- **Off.** Turning `nav.spfHandoff` off cancels the journey and PolestarPlus
+  guides again (`PolestarPlus_Nav` loads then), unless a journey not PolestarPlus's
   runs (yield, above); on again sends the stop anew.
 - **Options and commands.** `Nav.HandoffOption(control)` wraps every option
   that has no effect while handing off: its `disabled` also answers
@@ -4914,9 +4914,9 @@ Polestar.Nav.handoff.Yielding() -> bool  -- the option off and a journey not Pol
   Distances, boat-time sharing, map pins, following TomTom and the nearby
   menu still act and stay. `Nav.SayHandedOff()` prints one line ("Shortest
   Path Forever is guiding. Turn off "Hand guiding to Shortest Path Forever"
-  ...", or the yield's line above) instead of `/polestar arrow show`
-  (or the bare toggle turning it on), `/polestar route` and
-  `/polestar skipleg`. Polestar's arrival chime is silent meanwhile.
+  ...", or the yield's line above) instead of `/polestarplus arrow show`
+  (or the bare toggle turning it on), `/polestarplus route` and
+  `/polestarplus skipleg`. PolestarPlus's arrival chime is silent meanwhile.
 
 Tested by `rust/crates/forge-addontest/tests/addontest/nav-handoff.rs` against a fake API written to its
 `docs/api.md` (v1.33.0: version 1, minor 3; and 1.34.0's version 2).
@@ -4924,31 +4924,31 @@ Tested by `rust/crates/forge-addontest/tests/addontest/nav-handoff.rs` against a
 ### MapCanvas — drawing on Blizzard's map frames
 
 ```lua
-local view = Polestar.MapCanvas.Watch(map, fn)  -- map: WorldMapFrame or BattlefieldMapFrame; one view per map frame
+local view = PolestarPlus.MapCanvas.Watch(map, fn)  -- map: WorldMapFrame or BattlefieldMapFrame; one view per map frame
 -- fn(view, what, elapsed): what = "show" | "map" | "size" | "scale" | "alpha" | "hide" | "tick"
 -- view.map, view.canvas, view.frame, view.shown, view.mapID, view.width, view.height, view.scale, view.zoom, view.pinScale, view.alpha,
 -- view.clip (the frame the canvas shows through, when not its parent), view.covered (OpenMap's own view covers this map)
 view:Level(levelType)              -- the frame level the map gives its pins of that level type
 view:PinScale(startScale, endScale) -- a map pin's scale under SetScalingLimits(1, startScale, endScale)
-Polestar.MapCanvas.Get(map) -> view | nil
-Polestar.MapCanvas.Add(map)        -- another addon's map canvas (a MapCanvasMixin frame): every module draws on it too
-Polestar.MapCanvas.Add(map, true)  -- a map standing in for the world map over another addon's art: only modules that ask
-Polestar.MapCanvas.OnAdd(fn, covers) -- fn(map) for every map added, now and later (the modules that draw); covers: the stand-ins too
+PolestarPlus.MapCanvas.Get(map) -> view | nil
+PolestarPlus.MapCanvas.Add(map)        -- another addon's map canvas (a MapCanvasMixin frame): every module draws on it too
+PolestarPlus.MapCanvas.Add(map, true)  -- a map standing in for the world map over another addon's art: only modules that ask
+PolestarPlus.MapCanvas.OnAdd(fn, covers) -- fn(map) for every map added, now and later (the modules that draw); covers: the stand-ins too
 ```
 
 `MapCanvas.Add` is for an addon that shows the world map in a canvas of its
-own, such as Polestar: UI's `PolestarUIWorldMapCanvas`: it calls it once,
-after making the frame, and Polestar's pins, trail, route lines, zone levels,
+own, such as PolestarPlus: UI's `PolestarPlusUIWorldMapCanvas`: it calls it once,
+after making the frame, and PolestarPlus's pins, trail, route lines, zone levels,
 info bar, unexplored areas, dungeon, rare and service pins and alt-click
 planning show there as on `WorldMapFrame`, each module with frames of its own
 under that map's view. The map is only read, as the world map is; OpenMap's
-stitched view stays the world map's. Polestar: UI's call:
+stitched view stays the world map's. PolestarPlus: UI's call:
 [`Modules/WorldMap.lua`](https://github.com/rohkin/polestar-ui/blob/9c4bf908bdf264881366def2b079a2b716cc1668/Modules/WorldMap.lua#L62).
 
 OpenMap's own views are the stand-ins (#4206). Its controller view ("OpenMap's
 map with the Gamepad UI", with the game's Gamepad UI on) and its view in a
 fight draw its map on frames of its own over the world map and make the map's
-canvas see-through, so nothing Polestar draws on that canvas shows there, and
+canvas see-through, so nothing PolestarPlus draws on that canvas shows there, and
 `OpenMapAPI` (v4) says nothing about either. `Nav/MapCanvas.lua` recognises
 each by its shape, only read (a shown frame on the scroll frame whose first
 child, the view's canvas, is anchored by its top left on that frame's centre
@@ -4971,14 +4971,14 @@ cursor hovered, then `FrameControlsManager` refreshes its focus and
 `Blizzard_GamepadActionBars` calls the protected
 `SetPreferredGamepadInteractTarget`). A value an addon wrote into the map's
 tables taints that code and the game blocks the call ("An action was blocked
-because of taint from Polestar"). So every module draws on the maps through
+because of taint from PolestarPlus"). So every module draws on the maps through
 `Nav/MapCanvas.lua` and never writes into them: no data provider, no pin
 pool, no `AcquirePin`, no map method that writes, no hook on the map. Its
 frames are under `map:GetCanvas()` (parenting is the client's, in C:
 the scroll frame clips them, they show and hide with the map): the view's
 own frame (`view.frame`) is the canvas's child and every drawing is made
-under it, so hiding Polestar hides them all at once (see "Hiding
-Polestar"). Each is made
+under it, so hiding PolestarPlus hides them all at once (see "Hiding
+PolestarPlus"). Each is made
 with no parent and then set under its parent (`CreateFrameUnder`, Core,
 "Frames under the game's UI"), positioned
 from map percent times the canvas size, and the map is only read through
@@ -4999,11 +4999,11 @@ reads on the frames it finds there (`owningMap` on the mouse focus,
 scans), and none is a button to the gamepad's navigation: as the gamepad
 interface focuses the map, `SmartNavigation_CanFocusFrame` takes a Button,
 an EditBox or a frame with an OnMouseDown or OnMouseUp script for one and
-reads that script back (`GetScript`), which put Polestar's function in its
+reads that script back (`GetScript`), which put PolestarPlus's function in its
 secure code (seen in game: the map's `FocusGamepad` registered its callbacks
-tainted). Polestar's world map pins take the mouse with OnEnter and OnLeave
+tainted). PolestarPlus's world map pins take the mouse with OnEnter and OnLeave
 only; a click is a `GLOBAL_MOUSE_DOWN` and a `GLOBAL_MOUSE_UP` of one button
-(not the right one, which passes through to the map) on the pin. A view is a frame of Polestar's on the canvas whose OnUpdate runs
+(not the right one, which passes through to the map) on the pin. A view is a frame of PolestarPlus's on the canvas whose OnUpdate runs
 only while the map is shown; each frame it compares the map ID, the canvas
 size, scale and zoom, the pin scale and the alpha, and tells its listeners
 what changed ("show" with fresh values on the map's first frame open).
@@ -5015,10 +5015,10 @@ or the minimap.
 ### Pins — map and minimap icons for every module
 
 ```lua
-Polestar.Pins.SetLayer(layer, pins, opts)   -- replace a layer; opts = { world = true, minimap = true, edge = false, scale = 1,
+PolestarPlus.Pins.SetLayer(layer, pins, opts)   -- replace a layer; opts = { world = true, minimap = true, edge = false, scale = 1,
                                             --   minimapAreas = false, minMapType = nil, dense = false, worldLayout = nil, summary = nil }
-Polestar.Pins.ClearLayer(layer)
-Polestar.Pins.SetLayerVisible(layer, visible)
+PolestarPlus.Pins.ClearLayer(layer)
+PolestarPlus.Pins.SetLayerVisible(layer, visible)
 -- pin = { map, x, y, f, icon (Theme.Media name, texture path, or "map:<name>": a map mark), size, minimapSize,
 --         color = { r, g, b, a }, tooltip = string | function(tooltip), onClick = function(button, owner), priority,
 --         glow (soft halo), ring = { r, g, b } (ring round the disc), backdrop (scrim disc), area (yards),
@@ -5035,7 +5035,7 @@ in `Media/Map/icon-<name>` (`tools/media/map.js`, 64 px over 27 units of a
 drawn at 27/24 of the mark's size, tinted with the pin's colour. Each sits in
 a medallion 1.4 times the mark (rounded to even), the one untinted piece: the
 icon pack's (`nav.mapIcons`; `Pins.IconPack()`: "skin", the default, takes
-Polestar's, Halo's, or Hearth's for Hearth and the game's looks; "bare"
+PolestarPlus's, Halo's, or Hearth's for Hearth and the game's looks; "bare"
 draws no medallion). The kit is tinted too: `ring` 5 px and `ring2` 11 px
 wider than the medallion, the glow 2.3 times it (only where a pin asks:
 the guide's target, a focused quest turn-in), the badge 14 px high. A mark
@@ -5129,7 +5129,7 @@ within 0.6 map percent of an earlier pin's joins it ("4+", every step in the
 tooltip). Rebuilt on step, guide, tab and theme changes and its settings.
 
 Pins are projected on the minimap; `edge = true` clamps that layer's
-out-of-range pins to the minimap rim. On the world map they are Polestar's own
+out-of-range pins to the minimap rim. On the world map they are PolestarPlus's own
 frames on the canvas, at the frame levels the map gives its own pins (MapCanvas,
 below): pins at `PIN_FRAME_LEVEL_SUPER_TRACKED_QUEST`, scaled as a map pin
 with `SetScalingLimits(1, 0.7, 0.9)` is (above), tooltip and click, the right button
@@ -5182,12 +5182,12 @@ same way; a hull is laid out again only when its pin, the zoom, the minimap's
 size or (rotating) the facing changed, and walking moves only the first
 piece, which the others are anchored to. `GetMinimapHulls(layer)` lists the
 drawn hulls with their outlines (tests); `AreaStats()` counts hulls, pieces
-and discs per surface (in game: `/dump Polestar.Pins.AreaStats()`).
+and discs per surface (in game: `/dump PolestarPlus.Pins.AreaStats()`).
 
 ```lua
-Polestar.Pins.SetTrail(runs, opts)   -- runs = { { live = true?, { c, wx, wy }, ... }, ... }; opts = { world, minimap, color }
-Polestar.Pins.ClearTrail()
-Polestar.Pins.TrailDots(points, spacing, phase, rect, cap) -> count, positions   -- pure placement (tests)
+PolestarPlus.Pins.SetTrail(runs, opts)   -- runs = { { live = true?, { c, wx, wy }, ... }, ... }; opts = { world, minimap, color }
+PolestarPlus.Pins.ClearTrail()
+PolestarPlus.Pins.TrailDots(points, spacing, phase, rect, cap) -> count, positions   -- pure placement (tests)
 ```
 
 The trail: animated dots along straight lines between consecutive points
@@ -5212,10 +5212,10 @@ view width / 60) yd rounded up to 15 yd times a power of two, so dots keep their
 places through a zoom within a step; redrawn when a pan or zoom moves the view
 (the canvas's and its scroll frame's place, read each frame) and when OpenMap
 switches its map on or off (`OpenMap_StitchedChanged`). `nav.openmapDots`
-(default on) is a switch of Polestar's in OpenMap's menu; it hides the dots on
+(default on) is a switch of PolestarPlus's in OpenMap's menu; it hides the dots on
 OpenMap's map only. Only OpenMap's table is called; the map frame is only read.
 The trail stands in only while route lines draw nothing (`nav.routeLines` off):
-`Nav/Layers.lua` clears it while `Polestar.RouteLines.Active()`.
+`Nav/Layers.lua` clears it while `PolestarPlus.RouteLines.Active()`.
 
 ### Route lines (`Maps/RouteStrokes.lua`, `Maps/RouteLines.lua`)
 
@@ -5224,7 +5224,7 @@ The way to the target on the world map and the minimap, from
 `NAV_ROUTE_GEOMETRY` on change). The geometry and the painters are ported
 from Shortest Path Forever's `UI/Strokes.lua`, `UI/FlightLines.lua` and
 `UI/Route.lua` (v1.15.0, Cillian Berragan, GPL-3.0-or-later, with his
-permission; `addon/Polestar_Nav/CREDITS.md`).
+permission; `addon/PolestarPlus_Nav/CREDITS.md`).
 
 - `RouteStrokes.lua` is pure: draw paths and a view in, strokes out, into a
   buffer of parallel arrays rewritten in place (no allocation per draw).
@@ -5248,7 +5248,7 @@ permission; `addon/Polestar_Nav/CREDITS.md`).
   minimap's 600), so the pools of lines, which the client cannot destroy,
   are too.
 - `RouteLines.lua` builds the draw paths once per `NAV_ROUTE_GEOMETRY` and
-  paints: one frame of Polestar's on the world map's canvas (MapCanvas, Nav),
+  paints: one frame of PolestarPlus's on the world map's canvas (MapCanvas, Nav),
   the canvas's size, at `PIN_FRAME_LEVEL_QUEST_BLOB`, no mouse, redrawn on
   map, zoom, size, route, setting and
   theme changes, and one frame over the minimap under Pins' frames, redrawn
@@ -5285,7 +5285,7 @@ permission; `addon/Polestar_Nav/CREDITS.md`).
   (`nav.minimapRouteSize`) before the sizes were per style became each
   style's own (`splitSize`). Both on the Route
   lines page, the world map keeping its own (`nav.worldRouteAlpha`). The
-  minimap frame sits at the minimap's level + 3, under Polestar's trail and
+  minimap frame sits at the minimap's level + 3, under PolestarPlus's trail and
   pins: the client draws its tracking blips and quest marks into the
   minimap's own picture, under every frame on it, so no frame level puts the
   line beneath them. The player's arrow is drawn there too, so nothing is
@@ -5306,9 +5306,9 @@ permission; `addon/Polestar_Nav/CREDITS.md`).
   (Guide, Arrow & routes, under "Route lines") and on the settings window's
   Route lines page, which the gear beside "Route lines" opens
   (`UI.ShowOptions("routelines")`; the gear is `W.Toggle`'s `opts.gear`).
-  The default is the line; an account Polestar knew before the
-  line (`ns.IsNewAccount` false: a saved `PolestarDB` at load) with no style
-  of its own gets `"dots"` written once (`PolestarDB.lineStyleKept`), so
+  The default is the line; an account PolestarPlus knew before the
+  line (`ns.IsNewAccount` false: a saved `PolestarPlusDB` at load) with no style
+  of its own gets `"dots"` written once (`PolestarPlusDB.lineStyleKept`), so
   nobody's map changes unasked. Under `ui.reduceMotion` sparkles are drawn as
   dots (`RouteLines.Style()` is the style drawn).
 - The line (`RouteStrokes`, `view.style "line"`): the walk's path in pieces
@@ -5383,26 +5383,26 @@ permission; `addon/Polestar_Nav/CREDITS.md`).
 ### Travel planner and zone crossings
 
 ```lua
-Polestar.Nav.PlanRoute(p) -> legs | nil, reason   -- pure; Nav/Travel.lua
-Polestar.Nav.GetRoute() -> legs, ci               -- the live route and its current leg
-Polestar.Nav.EstimateTravel(from, to, budgeted, noHearth) -> seconds | nil[, "busy"] -- same planner, cached; budgeted (the API's): no new plan past 25 ms a frame; noHearth: the way without the Hearthstone (the Engine's `hearth` goal weighs the two)
-Polestar.Nav.RegisterTravelData(d, replace)        -- TravelData.lua: flight masters, flights, transports, portals, inns
-Polestar.Nav.AddTravelPaths(chunk)                 -- learned walking paths (nodes: c, wx, wy, gateway, uiMap)
-Polestar.Nav.RegisterCrossings(d)                  -- zone crossings (merges; ids seen before are skipped)
-Polestar.Nav.travel.SkipLeg() -> bool              -- leave this hearth/teleport/flight/ride out for the target; else the next leg
-Polestar.Nav.travel.SkipReplans(leg) -> bool      -- skipping it replans (the prompts' "Skip this leg"), else "Mark this leg done"
-Polestar.Nav.travel.RestoreWalk(c, x, y) -> bool  -- the path to (c, x, y) failed or was cleared: the walk's straight estimate again
-Polestar.Nav.travel.WalkUnreachable(c, x, y) -> bool -- no walk joins the player to (c, x, y): a portal taken there is left out (#568)
-Polestar.Nav.travel.Remeasured() -> bool          -- Walk.Measure landed: plan again, take it only if it goes another way
-Polestar.Nav.travel.PricePaths() -> bool          -- a later walk's path landed (Walk.LegPath): its legs take its yards and hubs
-Polestar.Nav.travel.WalkCostHook(fn)              -- fn(walk, cost) -> cost: a planner rule scaling walk costs, never times
-Polestar.Nav.travel.HubText(leg) -> text | nil     -- "Hostile town: <names>" for a walk with leg.hubs
-Polestar.Nav.travel.TakeWarning() -> text | nil    -- the current walk's hostile towns, once per walk (the arrow says it)
-Polestar.Nav.walk.Measure(c, x, y, water, places) -- one reversed Path.FindMany from the target to the plan's places
-Polestar.Nav.walk.Measured(c, x, y, water) -> walkCost | nil -- the planner's p.walkCost for that target: walkCost(c, wx, wy, start) -> cost, yards
-Polestar.Nav.walk.LegPath(from, to) -> yards, hubs | nil -- a later walk's searched path: Find's job.yards and job.hubs
-Polestar.Nav.travel.Progress() -> seconds, yards   -- the current leg's rest (allocation-free, always finite; rides count down)
-Polestar.Nav.GetRouteGeometry() -> { legs = { { kind, pts = { { c, wx, wy }, ... }, current, choke }, ... } } | nil
+PolestarPlus.Nav.PlanRoute(p) -> legs | nil, reason   -- pure; Nav/Travel.lua
+PolestarPlus.Nav.GetRoute() -> legs, ci               -- the live route and its current leg
+PolestarPlus.Nav.EstimateTravel(from, to, budgeted, noHearth) -> seconds | nil[, "busy"] -- same planner, cached; budgeted (the API's): no new plan past 25 ms a frame; noHearth: the way without the Hearthstone (the Engine's `hearth` goal weighs the two)
+PolestarPlus.Nav.RegisterTravelData(d, replace)        -- TravelData.lua: flight masters, flights, transports, portals, inns
+PolestarPlus.Nav.AddTravelPaths(chunk)                 -- learned walking paths (nodes: c, wx, wy, gateway, uiMap)
+PolestarPlus.Nav.RegisterCrossings(d)                  -- zone crossings (merges; ids seen before are skipped)
+PolestarPlus.Nav.travel.SkipLeg() -> bool              -- leave this hearth/teleport/flight/ride out for the target; else the next leg
+PolestarPlus.Nav.travel.SkipReplans(leg) -> bool      -- skipping it replans (the prompts' "Skip this leg"), else "Mark this leg done"
+PolestarPlus.Nav.travel.RestoreWalk(c, x, y) -> bool  -- the path to (c, x, y) failed or was cleared: the walk's straight estimate again
+PolestarPlus.Nav.travel.WalkUnreachable(c, x, y) -> bool -- no walk joins the player to (c, x, y): a portal taken there is left out (#568)
+PolestarPlus.Nav.travel.Remeasured() -> bool          -- Walk.Measure landed: plan again, take it only if it goes another way
+PolestarPlus.Nav.travel.PricePaths() -> bool          -- a later walk's path landed (Walk.LegPath): its legs take its yards and hubs
+PolestarPlus.Nav.travel.WalkCostHook(fn)              -- fn(walk, cost) -> cost: a planner rule scaling walk costs, never times
+PolestarPlus.Nav.travel.HubText(leg) -> text | nil     -- "Hostile town: <names>" for a walk with leg.hubs
+PolestarPlus.Nav.travel.TakeWarning() -> text | nil    -- the current walk's hostile towns, once per walk (the arrow says it)
+PolestarPlus.Nav.walk.Measure(c, x, y, water, places) -- one reversed Path.FindMany from the target to the plan's places
+PolestarPlus.Nav.walk.Measured(c, x, y, water) -> walkCost | nil -- the planner's p.walkCost for that target: walkCost(c, wx, wy, start) -> cost, yards
+PolestarPlus.Nav.walk.LegPath(from, to) -> yards, hubs | nil -- a later walk's searched path: Find's job.yards and job.hubs
+PolestarPlus.Nav.travel.Progress() -> seconds, yards   -- the current leg's rest (allocation-free, always finite; rides count down)
+PolestarPlus.Nav.GetRouteGeometry() -> { legs = { { kind, pts = { { c, wx, wy }, ... }, current, choke }, ... } } | nil
 -- leg = { kind = "walk"|"fly"|"boat"|"zeppelin"|"tram"|"portal"|"hearth"|"teleport"|"lift", from, to, label,
 --         seconds, rest, yards, radius (arrival yards at `to`), waypoint (true: `to` is a crossing or chain node),
 --         via (true: a walk to a path node on the way, nothing to do there; API.Target's next skips it),
@@ -5439,7 +5439,7 @@ as seen (`flags.taxiSeen`, `{ [continent] = true }`, per character;
 `Nav.GetTaxiSeen`) once a flight map opened there listed a discovered node of
 it: that map lists every flight path the character has there. On a seen
 continent a node missing from `flags.taxi` is one the character lacks; on
-another Polestar can't tell, so While-here's "Learn the flight path" lines
+another PolestarPlus can't tell, so While-here's "Learn the flight path" lines
 (`Nav.UnknownTaxiOn`) and the map pins' "not discovered" wording
 (`Maps.BuildTravelPins`, `o.seen`) stay away there (#1795). The set is made
 once from the continents of the nodes `flags.taxi` already holds (each came
@@ -5578,7 +5578,7 @@ arrow's ETA on those legs, counts down the same way. `EstimateTravel`
 evicts its oldest cached answer when 64 are held. A budgeted call (only
 `API.Estimate`'s) starts no new plan once the frame has spent 25 ms planning
 estimates (`debugprofilestop`) and answers `nil, "busy"` until the next
-frame; the plan it does start may still run to its 40 ms cap. Polestar's own
+frame; the plan it does start may still run to its 40 ms cap. PolestarPlus's own
 callers (`ns.TravelCost`, `Nearby.Rank`, the item sources, the dungeon
 pickup order) are never refused, so a ranking compares full plans only; their
 own caps and the cache bound them. The arrow's ETA adds the 1.25 detour only to straight distances
@@ -5586,7 +5586,7 @@ own caps and the cache bound them. The arrow's ETA adds the 1.25 detour only to 
 
 **Walking paths.** `Nav/Walk.lua` lets the arrow follow real paths on the
 ground with Shortest Path Forever's walking engine ("In-game walking routes
-(Polestar_Nav)" below). The planner above stays synchronous; its walks into
+(PolestarPlus_Nav)" below). The planner above stays synchronous; its walks into
 the target are priced by the engine's measure (below), its other walks by
 straight lines until their paths are searched. The walk the arrow is
 on is searched first: player to the current walk leg's end, or to the target,
@@ -5922,7 +5922,7 @@ walked; goals within 3 yd of the target, another quest of the same NPC,
 are looked past) keep the straight arrow, so a target underground is never
 routed over the hill above it, nor one upstairs onto a ledge outside its
 floor (#1338). `nav.navRouting` (default on, Guide > Arrow & routes) off, the
-engine missing, or Polestar_Nav not loaded: the straight arrow everywhere.
+engine missing, or PolestarPlus_Nav not loaded: the straight arrow everywhere.
 `GetRouteGeometry` (rebuilt on `NAV_ROUTE_GEOMETRY`, which fires on every
 plan, leg change, target change and path arrival) gives the map lines the
 legs from the current one on: the current walk as the engine's points once
@@ -6129,9 +6129,9 @@ handed off (`Walk:Refresh` cancels one in flight).
 
 **Chokepoint steps.** When the path arrives, the walk the arrow is on is
 split into legs where the path passes a chokepoint. It splits at the
-lifts `Transit.Lifts()` knows when Polestar_Nav has no chokepoints, plus the crossings, approach chains and guide
-`goto`s the planner already makes legs of, and Polestar_Nav's
-`PolestarNavChokepoints[map]` table (`Nav/Chokepoints.lua`, generated by `nav
+lifts `Transit.Lifts()` knows when PolestarPlus_Nav has no chokepoints, plus the crossings, approach chains and guide
+`goto`s the planner already makes legs of, and PolestarPlus_Nav's
+`PolestarPlusNavChokepoints[map]` table (`Nav/Chokepoints.lua`, generated by `nav
 pack`: lifts, gates, bridges, tunnels, passes, cave and building mouths, each
 with a radius), read instead of the Transit lifts. A chokepoint counts within its radius of the path, snapped to the
 nearest point on the path (the step ends there, so no leg runs out and back:
@@ -6265,7 +6265,7 @@ walk stays inside one zone; between zones it goes only through
   portals that land in it reach, under or over other ground on the same map,
   which the walking maps have no floor in (`Travel.places`). The mage
   trainers' chamber under the Wizard's Sanctum, `wizards-sanctum-chamber`
-  (heights 10 to 50), is one: no walking map (nor Polestar's walking grid) has
+  (heights 10 to 50), is one: no walking map (nor PolestarPlus's walking grid) has
   its floor, so a goal there landed on the terrain buried under the Mage
   Quarter, which the maps join to the inn's buried ground (225 yd) and to
   Elwynn only by a way round of 26 km: the plan hearthed ("saves 62 min"), or
@@ -6314,7 +6314,7 @@ zone's in some caves and instance entrances: the cave before Blackfathom
 Deeps, #1359) is placed by the zone under that spot of the continent map
 (`Journey.ZonePoint`, as the world map places it). Any other map (a
 continent map, an instance) takes the walking maps' zone at the point
-(`Nav.danger.ZoneAt`: the zone field of Polestar_Nav's maps, the client's
+(`Nav.danger.ZoneAt`: the zone field of PolestarPlus_Nav's maps, the client's
 area chunk by chunk) when the data knows it, else the smallest known zone
 frame holding the point (Forever's frame where Forever redrew the map,
 Stormwind City with its harbour, else Era's). The frames are rectangles that
@@ -6364,7 +6364,7 @@ doesn't show the leg's icon (another addon's arrow guiding, an instance, the
 arrow not shown) it is a tile of its own just under the arrow's spot, so the
 button and its "Use the travel button" binding work on every cast leg.
 
-**Data.** `node tools/polestar.js travel build` writes TravelData.lua
+**Data.** `node tools/polestarplus.js travel build` writes TravelData.lua
 (committed: flight masters and flight times, boats, zeppelins, the tram and
 inns from the client tables, learned paths, the shipped zone crossings, and
 crossings learned from zone changes in recordings,
@@ -6378,7 +6378,7 @@ route from its two ends' areas, the tram and the lifts by their area
 (`L["%s, east lift"]` and its kin), a class teleport by its spell; the
 English names stay for enUS, logs and matching. The shipped crossings are the full crossing data
 of both continents (`complete = true`): `data/crossings.json`,
-committed, written by `node tools/polestar.js travel import --carbonite
+committed, written by `node tools/polestarplus.js travel import --carbonite
 <ZoneConnections.lua> --source <text>` from Carbonite's Classic Era zone
 connections (GPL-3.0; `tools/lib/travel/carbonite.js`): its walks between
 two zones of one continent, both ways unless Carbonite marks one way, every
@@ -6392,7 +6392,7 @@ keeps them and its `source` says so. `travel
 build --shipped none` builds without them (the test fixtures). An optional
 local crossings file, `data/local/crossings.json` (gitignored), adds to them:
 the build validates it and writes it into the local data addon
-`addon/Polestar_Travel` (gitignored; `## Dependencies: Polestar`, registers
+`addon/PolestarPlus_Travel` (gitignored; `## Dependencies: PolestarPlus`, registers
 with `RegisterCrossings` at load, which merges; installed when built, never
 packaged). Without the file nothing is written and TravelData.lua never holds
 it.
@@ -6471,7 +6471,7 @@ continent, in different zones, at most 1000 yd apart; open pairs distinct,
 on one continent, not repeated; chains of 2+ nodes on one continent with hops
 of at most 600 yd; an area's box x1 < x2 and y1 < y2 in 0-100, its height range (when given) min < max; captions plain text of at most 160 characters (no `|`
 escape codes). `travel route` runs the addon planner and includes
-Polestar_Travel when it is built (`--crossings-lua none` leaves it out).
+PolestarPlus_Travel when it is built (`--crossings-lua none` leaves it out).
 
 **Chains from recordings.** `travel chain --to <map,x,y> [--name <place>]`
 drafts an approach chain from the recorded walks that pass within 30 yd of a
@@ -6497,7 +6497,7 @@ reviewer, moves the mouth. The walks are `tools/lib/travel/paths.js`
 `recordedWalks`, the ones learned paths are built from; the chain is
 `crossings.js` `recordedChain`.
 
-**Aids from the navigation grid.** `node tools/polestar.js nav aids`
+**Aids from the navigation grid.** `node tools/polestarplus.js nav aids`
 (`tools/lib/nav/aids.js`; the grid is described under "Navigation grid")
 generates a file in this schema from the grid (`nav build`) with
 no per-place rule: a surface's zone is its chunk's area id walked up
@@ -6525,10 +6525,10 @@ of located goals in the guides planned by `tools/lib/nav/arrow.js` (many
 PlanRoute calls in one Lua process) without and with the aids, and how many
 walk legs cross ground the grid cannot walk (`nav.los`), plus a comparison
 with the local crossings file (never changed). `--lua <file>` writes the
-aids as a Crossings.lua; `node tools/polestar.js travel build --offline
+aids as a Crossings.lua; `node tools/polestarplus.js travel build --offline
 --crossings data/local/nav/aids.json --travel-addon <test folder> --json
 <test folder>/travel.json --lua <test folder>/TravelData.lua` builds a test
-copy of the data addon from them without touching `addon/Polestar_Travel` or
+copy of the data addon from them without touching `addon/PolestarPlus_Travel` or
 the committed travel files. Shipping them is the owner's call.
 **Timetables, portals and teleports (`Nav/Transit.lua`).** Ported from
 Shortest Path Forever by Cillian Berragan (GPL-3.0-or-later, used with
@@ -6536,17 +6536,17 @@ permission: his `Transport/Model.lua`, `Timetable.lua`, `Observer.lua`,
 `Sync.lua`, `Teleports.lua` and `tools/gen_routes.py`, `gen_transit.py`).
 
 ```lua
-Polestar.Transit.Now() -> server seconds with a fraction
-Polestar.Transit.NextDeparture(kind, id, now, side) -> wait, ride, timed | nil
+PolestarPlus.Transit.Now() -> server seconds with a fraction
+PolestarPlus.Transit.NextDeparture(kind, id, now, side) -> wait, ride, timed | nil
     -- id: TravelData transport id (or the entry), or a lift id; side "a"|"b", "top"|"bottom", nil = soonest;
     -- now: when you reach the dock. wait until it leaves with you aboard (its `board` seconds early
     -- enough), ride until you are off; untimed: the expected values, timed = false
-Polestar.Transit.NextArrival(kind, id, now, side) -> arriveIn (0 = there), departIn | nil while untimed
-Polestar.Transit.Caption(kind, id, now, side) -> "Next boat in 1:20" | "Boat docked, leaves in 0:40"
+PolestarPlus.Transit.NextArrival(kind, id, now, side) -> arriveIn (0 = there), departIn | nil while untimed
+PolestarPlus.Transit.Caption(kind, id, now, side) -> "Next boat in 1:20" | "Boat docked, leaves in 0:40"
     | untimed "Boat: average wait 2:55"
-Polestar.Transit.Riding(now) -> { kind, route, dock, arriveIn } | nil   -- the ride the observer identified
-Polestar.Transit.Lifts() -> { { id, name, c, wx, wy, top, bottom }, ... };  LiftNear(c, wx, wy [, yards]) -> id, name
-Polestar.Transit.Teleports(now) -> { { spell, name, cast, ready, to = point | nil, bind }, ... }
+PolestarPlus.Transit.Riding(now) -> { kind, route, dock, arriveIn } | nil   -- the ride the observer identified
+PolestarPlus.Transit.Lifts() -> { { id, name, c, wx, wy, top, bottom }, ... };  LiftNear(c, wx, wy [, yards]) -> id, name
+PolestarPlus.Transit.Teleports(now) -> { { spell, name, cast, ready, to = point | nil, bind }, ... }
 -- NAV_TRANSIT fires when a sighting changes a timing or the usable teleports change.
 ```
 
@@ -6568,12 +6568,12 @@ dates the loop, once the ride clearly fits one loop (1.25x the runner-up:
 loops sharing a lane both fit). It fits every 10 samples and when 30 s pass
 without one or the player leaves the world; a new sighting prints "Timed the
 <route> from your ride" unless one of yours is under 10 minutes old.
-Sightings are kept per realm in `PolestarDB.transit[realm][route] = { epoch,
+Sightings are kept per realm in `PolestarPlusDB.transit[realm][route] = { epoch,
 seen, source }` (realm `"?"` while the client does not give it, "Unknown
 realm") and dropped after 6 hours (a restart resets the loops).
 Sharing is opt-in: with `nav.shareTransit` (off by default; Options, Arrow &
 routes, "Share boat times") a new sighting of yours goes to the guild and
-group as an addon message (`PolestarT1`: `S<route>:<seen s>:<phase ms at
+group as an addon message (`PolestarPlusT1`: `S<route>:<seen s>:<phase ms at
 seen>;...`; never to a raid in a battleground or arena). A guild query (`Q`,
 sent 15 s after login) is answered after a random 2-12 s, at most every 30 s
 per channel, with your own fresh sightings no other reply on that channel
@@ -6641,19 +6641,19 @@ the rows used are kept beside it in `transit.json`; the client tables are
 cached with the others. Without those sources the boats and zeppelins are
 still timetabled and the rest is skipped with a warning.
 
-### In-game walking routes (Polestar_Nav)
+### In-game walking routes (PolestarPlus_Nav)
 
 The arrow's walks follow real paths thanks to Shortest Path Forever by
 Cillian Berragan (https://github.com/cjber/shortest-path-forever,
-GPL-3.0-or-later, used with his permission). Polestar's walking router
+GPL-3.0-or-later, used with his permission). PolestarPlus's walking router
 started from Shortest Path Forever v1.16.0 by Cillian Berragan, with thanks;
-Polestar maintains it since 2026-10-16. `addon/Polestar_Nav` holds that
-router, running on Polestar's own walking maps of Eastern Kingdoms,
+PolestarPlus maintains it since 2026-10-16. `addon/PolestarPlus_Nav` holds that
+router, running on PolestarPlus's own walking maps of Eastern Kingdoms,
 Kalimdor and Zephras Isle (packed from our navigation grid in maps format 2,
 grown from his map format, `forge nav pack`; format 3 adds each floor's WMO group
 area, the WMOAreaTable row whose name is the client's subzone there, from the
 grid's `<tile>.area.gz` sidecars and `areas.json`: `Path.SurfacesAt`'s areas,
-`Path.AreaName`, for telling a city's levels apart); Polestar's travel planner (above) keeps choosing
+`Path.AreaName`, for telling a city's levels apart); PolestarPlus's travel planner (above) keeps choosing
 flights, rides and the Hearthstone, and the walking is the router's: the
 arrow's walk, every later walk's path, and the measure of the walks into the
 target the planner prices (`Path.Find` and one reversed `Path.FindMany` per
@@ -6727,23 +6727,23 @@ packer needs no map frame for it, so Forever's own zones (Riverglades, Mount
 Hyjal, Shen'dralas, Zephras Isle) are there too; loaded, about 0.1 MB.
 
 ```
-Polestar_Nav.toc        LoadOnDemand, Dependencies: Polestar
-  Nav\Nav.xml           the walking maps -> PolestarPathData[map], then the chokepoints
+PolestarPlus_Nav.toc        LoadOnDemand, Dependencies: PolestarPlus
+  Nav\Nav.xml           the walking maps -> PolestarPlusPathData[map], then the chokepoints
     Nav0*.lua, Nav1*.lua, Nav2991*.lua  ours: `forge nav pack` from the grid (128 cells a tile, 4.17 yd), listed in PACK.json
-    Chokepoints.lua       ours: PolestarNavChokepoints[map] for the walk's named steps
-  Routing\Costs.lua     ours: Polestar_NavCosts, the ground classes' multipliers and the faction profiles
+    Chokepoints.lua       ours: PolestarPlusNavChokepoints[map] for the walk's named steps
+  Routing\Costs.lua     ours: PolestarPlus_NavCosts, the ground classes' multipliers and the faction profiles
   Routing\PathGrid.lua  ours from his: decoded clusters and ground classes, memory ceilings, frame slicing, string-pulling
   Routing\Path.lua      ours from his: HPA* between clusters, the grid inside them priced by class, FindMany's Dijkstra;
                         lifts: Chokepoints.lua's lift landings (bottom, pair = its top) as abstract vertices, the ride
                         175 (25 s at run speed) either way, joined to their cluster's entrances and to a start or goal
                         there by grid searches (a few numbers a landing kept, 64 at most)
   Routing\PathJobs.lua  ours from his: the coroutine queue sharing Path.budget (3 ms) a frame
-  API.lua               Polestar_NavEngine = the Path table, plus Available(map); the memory ceilings
+  API.lua               PolestarPlus_NavEngine = the Path table, plus Available(map); the memory ceilings
 ```
 
 **Memory.** The packed maps (format 2, all three) are 33.9 MB of files; loaded,
 the Lua heap holds about 34 MB (0.2.4's format 1 maps 28 MB; his own three maps were about 12 MB). On Leffe's
-maps (maps format 5) Polestar_Nav holds 1.4 MB and a continent's part 17 / 21 MB (Eastern Kingdoms / Kalimdor);
+maps (maps format 5) PolestarPlus_Nav holds 1.4 MB and a continent's part 17 / 21 MB (Eastern Kingdoms / Kalimdor);
 only the player's continent's part loads (below). A search decodes the clusters (ADT tiles) it crosses into a
 few byte strings each (`PathGrid.lua` decodeGrid: kind = walkable value and class, moves, heights, each cell's
 floors, step masks and one list of the other moves and arcs, read with `string.byte`; nothing per node in a
@@ -6799,11 +6799,11 @@ Lua error the first time a search reads a missing cluster's graph
 engine's own case: that cluster counts as empty. The bytes of the shipped
 blocks are not checked at load; `forge nav check` pins them by sha256.
 
-**The handoff.** Polestar loads the addon with `Data.Pack("Polestar_Nav")`
+**The handoff.** PolestarPlus loads the addon with `Data.Pack("PolestarPlus_Nav")`
 at login or later, never at its own `ADDON_LOADED` (decoding nothing, it
 still builds about 34 MB of packed strings) and never in combat; with
 `nav.navRouting` off it is not loaded. `API.lua` sets the global
-`Polestar_NavEngine` to the router's Path table; `Nav/Walk.lua` keeps it as
+`PolestarPlus_NavEngine` to the router's Path table; `Nav/Walk.lua` keeps it as
 `Nav.Path`. The calls are Shortest Path Forever's, with the fifth argument
 widened:
 
@@ -6877,7 +6877,7 @@ The maps are base64 zlib blocks decoded per cluster with `C_EncodingUtil`.
 `forge nav check` holds the maps to `PACK.json` (grid build, cells, date, sizes,
 the sha256 of every file), and `Nav.xml` to it.
 
-**Polestar's side: the faction, cost and yards, hostile towns**
+**PolestarPlus's side: the faction, cost and yards, hostile towns**
 (`Nav/Walk.lua`, `Nav/Travel.lua`). Every search goes with opts
 `{ waterWalking, profile, style, danger }`, `profile` the player's faction from
 `Compat.GetPlayerFaction()` (none when neutral or unread: the router then
@@ -6936,24 +6936,24 @@ what is shown and timed.
   and 150 yd from Coriella Calmbreeze the plan went round by a portal
   1,600 yd away; that state and caption are gone.
 
-**Our own maps, always.** The engine reads only `PolestarPathData`, never an
+**Our own maps, always.** The engine reads only `PolestarPlusPathData`, never an
 installed Shortest Path Forever's `ShortestPathForeverPathData`, even when it
 holds the same bake: his engine evicts and resets the decoded entries of its
 tables (`PathGrid.lua` trimming, eviction, `Idle`, `Reset`) while ours may be
 in the middle of a search that already counts a cluster as decoded, which
 would end in a Lua error (docs/NAV_QA.md H1). With both
 addons installed and not handing off, each holds its own maps in memory
-(handing off, `Polestar_Nav` is not loaded: "Hand-off to Shortest
+(handing off, `PolestarPlus_Nav` is not loaded: "Hand-off to Shortest
 Path Forever"); `rust/crates/forge-addontest/tests/addontest/nav-maps.rs`
 trims a stand-in for his tables after every frame of one of our searches and
 checks the route is unchanged.
 
-**Updating.** The router (`Routing/`) is Polestar's code: it is edited here,
+**Updating.** The router (`Routing/`) is PolestarPlus's code: it is edited here,
 tested by `rust/crates/forge-addontest/tests/addontest/nav-router.rs` (synthetic maps with and without the
 class field; format 1 against the router before classes, from git) and the
 real-map tests, and no tool copies it from upstream any more; its three
 files that began as his keep his copyright and the GPL notice under a header
-line saying where it started. The maps are Polestar's too (Zephras Isle's
+line saying where it started. The maps are PolestarPlus's too (Zephras Isle's
 since 2026-10-16, no longer copied from his repository): `forge nav pack`
 writes all three from the grid, and `forge nav check` and
 `rust/crates/forge-addontest/tests/addontest/nav-maps.rs` hold them to `PACK.json`; the test also loads the
@@ -6964,7 +6964,7 @@ master to the Mage Quarter never doubles back) and C17 (searches sliced over
 frames). Never edit a map by hand: change the grid, the layers or the packer
 and re-pack.
 
-**Measuring the maps.** `node tools/polestar.js nav eval`
+**Measuring the maps.** `node tools/polestarplus.js nav eval`
 (`tools/lib/nav/eval/`) runs the engine outside the client: `harness.lua`
 (LuaJIT, else Lua 5.1) loads a folder's maps and router in the client's
 order (`tests/lua/stub_encoding.lua` decodes them), drives `Path.Find` and
@@ -7018,25 +7018,25 @@ every 2 yd with no height from the game, as on Forever, and each step's
 floor from `Walk.Floor` is held to the floor walked on (within 4 yd, RISE);
 the test fails when a walk has fewer steps on the right floor, more on a
 wrong one, or no longer arrives than `floorwalk-known.json` records.
-`floorwalk.js` judges the steps it writes (`POLESTAR_FLOORWALK_OUT`), the
+`floorwalk.js` judges the steps it writes (`POLESTARPLUS_FLOORWALK_OUT`), the
 arrow's legs too (player to aim, as a drawn segment). `judge-pr.sh` runs
 both on a pull request against today's maps.
 
 **Licence.** The folder is GPL-3.0-or-later with his copyright (`LICENSE`,
 `CREDITS.md`). It is code and data of a GPL program, not reference data:
-Polestar's guide-pack exception does not cover it, and nothing from it goes
+PolestarPlus's guide-pack exception does not cover it, and nothing from it goes
 into a pack.
 
 **Quality.** Every problem reported against Shortest Path Forever that
-touches what Polestar uses from it (the router, the maps, route lines,
+touches what PolestarPlus uses from it (the router, the maps, route lines,
 timetables, map clicks, TomTom, the travel prompts) is listed in
-[docs/NAV_QA.md](NAV_QA.md) with the check Polestar holds itself to; test
+[docs/NAV_QA.md](NAV_QA.md) with the check PolestarPlus holds itself to; test
 names cite its ids (rows 1-16, C1-C17, H1-H6, K1-K8, Z1-Z3).
 
 ## Quests — quest database, markers, tooltips, quest levels
 
-`addon/Polestar/Quests/` loads the load-on-demand data addon
-`Polestar_QuestDB` through `Data.Pack` (≈ 1.3 MB of Lua, ≈ 6.4 MB resident)
+`addon/PolestarPlus/Quests/` loads the load-on-demand data addon
+`PolestarPlus_QuestDB` through `Data.Pack` (≈ 1.3 MB of Lua, ≈ 6.4 MB resident)
 at login, and only while `qol.questDB` is on and at least one feature that
 needs it is (`QuestDB.IsWanted()`: map/minimap objectives, available quests,
 turn-ins, tooltips, nameplates); turning the first one on later loads it then,
@@ -7051,31 +7051,31 @@ An entity's spawn clusters (70 yd) cover every known spawn on each map (the
 reference data's `pts` and `more`), with no cap on how many.
 
 ```lua
-Polestar.QuestDB.IsLoaded() / IsEnabled() / IsRunning() / IsWanted()
-Polestar.QuestDB.GetQuest(id)  -> { id, title, level, minLevel, races, classes, faction, start = { npc, object, item },
+PolestarPlus.QuestDB.IsLoaded() / IsEnabled() / IsRunning() / IsWanted()
+PolestarPlus.QuestDB.GetQuest(id)  -> { id, title, level, minLevel, races, classes, faction, start = { npc, object, item },
                                     finish = { npc, object }, pre (any-of), preAll, excl, zone, skill, holiday,
                                     objectives = { { kind = "kill"|"item"|"object"|"event"|"talk", id, count, map, x, y, f } } } | nil
-Polestar.QuestDB.GetNpc(id) / GetObject(id) -> { id, name, spawns = { { map, x, y, r (yd), f } } } | nil
-Polestar.QuestDB.GetItem(id)   -> { id, name, droppers = { { id, name, chance } }, objects = { ... }, vendors = { { id, name } } } | nil
-Polestar.QuestDB.GetItemDroppers(itemID) -> { { id, name, chance }, ... } | nil   -- best chance first
-Polestar.QuestDB.GetDropChance(itemID, npcID) -> percent | nil                   -- one dropper's chance, no table made
-Polestar.QuestDB.GetObjectDropChance(itemID, objectID) -> percent | nil          -- the same for an object it comes out of
-Polestar.QuestDB.GetObjectiveMobs(questID, oi) -> { name, ... }, { { id, chance }, ... } | nil  -- kill target or item droppers;
+PolestarPlus.QuestDB.GetNpc(id) / GetObject(id) -> { id, name, spawns = { { map, x, y, r (yd), f } } } | nil
+PolestarPlus.QuestDB.GetItem(id)   -> { id, name, droppers = { { id, name, chance } }, objects = { ... }, vendors = { { id, name } } } | nil
+PolestarPlus.QuestDB.GetItemDroppers(itemID) -> { { id, name, chance }, ... } | nil   -- best chance first
+PolestarPlus.QuestDB.GetDropChance(itemID, npcID) -> percent | nil                   -- one dropper's chance, no table made
+PolestarPlus.QuestDB.GetObjectDropChance(itemID, objectID) -> percent | nil          -- the same for an object it comes out of
+PolestarPlus.QuestDB.GetObjectiveMobs(questID, oi) -> { name, ... }, { { id, chance }, ... } | nil  -- kill target or item droppers;
                                     -- the second list runs beside the names (chance only for droppers)
-Polestar.QuestDB.ObjectivesForTalk(npcID) -> { objective, ... } | nil                -- the log's talk objectives on that NPC
+PolestarPlus.QuestDB.ObjectivesForTalk(npcID) -> { objective, ... } | nil                -- the log's talk objectives on that NPC
                                     (its tooltip's "Talk to" lines; kept out of ObjectivesForNpc, so no nameplate skull)
-Polestar.QuestDB.CheckAvailable(id, ctx, isDone, isOn, opts) -> ok, reason      -- opts: lowLevel, levelAbove, skillRank
-Polestar.QuestDB.EachAvailabilityRef(id, fn) -> needsSkill                       -- fn(q) per quest whose done/in-log state CheckAvailable reads
-Polestar.QuestDB.GetAvailableQuests() -> { questID, ... } ; IsAvailable(q) ; WhyUnavailable(q) -> reason | nil
-Polestar.QuestDB.StartedByNpc(npcID) -> { questID, ... } | nil                   -- every quest the NPC starts
-Polestar.QuestDB.AvailableFrom(npcID) -> { questID, ... } | nil                  -- those this character can take now, checked on the ask (no scan)
-Polestar.QuestDB.TurnInsAt(npcID) -> { entry, ... } | nil                        -- the log's quests the NPC takes (entry.ready: finished)
+PolestarPlus.QuestDB.CheckAvailable(id, ctx, isDone, isOn, opts) -> ok, reason      -- opts: lowLevel, levelAbove, skillRank
+PolestarPlus.QuestDB.EachAvailabilityRef(id, fn) -> needsSkill                       -- fn(q) per quest whose done/in-log state CheckAvailable reads
+PolestarPlus.QuestDB.GetAvailableQuests() -> { questID, ... } ; IsAvailable(q) ; WhyUnavailable(q) -> reason | nil
+PolestarPlus.QuestDB.StartedByNpc(npcID) -> { questID, ... } | nil                   -- every quest the NPC starts
+PolestarPlus.QuestDB.AvailableFrom(npcID) -> { questID, ... } | nil                  -- those this character can take now, checked on the ask (no scan)
+PolestarPlus.QuestDB.TurnInsAt(npcID) -> { entry, ... } | nil                        -- the log's quests the NPC takes (entry.ready: finished)
    -- reasons: "eligibility" (faction, race incl. Skyborne high bits, class, holiday), "done", "active", "level"
    -- (minLevel), "grey", "high" (beyond qol.questLevelWindow), "prerequisite", "exclusive", "skill"
-Polestar.QuestDB.ObjectivesForNpc(id) / ObjectivesForItem(id) / ObjectivesForObject(id)
+PolestarPlus.QuestDB.ObjectivesForNpc(id) / ObjectivesForItem(id) / ObjectivesForObject(id)
                                -> { { q, kind, id, name, cur, max, done, entry = { q, title, ready } }, ... } | nil  -- quests in the log
-Polestar.QuestDB.GetMarkers(map [, "objectives"|"turnin"|"available"]) -> { pin, ... }
-Polestar.QuestDB.IsGuideQuest(q) -> bool                                         -- in the active guide's current step
+PolestarPlus.QuestDB.GetMarkers(map [, "objectives"|"turnin"|"available"]) -> { pin, ... }
+PolestarPlus.QuestDB.IsGuideQuest(q) -> bool                                         -- in the active guide's current step
 ```
 
 "Done" comes from `C_QuestLog.GetAllCompletedQuestIDs` (one call per available
@@ -7090,7 +7090,7 @@ per entity spawn cluster and layer (a mob two objectives need carries both
 under the higher-ranked glyph: kill > interact > collect > vendor). Spread
 objective clusters (kill, loot, object) carry their spawns' spread as `radius`.
 Objective spots (#1085): each objective's spread pins are grouped by
-`Polestar.Regions.Of` (as the guide's spawn regions; up to 250,000 pair
+`PolestarPlus.Regions.Of` (as the guide's spawn regions; up to 250,000 pair
 checks, which Salve via Mining's 3,136 ore spots need, about 198,000; past it
 the objective keeps its markers), and two objectives on the same spots share
 one region. A marker rebuild only marks the regions stale: they are gathered
@@ -7117,12 +7117,12 @@ done or undone); a progress count alone only fires `QUESTDB_UPDATED`, since
 tooltips and nameplates read counts live. A rebuild reuses the pin tables
 the last one kept for the same cluster, with their world position (`c`,
 `wx`, `wy`) worked out once, so `Pins.SetLayer` converts only new pins. Look is
-applied at publish: while a Polestar guide runs, pins of quests in its current
+applied at publish: while a PolestarPlus guide runs, pins of quests in its current
 step (`Engine.GetGuide().steps[Engine.GetStepIndex()].goals[*].quest`, re-read on
 `STEP_CHANGED`/`GUIDE_CHANGED`) are 1.3× inside an accent ring and on top;
 with `qol.guideDim` every other quest pin drops to 0.6 alpha (`Q.DIM_ALPHA`).
 
-Tooltips go through `Polestar.Hooks` (owner `"quests"`: UnitLines, ItemLines,
+Tooltips go through `PolestarPlus.Hooks` (owner `"quests"`: UnitLines, ItemLines,
 ObjectLines, registered only while running) with the suite's quest line,
 `Hooks.AddLine(tt, "<Quest>:", "<what> cur/max", quest, textDim | success)`:
 "Kill Kobold Vermin 3/10" on the target, "Large Candle 3/8" on a dropper, "3/8"
@@ -7175,15 +7175,15 @@ and tooltips). The data side reads the running guide, the quest log, the
 quest database and the client; the screen side shows three things.
 
 ```lua
-Polestar.AuctionBuys.On()
-Polestar.AuctionBuys.List(scope) -> list, pending   -- scope "guide" | "all" (and the rest of the quest log)
+PolestarPlus.AuctionBuys.On()
+PolestarPlus.AuctionBuys.List(scope) -> list, pending   -- scope "guide" | "all" (and the rest of the quest log)
     -- { { item, name, need, have, count, quests = { { id, title } }, why, kills, skill } }, guide order then log order;
     -- why "farm" (kills) | "gather" (skill: Herbalism 182 or Mining 186, not known) | "made" | "ah"
-Polestar.AuctionBuys.Judge(itemID, count, goal, buys) -> why, kills, skill | false | nil (not known yet)
-Polestar.UI.AuctionBuys.Show() / Hide() / Layout() ; CardModel(kind, list, town) ; CheckGuide(id) ; CheckTown()
-Polestar.UI.AuctionBuys.MenuItem() -> the guide window's menu entry | nil
-Polestar.Nav.nearby.Near(kind, yards) -> place, yards | nil, reason   -- the nearest one in the player's zone
-Polestar.Compat.ItemKind(itemID) -> classID, subclassID ; ItemBinding(itemID) -> bindType | nil (not cached)
+PolestarPlus.AuctionBuys.Judge(itemID, count, goal, buys) -> why, kills, skill | false | nil (not known yet)
+PolestarPlus.UI.AuctionBuys.Show() / Hide() / Layout() ; CardModel(kind, list, town) ; CheckGuide(id) ; CheckTown()
+PolestarPlus.UI.AuctionBuys.MenuItem() -> the guide window's menu entry | nil
+PolestarPlus.Nav.nearby.Near(kind, yards) -> place, yards | nil, reason   -- the nearest one in the player's zone
+PolestarPlus.Compat.ItemKind(itemID) -> classID, subclassID ; ItemBinding(itemID) -> bindType | nil (not cached)
 ```
 
 What is asked for: applicable `collect`, `complete` and `turnin` goals
@@ -7261,9 +7261,9 @@ to be dismissed:
   the list. Once per visit: `CharState().auctionVisit` holds the town's map
   until a zone change finds no auctioneer in reach. Never in combat (it waits
   for `PLAYER_REGEN_ENABLED`), in an instance, while the step's escort runs
-  (`Engine.EscortRunning`), while Polestar or the guide window is hidden.
+  (`Engine.EscortRunning`), while PolestarPlus or the guide window is hidden.
   The Codex is loaded for it only in a rest area with something to buy.
-- **The list** (`PolestarAuctionBuys`, built on first use, registered with
+- **The list** (`PolestarPlusAuctionBuys`, built on first use, registered with
   the gamepad, Escape closes it): a scrolling row per item with its icon, remaining count, quests, and cached
   quote. The quest total flags incomplete quotes or quantities. Open guide
   rows for eligible item objectives offer the list as an optional purchase. Show
@@ -7272,7 +7272,7 @@ to be dismissed:
   way is Buy and some is still to get), "47 Wool Cloth", "Tailoring 75-150 ·
   ≈ 87s · 140 held" (the price's sign is `Theme.Approx`'s, "~" in a face
   without "≈"). Opened by the cards, the guide window's menu ("Auction
-  house buys (N)" while there are any) and `/polestar ah`. At the Auction
+  house buys (N)" while there are any) and `/polestarplus ah`. At the Auction
   House (`AUCTION_HOUSE_SHOW`) it opens beside the game's window while either
   group has something to buy, and goes with it (`AUCTION_HOUSE_CLOSED`); each
   row offers a search when supported. `Materials.Search` opens the native
@@ -7289,43 +7289,43 @@ buttons and icons and B is Later.
 ### Party: where each member is on the guide, and group play — Quests/Party.lua
 
 ```lua
-Polestar.Party.EncodeHello(reply) / DecodeHello(text)  -- "1H|<version>" hello, "1Y|<version>" its bare answer -> "H"|"Y", version
-Polestar.Party.Spoke(key) -> bool                  -- the member has spoken Polestar
-Polestar.Party.EncodePos(pos) / DecodePos(text)  -- "1P|<live step>|<Polestar version>|<pack id>|<pack version>|<guide id>"
-Polestar.Party.EncodeUnit(u) / DecodeUnit(text)  -- "2U|<level>|<XP %>|<class id>|<race id>|<Polestar version>" (0.3.6 and older: no version); later fields ignored
-Polestar.Party.EncodeDone(ids) / DecodeDone(text)  -- "2D|<quest>,<quest>,...": quests handed in around the live step -> { [q] = true }
-Polestar.Party.EncodeRest(left) / DecodeRest(text)  -- "2B|<seconds left>", "2B|*" (on, no end), "2B|0" (ended) -> seconds | true | false; later fields ignored
-Polestar.Party.EncodeAt(pos, request) / DecodeAt(text)  -- "2P|<step key>|<guide id>" (where you are), "2G|" (sync request) -> at, request
-Polestar.Party.EncodeAnswer(code) / DecodeAnswer(text)  -- "2A|<y|n|x|=>": accepted, declined, cannot, already there
-Polestar.Party.StepKey(g, i) / StepAt(g, key)      -- a step's identity: the hash of its goals' kinds and ids, ".<n>" for the nth alike
-Polestar.Party.SharedSteps(g, a, b, who) -> n       -- b's place minus a's, counting steps both you and `who` have (Engine.StepHiddenFor)
-Polestar.Party.MyPos() -> { step, key, addon, pack, packVersion, guide } | nil
-Polestar.Party.MyUnit() -> { level, xp, class, race, version }
-Polestar.Party.MyDone() -> { q, ... }              -- quests of the steps from 20 before the live step to 5 after it you handed in, nearest first
-Polestar.Party.Newer(a, b) -> bool                 -- dotted versions; a dev build compares as neither
-Polestar.Party.StepLine() -> text, holding | nil   -- the guide window's party row; holding: the group waits on the step
-Polestar.Party.RequestSync() -> bool               -- "Sync to my guide": the party panel's button, /polestar party sync
-Polestar.Party.SyncOffer(at) -> offer | nil; SyncPrompt(name, offer) -> text  -- what accepting would do here
-Polestar.Party.AcceptSync(req) / DeclineSync(req) -> bool  -- the prompt's buttons
-Polestar.Party.Waiting(goal) -> { { name, cur, max }, ... } | nil  -- members the group waits for short of goal's line
-Polestar.Party.HoldsQuest(q) -> bool                -- a member the group waits for has q unfinished
-Polestar.Party.StepWait() -> names, ready | nil     -- the live step's wait
-Polestar.Party.GoOn()                              -- "Go on without them": the live step's quests stop waiting
-Polestar.Party.Lacking(q) -> { { name, unit, key, why, blocked }, ... }  -- Missing(q) gives the names
-Polestar.Party.ShareFor(goal) -> names | nil        -- who a row's Share reaches; Share(q) shares
-Polestar.Party.UnitInfo(unit, key) -> { level, xp, class, race }
-Polestar.Party.Roster() -> rows                      -- the party panel's (UI/PartyPanel.lua)
-Polestar.Party.PointAt(unit) -> bool                 -- a trip to a member (Nav.StartTrip, label "Party"), moved with them every 3 s (Nav.MoveTarget);
+PolestarPlus.Party.EncodeHello(reply) / DecodeHello(text)  -- "1H|<version>" hello, "1Y|<version>" its bare answer -> "H"|"Y", version
+PolestarPlus.Party.Spoke(key) -> bool                  -- the member has spoken PolestarPlus
+PolestarPlus.Party.EncodePos(pos) / DecodePos(text)  -- "1P|<live step>|<PolestarPlus version>|<pack id>|<pack version>|<guide id>"
+PolestarPlus.Party.EncodeUnit(u) / DecodeUnit(text)  -- "2U|<level>|<XP %>|<class id>|<race id>|<PolestarPlus version>" (0.3.6 and older: no version); later fields ignored
+PolestarPlus.Party.EncodeDone(ids) / DecodeDone(text)  -- "2D|<quest>,<quest>,...": quests handed in around the live step -> { [q] = true }
+PolestarPlus.Party.EncodeRest(left) / DecodeRest(text)  -- "2B|<seconds left>", "2B|*" (on, no end), "2B|0" (ended) -> seconds | true | false; later fields ignored
+PolestarPlus.Party.EncodeAt(pos, request) / DecodeAt(text)  -- "2P|<step key>|<guide id>" (where you are), "2G|" (sync request) -> at, request
+PolestarPlus.Party.EncodeAnswer(code) / DecodeAnswer(text)  -- "2A|<y|n|x|=>": accepted, declined, cannot, already there
+PolestarPlus.Party.StepKey(g, i) / StepAt(g, key)      -- a step's identity: the hash of its goals' kinds and ids, ".<n>" for the nth alike
+PolestarPlus.Party.SharedSteps(g, a, b, who) -> n       -- b's place minus a's, counting steps both you and `who` have (Engine.StepHiddenFor)
+PolestarPlus.Party.MyPos() -> { step, key, addon, pack, packVersion, guide } | nil
+PolestarPlus.Party.MyUnit() -> { level, xp, class, race, version }
+PolestarPlus.Party.MyDone() -> { q, ... }              -- quests of the steps from 20 before the live step to 5 after it you handed in, nearest first
+PolestarPlus.Party.Newer(a, b) -> bool                 -- dotted versions; a dev build compares as neither
+PolestarPlus.Party.StepLine() -> text, holding | nil   -- the guide window's party row; holding: the group waits on the step
+PolestarPlus.Party.RequestSync() -> bool               -- "Sync to my guide": the party panel's button, /polestarplus party sync
+PolestarPlus.Party.SyncOffer(at) -> offer | nil; SyncPrompt(name, offer) -> text  -- what accepting would do here
+PolestarPlus.Party.AcceptSync(req) / DeclineSync(req) -> bool  -- the prompt's buttons
+PolestarPlus.Party.Waiting(goal) -> { { name, cur, max }, ... } | nil  -- members the group waits for short of goal's line
+PolestarPlus.Party.HoldsQuest(q) -> bool                -- a member the group waits for has q unfinished
+PolestarPlus.Party.StepWait() -> names, ready | nil     -- the live step's wait
+PolestarPlus.Party.GoOn()                              -- "Go on without them": the live step's quests stop waiting
+PolestarPlus.Party.Lacking(q) -> { { name, unit, key, why, blocked }, ... }  -- Missing(q) gives the names
+PolestarPlus.Party.ShareFor(goal) -> names | nil        -- who a row's Share reaches; Share(q) shares
+PolestarPlus.Party.UnitInfo(unit, key) -> { level, xp, class, race }
+PolestarPlus.Party.Roster() -> rows                      -- the party panel's (UI/PartyPanel.lua)
+PolestarPlus.Party.PointAt(unit) -> bool                 -- a trip to a member (Nav.StartTrip, label "Party"), moved with them every 3 s (Nav.MoveTarget);
                                                      -- ends on arrival, "Back to the guide", or once they leave, go offline or have no place
-Polestar.Party.ItemNeeds(itemID) -> { { name, unit, need }, ... }; NeedText(e)  -- UI/PartyLoot.lua
-Polestar.Party.IsLive() -> bool                     -- PARTY_LIVE (on) fires when it changes
-Polestar.Party.Debug() -> lines                      -- /polestar party debug: prefix, last send and result, messages heard, roster keys
-Polestar.Compat.UnitFullName(unit) -> full, first | nil | false  -- "Ana Smith" on Forever, "Ana"/"Ana-OtherRealm" elsewhere
-Polestar.Compat.SenderName(sender) / SenderIsUnit(sender, unit) / SenderIsMe(sender)
+PolestarPlus.Party.ItemNeeds(itemID) -> { { name, unit, need }, ... }; NeedText(e)  -- UI/PartyLoot.lua
+PolestarPlus.Party.IsLive() -> bool                     -- PARTY_LIVE (on) fires when it changes
+PolestarPlus.Party.Debug() -> lines                      -- /polestarplus party debug: prefix, last send and result, messages heard, roster keys
+PolestarPlus.Compat.UnitFullName(unit) -> full, first | nil | false  -- "Ana Smith" on Forever, "Ana"/"Ana-OtherRealm" elsewhere
+PolestarPlus.Compat.SenderName(sender) / SenderIsUnit(sender, unit) / SenderIsMe(sender)
 ```
 
 - The handshake: group play runs only with party members who also run
-  Polestar. A roster read that finds someone who has not spoken Polestar
+  PolestarPlus. A roster read that finds someone who has not spoken PolestarPlus
   (joining a party, login or reload in one, a new member, the settings back
   on) sends one "1H|" hello, 3-6 s later; a refused one is tried again
   10 s later (up to 5 times) and when a member's quest log changes. A member is `spoken`
@@ -7360,7 +7360,7 @@ Polestar.Compat.SenderName(sender) / SenderIsUnit(sender, unit) / SenderIsMe(sen
   and zone changes, and a 5 s look at who holds the wait (sends nothing). The
   first time a member's progress is kept to show (`memberFor`: counts, a
   position, a unit) with `party.share` and `party.show` both on, chat says
-  once per account (`PolestarDB.partySyncTold`) that you and your party see
+  once per account (`PolestarPlusDB.partySyncTold`) that you and your party see
   each other's progress and that Options turns it off; a player who turned
   either off is not told. The options carry `search`, more words the
   settings search reads.
@@ -7377,17 +7377,17 @@ Polestar.Compat.SenderName(sender) / SenderIsUnit(sender, unit) / SenderIsMe(sen
   0.3.6 "2D|". "2U|" goes out with every snapshot and, two seconds after
   `PLAYER_XP_UPDATE`/`PLAYER_LEVEL_UP`, when its text changed (a whole
   percent); version 1 decoders drop it. From 0.3.7 it ends in the sender's
-  Polestar version, a field 0.3.6's DecodeUnit ignores (it reads nothing
+  PolestarPlus version, a field 0.3.6's DecodeUnit ignores (it reads nothing
   past the race). "2B|" (Boosted Rest, QoL/Rest) goes out two seconds after
   `QOL_REST_UPDATED` with a real change and with every snapshot while it is
   on, an end only to a party told it was on, never with `qol.boostedRest`
   off; a message of its own, so every older decoder (versions 1 and 2, and
   0.3.6) drops it. The member's row (`Party.Roster().rest`) counts it down
   from when it arrived.
-- Versions: a member's Polestar version comes with their hello ("1H|",
+- Versions: a member's PolestarPlus version comes with their hello ("1H|",
   "1Y|"), "1P|" and "2U|". With `party.show`, one on another release than
   yours (both dotted numbers; a dev build counts as unknown) prints once
-  per member and version a session "Ana is on Polestar 0.3.6: your guides
+  per member and version a session "Ana is on PolestarPlus 0.3.6: your guides
   can differ." (`noticeVersion`), ending in "A newer version is out." when
   theirs is newer; a member with a newer version of a guide pack you have
   prints once a session per pack (`noticePack`).
@@ -7410,10 +7410,10 @@ Polestar.Compat.SenderName(sender) / SenderIsUnit(sender, unit) / SenderIsMe(sen
   hint). A click toggles the party panel; while the step is held, "Go on
   without them" sits at its end.
 - Sync to my guide (`Party.RequestSync`: the party panel's header button,
-  `/polestar party sync`): "2G|<step key>|<guide id>" to the party, once per
+  `/polestarplus party sync`): "2G|<step key>|<guide id>" to the party, once per
   30 s; answers ("2A|") from the members asked count for 5 minutes and are
   said in chat. A member's request, once per 30 s per member and never
-  accepted for the player, opens a StaticPopup (`POLESTAR_PARTY_SYNC`) from
+  accepted for the player, opens a StaticPopup (`POLESTARPLUS_PARTY_SYNC`) from
   `Party.SyncOffer`: the guide to switch to when it is not the active one,
   their step, the turn-ins the move passes that you have not done ("Ana is
   past these"), and those you did already that the guide passes there. One
@@ -7449,13 +7449,13 @@ Polestar.Compat.SenderName(sender) / SenderIsUnit(sender, unit) / SenderIsMe(sen
   (`Party.ShareFor`), through `Compat.ShareQuest` (`C_QuestLog.SetSelectedQuest`,
   `QuestLogPushQuest`, after `IsPushableQuest` when the client has it).
 - The party panel (UI/PartyPanel.lua, `Maps.CompactFrame` at
-  `party.panelPos`): a row per party member who has spoken Polestar, from
+  `party.panelPos`): a row per party member who has spoken PolestarPlus, from
   `Party.Roster`; opens by itself with `party.panel` (on by default) while
   `Party.IsLive()` and there is such a member, hidden with the guide and in
-  combat under `ui.combat` "hide". The party line's click and `/polestar
+  combat under `ui.combat` "hide". The party line's click and `/polestarplus
   party` close an open panel (`party.panel` false, kept) or open a closed
   one, and say in chat why it cannot show yet (sync off, no party, guide
-  hidden, nobody heard); `/polestar party debug` prints `Party.Debug()`.
+  hidden, nobody heard); `/polestarplus party debug` prints `Party.Debug()`.
   It repaints on `PARTY_PROGRESS` and on `PARTY_PANEL`, which a "2U|" that
   moves only the member's XP percent fires instead (the same 0.5 s delay):
   the XP shows only here, so the guide window and the engine skip that
@@ -7475,20 +7475,20 @@ Polestar.Compat.SenderName(sender) / SenderIsUnit(sender, unit) / SenderIsMe(sen
   yours are not (the item's log line from the active guide's collect goals,
   else the quest database's objectives when they number as the member's
   counts), under the loot window.
-- A member on a newer Polestar, or a newer version of a guide pack you have,
-  is said once a session each in chat; the Polestar line is left out when
+- A member on a newer PolestarPlus, or a newer version of a guide pack you have,
+  is said once a session each in chat; the PolestarPlus line is left out when
   the update card has said that version is out, or will this session
-  (`Update.Covers`). Every member's Polestar version (the hello's, `1P|`'s)
+  (`Update.Covers`). Every member's PolestarPlus version (the hello's, `1P|`'s)
   goes to `Update.NotePeer` ("Update notices", under UI).
 
 ### Party chat: quest progress said in the party — Quests/PartyChat.lua
 
-The one part of group play every party member sees, Polestar or not: plain
+The one part of group play every party member sees, PolestarPlus or not: plain
 chat lines. Nothing of Party.lua's addon messages reaches chat; this file
-asks Party.lua only whether every member runs Polestar.
+asks Party.lua only whether every member runs PolestarPlus.
 
-- Lines, each starting with the marker `L["{rt1} Polestar: "]` (frFR
-  `"{rt1} Polestar : "`, ruRU `"{звезда} Polestar: "`: Forever's ruRU
+- Lines, each starting with the marker `L["{rt1} PolestarPlus: "]` (frFR
+  `"{rt1} PolestarPlus : "`, ruRU `"{звезда} PolestarPlus: "`: Forever's ruRU
   GlobalStrings list `RAID_TARGET_1` "Звезда" among the chat's star tags):
   `{rt1}` is the chat token every client draws as the Star raid icon.
   - `LC("party chat", "%s %s")` with the quest's link and its objectives
@@ -7523,8 +7523,8 @@ asks Party.lua only whether every member runs Polestar.
   `QUEST_LOG_UPDATE` (one read 0.5 s after a burst) and
   `PLAYER_ENTERING_WORLD`, and for `party.chatLoot` `CHAT_MSG_LOOT`. Leaving
   the party drops what it knew and any line waiting. `party.chatOnlyNeeded`
-  (off): while `Party.AllRunPolestar()` (every member online has spoken
-  Polestar; never with sharing and showing both off, which hear nobody) the
+  (off): while `Party.AllRunPolestarPlus()` (every member online has spoken
+  PolestarPlus; never with sharing and showing both off, which hear nobody) the
   lines waiting are dropped instead of sent.
 - A read walks the log (`C_QuestLog.GetInfo`, `Compat.GetQuestObjectives`)
   and keeps per quest which objectives are `finished` (the client's verdict:
@@ -7545,13 +7545,13 @@ asks Party.lua only whether every member runs Polestar.
   `C_ChatInfo.InChatMessagingLockdown()` (the client's chat restrictions in
   encounters) a line waits, looked at every 2 s, and one older than 120 s is
   dropped. The first line sent prints once per account
-  (`PolestarDB.partyChatTold`) where to change it.
+  (`PolestarPlusDB.partyChatTold`) where to change it.
 - A message filter (`ChatFrameUtil.AddMessageEventFilter`, else
   `ChatFrame_AddMessageEventFilter`) on `CHAT_MSG_PARTY`,
   `CHAT_MSG_PARTY_LEADER`, `CHAT_MSG_INSTANCE_CHAT` and
-  `CHAT_MSG_INSTANCE_CHAT_LEADER` knows a Polestar line by any language's
+  `CHAT_MSG_INSTANCE_CHAT_LEADER` knows a PolestarPlus line by any language's
   marker (`PartyChat.MarkerToken`: `{rt1}` or `{звезда}`, then
-  " Polestar: " or " Polestar : ") and shows it with Polestar's logo
+  " PolestarPlus: " or " PolestarPlus : ") and shows it with PolestarPlus's logo
   (`Media/UI/logo`, `|T…:0|t`) in place of the token. Your own lines are
   dropped unless `party.chatEcho` is on; with `party.chatHideOthers` on,
   other players' are dropped too. Every other line passes untouched.
@@ -7563,10 +7563,10 @@ Gear's part in quest reward choices: QoL, "Quest reward marks".
 ### Automatic stat weights: the spec from the talents — Gear/Gear.lua
 
 ```lua
-Polestar.Gear.GetSpec() -> key, label, source        -- "setting" | "talents" | "default" | "custom" | "flbis"
-Polestar.Gear.DetectSpec(class, classID, all) -> key, source, report   -- Automatic's pick and what each reader said
-Polestar.Gear.ScoredFor(short) -> text | nil          -- "Scored for Arcane, from your talents" (#2035)
-Polestar.Gear.ShowWeightsSetting()                   -- Settings > Questing > Rewards & gear, Gear advice lit
+PolestarPlus.Gear.GetSpec() -> key, label, source        -- "setting" | "talents" | "default" | "custom" | "flbis"
+PolestarPlus.Gear.DetectSpec(class, classID, all) -> key, source, report   -- Automatic's pick and what each reader said
+PolestarPlus.Gear.ScoredFor(short) -> text | nil          -- "Scored for Arcane, from your talents" (#2035)
+PolestarPlus.Gear.ShowWeightsSetting()                   -- Settings > Questing > Rewards & gear, Gear advice lit
 ```
 
 - **Which config.** Forever's talent frame (Blizzard_PlayerSpells Camelot)
@@ -7597,28 +7597,28 @@ Polestar.Gear.ShowWeightsSetting()                   -- Settings > Questing > Re
   (once a frame) and redo the advice only when the pick, or `pending`, changed.
 - **Talents in the weights** (`Gear.TALENT_STATS`): talents that turn one
   stat into another, which the weights' sources (Classic formulas, sims) know
-  nothing of. On Polestar's built-in weights in use, never a custom scale or
+  nothing of. On PolestarPlus's built-in weights in use, never a custom scale or
   Forever Leveling BiS's weights, the ranks bought add their share of the
   target stat's weight to the source stat; the ranks are read by the talent's
   spell on the config the talent frame shows (`Client.TalentSpellRanks`: each
   node's entry and definition, read once per node). Mental Dexterity (Shaman,
   3 ranks, spell 415140): 33, 66 and 100% of the attack power weight to
   Intellect, as Forever's 12 November 2026 hotfix set it (the client's hotfix
-  data, talent curve 85272; #2090). `/polestar gear spec` prints what each
+  data, talent curve 85272; #2090). `/polestarplus gear spec` prints what each
   added.
 - **Said.** Under the tooltip's upgrade line (and the reward pick line) Gear
   says what it scored with (`Gear.ScoredFor`); the guide window's reward pick
   and the reward panel's line open Stat weights on a click.
-  `/polestar gear` prints the weights and their source, and where to choose
-  them; `/polestar gear spec` prints every reader's answer (the spec group and
+  `/polestarplus gear` prints the weights and their source, and where to choose
+  them; `/polestarplus gear spec` prints every reader's answer (the spec group and
   configs, each config's ranks and column points, the tabs, the primary tree)
   and why Automatic picks what it picks.
 
 ### Bag upgrade arrows — Gear/Bags.lua
 
 ```lua
-Polestar.Gear.Bags.IsUpgrade(link) -> bool   -- what an arrow shows: Gear.IsUpgrade (or Forever Leveling BiS's IsUpgrade, below), with gear advice and gear.bagArrows on
-Polestar.Gear.Bags.Redraw()                  -- repaint the shown bags; GEAR_UPDATED schedules it, at most every 0.2 s
+PolestarPlus.Gear.Bags.IsUpgrade(link) -> bool   -- what an arrow shows: Gear.IsUpgrade (or Forever Leveling BiS's IsUpgrade, below), with gear advice and gear.bagArrows on
+PolestarPlus.Gear.Bags.Redraw()                  -- repaint the shown bags; GEAR_UPDATED schedules it, at most every 0.2 s
 ```
 
 - **The client's bags.** Core/BagSlots.lua post-hooks each container frame's `UpdateItems` (Mainline
@@ -7634,7 +7634,7 @@ Polestar.Gear.Bags.Redraw()                  -- repaint the shown bags; GEAR_UPD
   button's table: Bags.lua keeps the arrows by button. A closed bag is
   repainted by the client's own update as it opens.
 - **Baganator.** A corner widget (`Baganator.API.RegisterCornerWidget`, id
-  `polestar_upgrade`, top-left at priority 1, the way Baganator shows Pawn's
+  `polestarplus_upgrade`, top-left at priority 1, the way Baganator shows Pawn's
   arrow), registered through Core/BagSlots.lua as Bags.lua loads or on Baganator's `ADDON_LOADED`. New
   verdicts ask it for an item-widget refresh (`RequestItemButtonsRefresh`).
   Baganator also shows other characters' bags; the arrow there is this
@@ -7656,7 +7656,7 @@ Polestar.Gear.Bags.Redraw()                  -- repaint the shown bags; GEAR_UPD
 
 - **Weights by level band.** `Gear.WeightsFor` gives the spec's band for
   the level (`Gear.WEIGHT_BANDS`, generated SpecData.lua: Classic and
-  Season of Discovery simulations blended with Polestar's own), else its
+  Season of Discovery simulations blended with PolestarPlus's own), else its
   table in Weights.lua. No simulation has Forever's own ratings, so a band
   takes `haste`, `expertise` and `armorPen` from Weights.lua (#1529).
 - **Formula weights.** On that band, at the player's level, `Gear.WeightsFor`
@@ -7685,20 +7685,20 @@ Polestar.Gear.Bags.Redraw()                  -- repaint the shown bags; GEAR_UPD
   `armorPen` (Gear.STAT_KEYS, PawnStats.lua's HasteRating, ExpertiseRating and
   ArmorPenetration).
 - **Pawn scales in Pawn's unit.** A Pawn string weighs a rating per rating
-  point; Polestar per 1%. `Gear.Pawn.Weights` multiplies a rating stat's
+  point; PolestarPlus per 1%. `Gear.Pawn.Weights` multiplies a rating stat's
   weight by its rate (`Gear.RATING_RATE`, from `Gear.RATINGS`; to the
   thousandth) and `Gear.Pawn.Build` divides it back (to five decimals, so
   every thousandth comes back as it was at every rate), so a scale's weights
-  are per 1% and its string per point: CritRating=1 is crit 14. Scales kept before (no `PolestarDB.gearScaleUnits`) held rating
+  are per 1% and its string per point: CritRating=1 is crit 14. Scales kept before (no `PolestarPlusDB.gearScaleUnits`) held rating
   weights per point, when items counted rating points; they are converted
   once, so each scores items as it did, and `gearScaleUnits` is 2 after.
 
 ### Forever Leveling BiS's API — Gear/FLB.lua
 
 ```lua
-Polestar.Gear.FLB.Installed() -> bool        -- ForeverLevelingBiS_API is there
-Polestar.Gear.FLB.Version() -> n | nil       -- its version while gear advice and gear.useFlbis are on
-Polestar.Gear.UsesFLB(min) -> bool           -- and Stat weights is Automatic (Gear.lua)
+PolestarPlus.Gear.FLB.Installed() -> bool        -- ForeverLevelingBiS_API is there
+PolestarPlus.Gear.FLB.Version() -> n | nil       -- its version while gear advice and gear.useFlbis are on
+PolestarPlus.Gear.UsesFLB(min) -> bool           -- and Stat weights is Automatic (Gear.lua)
 ```
 
 Gear scores from Forever Leveling BiS by Timearc when it is installed, through
@@ -7707,7 +7707,7 @@ reference: https://github.com/thunder426/ForeverLevelingBiS-API). Nothing of
 it is copied; every answer is asked of the player's copy, each call under
 `pcall` with a type check (a finite number; a spec, weapon setup or stat it
 adds later is left aside, as its terms ask), so an API that changes, errors or
-answers otherwise leaves Polestar's own answer. `version` missing is 1;
+answers otherwise leaves PolestarPlus's own answer. `version` missing is 1;
 version 2's functions are called only at 2 or more.
 
 - **Version 1** (its `IsUpgrade`, `OnChanged`): `Bags.IsUpgrade` takes its
@@ -7722,7 +7722,7 @@ version 2's functions are called only at 2 or more.
     `"flbis"`): the one picked in it, else its class's first. Its `bear` is
     `"feral"` labelled "Bear", its `survivalmelee` `"survival"` labelled
     "Survival (melee)" (`Gear.GetSpec`'s label; the forge-i18n data keys list
-    them); another class's answer, or a spec Polestar does not know, leaves
+    them); another class's answer, or a spec PolestarPlus does not know, leaves
     `Gear.DetectSpec`'s pick.
   - `GetWeights(classFile, spec, level, setup)` -> weights, info, for its spec
     and weapon setup (an unknown setup: nil, its default), read from its short
@@ -7738,7 +7738,7 @@ version 2's functions are called only at 2 or more.
     a piece for either hand) are scored by its `ScoreItem` (`flbAt`: the
     item there, as an off hand where it goes in one, less the worn pieces it
     takes the place of); the place whose scores give the gain (within
-    0.01; Polestar's slot first among equals) is the worn piece the gain
+    0.01; PolestarPlus's slot first among equals) is the worn piece the gain
     measures against: its slot, `old`, `new`, `score`, `empty`, and `pct`
     the gain's share of `old`. No such place, an empty slot or an `old` of
     0 leave no `pct` ("+6.1 upgrade"). Its nil gain (cannot be worn now,
@@ -7748,7 +7748,7 @@ version 2's functions are called only at 2 or more.
     (loading) makes it `pending`: no `delta` or `score`, not cached, and
     `Gear.RankChoices` gives no pick (`Gear.QuestPick` caches none);
     `OnChanged` or `GET_ITEM_INFO_RECEIVED` redo gear advice. A `GetGain`
-    that errors or answers another kind of value keeps Polestar's numbers
+    that errors or answers another kind of value keeps PolestarPlus's numbers
     for that item. `Gear.IsUpgrade` needs a gain of `Gear.FLB_GAIN` (0.05:
     it reads 0.0 at one decimal), the bag arrows and auto-equip's slot follow
     it, and the tooltip shows `Gear.PointsText` ("+6.1 (+8%) upgrade", "+3.0
@@ -7759,7 +7759,7 @@ version 2's functions are called only at 2 or more.
   - `Gear.ScoredFor` says "Scored by Forever Leveling BiS (Fury)" (short:
     "Scored by Forever Leveling BiS") while it answers with gains or weights.
 - A spec or custom scale chosen in Stat weights, or gear.useFlbis off, keeps
-  Polestar's own advice. `/polestar gear spec` says what of it is used. Tests:
+  PolestarPlus's own advice. `/polestarplus gear spec` says what of it is used. Tests:
   `gear_flbis::*`, on a stub in the shapes of its reference (none, version 1
   and no version, version 2, an answer still loading, Bear, answers that error
   or make no sense).
@@ -7767,20 +7767,20 @@ version 2's functions are called only at 2 or more.
 ### Adjusted weights — Gear/Adjust.lua, UI/GearAdjust.lua
 
 ```lua
-Polestar.Gear.Adjust.Set(class, spec, key, value[, level]) -> true | false, err   -- "class" | "stat" | "number"
-Polestar.Gear.Adjust.Clear(class, spec, key) -> bool       -- one stat back to its default
-Polestar.Gear.Adjust.Revert(class, spec) -> n               -- every change of the spec
-Polestar.Gear.Adjust.Count(class, spec) -> n
-Polestar.Gear.Adjust.Apply(weights, class, spec) -> weights -- the built-in weights with the changes on top
-Polestar.Gear.Adjust.Rows(class, spec[, level]) -> { { key, value, default, edited }, ... }
-Polestar.UI.ShowAdjust([spec])                              -- the window; /polestar gear adjust
+PolestarPlus.Gear.Adjust.Set(class, spec, key, value[, level]) -> true | false, err   -- "class" | "stat" | "number"
+PolestarPlus.Gear.Adjust.Clear(class, spec, key) -> bool       -- one stat back to its default
+PolestarPlus.Gear.Adjust.Revert(class, spec) -> n               -- every change of the spec
+PolestarPlus.Gear.Adjust.Count(class, spec) -> n
+PolestarPlus.Gear.Adjust.Apply(weights, class, spec) -> weights -- the built-in weights with the changes on top
+PolestarPlus.Gear.Adjust.Rows(class, spec[, level]) -> { { key, value, default, edited }, ... }
+PolestarPlus.UI.ShowAdjust([spec])                              -- the window; /polestarplus gear adjust
 ```
 
 - **What it is.** The player's own changes to a built-in spec's weights
   (#1529), for someone who weighs one stat differently and wants to keep the
   rest. A custom Pawn scale (`Gear.Scales`, Pawn.lua) replaces the whole
   table at every level; an adjustment changes only the stats it names.
-- **Kept as a share of the default.** `PolestarDB.gearAdjust[CLASS][spec][stat]`
+- **Kept as a share of the default.** `PolestarPlusDB.gearAdjust[CLASS][spec][stat]`
   is `{ x = value / default }`, so it follows any later update to the defaults
   (`Gear.WeightsFor`). A stat the spec does not weigh (default 0) is kept as the
   value typed, `{ v = value }`. Typing the default clears the change. Like the
@@ -7827,9 +7827,9 @@ flight timer and the instance tracker are set under Quality of Life.
   by `Compat.MapToWorld`); finished objectives from the quest log, matched by
   name. A legend on the world map lists the quests and mobs there (clicks from
   `GLOBAL_MOUSE_DOWN/UP`, registered only while it shows; hidden rows per
-  character in `PolestarCharDB.mobMarkersHidden`, pruned on hand-in). Size and
+  character in `PolestarPlusCharDB.mobMarkersHidden`, pruned on hand-in). Size and
   opacity follow the Icons tab. Off, nothing is built and no driver runs;
-  `/polestar spawns` reports what was found, `/polestar spawns preview` marks
+  `/polestarplus spawns` reports what was found, `/polestarplus spawns preview` marks
   20 of the shown zone's quests (a test view).
 
 - NPC services (`maps.servicePins`, off; `Maps/Services.lua`): one pin per
@@ -7854,7 +7854,7 @@ flight timer and the instance tracker are set under Quality of Life.
   on, the rest opt-in); flight masters and inns are not among them, and an NPC
   with either role is left to the travel layers (`maps.taxiPins`,
   `maps.innPins`) so nothing is drawn twice. `maps.serviceMinimap` opts
-  into minimap icons. Both tracking menus have a Polestar service submenu;
+  into minimap icons. Both tracking menus have a PolestarPlus service submenu;
   the same settings live under Map > Rares, travel & zones > NPC services. Class trainers
   are restricted to the character's class. A repair vendor has one icon, using
   the first enabled category it offers, and remains a vendor when repair is off.
@@ -7883,7 +7883,7 @@ flight timer and the instance tracker are set under Quality of Life.
   produces an explanatory message and is retried when the dependency loads.
 
 - Unexplored areas (`maps.reveal`: `off` | `on` | `tint`, `Maps/Reveal.lua`):
-  textures on one frame of Polestar's on each map frame's canvas (the world
+  textures on one frame of PolestarPlus's on each map frame's canvas (the world
   map, and the battlefield map once Blizzard loads it), watched through
   MapCanvas (Nav) once the setting is first on, faded with the map's global
   alpha (the battlefield map's opacity).
@@ -7904,20 +7904,20 @@ flight timer and the instance tracker are set under Quality of Life.
 - Minimap button (`maps.minimapButton`, on by default for every account;
   turning it off stores `false`, so it stays off; `undoMinimapButtonKept` in
   `Maps/Maps.lua` clears, once, the `false` the 0.3.6 test builds stored with
-  `PolestarDB.minimapButtonKept`; `Maps/MinimapButton.lua`):
-  click hides or shows all of Polestar (`Polestar.ToggleHidden`, see "Hiding
-  Polestar"; while hidden its icon is dimmed, `Maps.PaintHidden`, and its
+  `PolestarPlusDB.minimapButtonKept`; `Maps/MinimapButton.lua`):
+  click hides or shows all of PolestarPlus (`PolestarPlus.ToggleHidden`, see "Hiding
+  PolestarPlus"; while hidden its icon is dimmed, `Maps.PaintHidden`, and its
   tooltip, `Maps.ButtonTip`, says a click shows it), right-click opens
   `Maps.ShowMenu` (Guide window, ticked while the window shows, `GuideShown()`,
-  fires `TOGGLE_FRAME`; Hide arrow or Show arrow, `nav.arrow`; Hide Polestar
-  or Show Polestar; Keep the arrow when hidden, ticked when on; then Guides, Lookup,
-  Options, Report a problem, which bring a hidden Polestar back and fire the
+  fires `TOGGLE_FRAME`; Hide arrow or Show arrow, `nav.arrow`; Hide PolestarPlus
+  or Show PolestarPlus; Keep the arrow when hidden, ticked when on; then Guides, Lookup,
+  Options, Report a problem, which bring a hidden PolestarPlus back and fire the
   existing event), a drag moves it
   around the minimap's edge and saves `maps.minimapButtonAngle` (degrees, 0 =
   east). A square minimap (`GetMinimapShape`) puts it on the square's edge,
   and a resized one (`OnSizeChanged`) moves it to the new edge.
   Minimap button collectors gather it like any addon's (a `Button` named
-  `PolestarMinimapButton`, a `Minimap` child, its icon at `.Icon`). Once one
+  `PolestarPlusMinimapButton`, a `Minimap` child, its icon at `.Icon`). Once one
   has reparented it or anchored it elsewhere (`ours()`: parent and last
   anchor no longer what `place()` set), neither a drag nor a resize moves
   it back to the edge; clicks work as before.
@@ -7927,8 +7927,8 @@ flight timer and the instance tracker are set under Quality of Life.
   `Maps.MinimapButtonFace` builds (the preview draws one of its own).
   No frame exists until the setting is first on. The addon
   compartment (clients with `AddonCompartmentFrame`) gets the same through
-  the .toc's `AddonCompartmentFunc*` globals (`Polestar_OnAddonCompartment*`):
-  click hides or shows Polestar, right-click opens the menu, hover the tooltip.
+  the .toc's `AddonCompartmentFunc*` globals (`PolestarPlus_OnAddonCompartment*`):
+  click hides or shows PolestarPlus, right-click opens the menu, hover the tooltip.
 - Zone level ranges (`maps.zoneLevels`): labels on continent maps, and the
   hovered zone's range in the info bar. The ranges come from `forge data maps build`
   (`tools/lib/maps/zonelevels.js`). Forever-only zones (maps with Forever
@@ -7939,7 +7939,7 @@ flight timer and the instance tracker are set under Quality of Life.
   isn't licence-clean and the core ships no entrances. The Codex is loaded the
   first time the world map opens with the setting on, or the layer is built
   on `CODEX_LOADED`. A click opens the dungeon's page in the hub
-  (`Polestar.Dungeons.Open(key)`); with the Dungeons module off, or on
+  (`PolestarPlus.Dungeons.Open(key)`); with the Dungeons module off, or on
   Shift-click, it sets a Nav waypoint.
 
 ## QoL — quality-of-life helpers
@@ -7964,11 +7964,11 @@ The target button, its rows and the step key set both macros as secure
 attributes (`Buttons.SetMacros`: `type`/`macrotext` for the left click,
 `type2`/`macrotext2` for the right, which is the same names and mark with the
 ping line between them), so both work in a fight; a right-click binding exists
-for the two keys (`CLICK PolestarTargetButton:RightButton`, `CLICK
-PolestarStepButton:RightButton`; "Target and ping" and "Step button and ping",
+for the two keys (`CLICK PolestarPlusTargetButton:RightButton`, `CLICK
+PolestarPlusStepButton:RightButton`; "Target and ping" and "Step button and ping",
 rows of Questing > Buttons > Targeting under Ping what they target). `Buttons.WireCycle` cycles a living target's
 name for either button (`macrotext2` on a right click). Every secure button of
-Polestar's registers for the left and the right button only: the game's ping
+PolestarPlus's registers for the left and the right button only: the game's ping
 key can be a mouse button, and any other button pressed over one used to fire
 its click, its PreClick/PostClick hooks and their calls (#4252).
 
@@ -7983,7 +7983,7 @@ In a fight the macro leaves a living target alone (clearing it cuts melee
 swings and Auto Shot), so a press that finds none of its names keeps the unit
 the player had, and the `/tm` line marks it (#2968: the skull on a Harvest
 Sentry); the skull stays. The mark is the secure macro's own `/tm` line: no
-Polestar code calls `SetRaidTarget`, which the game forbids to addon code in
+PolestarPlus code calls `SetRaidTarget`, which the game forbids to addon code in
 more cases than combat lockdown (#4201, #4449: `InCombatLockdown()` was false
 on a press that still drew ADDON_ACTION_FORBIDDEN). The put-back that did
 (`Buttons.NoteMark`, `Buttons.UndoStrayMark`) is gone. The addon-test stub
@@ -8051,7 +8051,7 @@ is only the ordinary row click, with no report and no mark-cycle advance.
 
 The target button (`QoL/Buttons.lua`) shows its names (`Buttons.TargetNames`)
 as rows beside it: up to `TL.MAX` (8) secure buttons,
-`PolestarTargetRow1..8`, made in the button's secure apply as a list first
+`PolestarPlusTargetRow1..8`, made in the button's secure apply as a list first
 needs them (out of combat, so a player in Simple mode or with short lists
 never carries the rest), of which `qol.targetRows` (default 5) show. The list
 has no on/off of its own: it goes with `qol.targetButton` (Fitz on #1704), so
@@ -8072,11 +8072,11 @@ from the target button's centre, `Buttons.Offsets(n)` moves the rare button
 along the set to clear it, `place()` adds it to the holder's clamp and
 Unlock mode to the quest buttons' box (`Buttons.ListRows`), and
 `Buttons.PlaceList` anchors the mark and the rows to the target button.
-While they show, the button itself is hidden (its `CLICK PolestarTargetButton`
-binding still runs its macro, like the step key's) and `PolestarTargetAnchor`,
-a small insecure Polestar mark in its slot (at most the target button's size),
+While they show, the button itself is hidden (its `CLICK PolestarPlusTargetButton`
+binding still runs its macro, like the step key's) and `PolestarPlusTargetAnchor`,
+a small insecure PolestarPlus mark in its slot (at most the target button's size),
 is the set's drag handle and on a right-click opens Settings > Questing >
-Buttons, where Targeting is (`SHOW_OPTIONS "targeting"`, also `/polestar
+Buttons, where Targeting is (`SHOW_OPTIONS "targeting"`, also `/polestarplus
 options targeting`). The rows are the button's names, so on a step
 with no mob they are its NPC goals' NPCs, and the While you're here rows' mobs
 follow the step's own (before a far NPC, after a near one, #1623). Each row's
@@ -8173,9 +8173,9 @@ holds only about four names, so the first of the whole list that comes close
 button itself keeps the list's order; `qol.targetSimple` (off by default)
 hides the rows and brings back the cycle on each click. In Quick Keybind Mode
 the mark stands in for the hidden button: it joins the mode (`QuickBind.Add`
-with `command = "CLICK PolestarTargetButton:LeftButton"`), so hovering it
+with `command = "CLICK PolestarPlusTargetButton:LeftButton"`), so hovering it
 binds the button's key; with no names it shows dimmed with the binding's name
-on its `Label` until the window closes. Hiding Polestar hides the rows and the
+on its `Label` until the window closes. Hiding PolestarPlus hides the rows and the
 mark with the button (`Buttons.Shown`): the mark at once, the rows out of
 combat. A row's model takes the id the list holds for its name (the arrow's
 goal's, when two goals share the name). The button joins only with
@@ -8194,10 +8194,10 @@ choices for the guide's own reward pick (`Gear.RankChoices`, used by
 `Gear/Picks.lua`); it draws nothing on the reward panel.
 
 ```lua
-Polestar.QoL.Rewards.ReadChoices(fromLog) -> { { index, link, itemID, count, value, upgrade, delta } }, complete, priced
-Polestar.QoL.Rewards.Rank(choices) -> { index, ... } (best first), "upgrade" | "value"
-Polestar.QoL.Rewards.Mark() -> true | false | nil   -- draw the marks; whether the best was marked (nil: no best)
-Polestar.QoL.Rewards.best, .reason                -- auto-pick's settled answer on QUEST_COMPLETE
+PolestarPlus.QoL.Rewards.ReadChoices(fromLog) -> { { index, link, itemID, count, value, upgrade, delta } }, complete, priced
+PolestarPlus.QoL.Rewards.Rank(choices) -> { index, ... } (best first), "upgrade" | "value"
+PolestarPlus.QoL.Rewards.Mark() -> true | false | nil   -- draw the marks; whether the best was marked (nil: no best)
+PolestarPlus.QoL.Rewards.best, .reason                -- auto-pick's settled answer on QUEST_COMPLETE
 ```
 
 - **Best** = the largest Gear upgrade (delta > 0, Gear enabled); with none,
@@ -8215,7 +8215,7 @@ Polestar.QoL.Rewards.best, .reason                -- auto-pick's settled answer 
   from its item ID; the best waits for complete data (or auto-pick's answer).
 - **Tooltips**: the client's `SetQuestItem` / `SetQuestLogItem` run the item
   post-calls, so Gear's comparison line ("+12% upgrade · Head") shows on a
-  hovered choice through `Polestar.Hooks`. Gear's "Best pick" line
+  hovered choice through `PolestarPlus.Hooks`. Gear's "Best pick" line
   (`gear.pickTooltip`) appears only when its pick is an upgrade, so it never
   contradicts the coin. `gear.rewards` is the guide window's pick line only.
 - **What the arrows were scored for** (#2035): with an upgrade arrow drawn, a
@@ -8226,16 +8226,16 @@ Polestar.QoL.Rewards.best, .reason                -- auto-pick's settled answer 
   the full `Gear.ScoredFor()` and what a click does; a click runs
   `Gear.ShowWeightsSetting`. A panel without the heading (the map's quest
   details) has none.
-- **Another addon's quest dialog** (Polestar: UI's) draws its own marks from
+- **Another addon's quest dialog** (PolestarPlus: UI's) draws its own marks from
   `ReadChoices(false)` and `Rank` while `QuestFrame` stays hidden: `Mark`
   draws only on the stock panel, and auto-pick runs on `QUEST_COMPLETE`
   whichever window shows the choices. `Rank`'s best is only to be trusted
   when `ReadChoices` says `complete`. With `qol.rewardHighlight` on (the
   default) and the stock panel hidden, `Mark()` returns nil, so every
   `QUEST_COMPLETE` with two or more choices also prints "Best reward: …"
-  to chat. `ReadChoices` and `Rank` don't check `Polestar.Hidden()`; only
+  to chat. `ReadChoices` and `Rank` don't check `PolestarPlus.Hidden()`; only
   the marks (`Mark`) and that chat line do, so that window checks it
-  itself and redraws on `POLESTAR_HIDDEN`.
+  itself and redraws on `POLESTARPLUS_HIDDEN`.
 
 ### Gossip the step asks for — QoL/Gossip
 
@@ -8256,9 +8256,9 @@ while the active tab's current step has an open `sethome` goal, it binds the
 Hearthstone at the innkeeper that goal names, and nowhere else.
 
 ```lua
-Polestar.QoL.Bind.Wanted(npc) -> bool        -- an open sethome goal of the current step binds at npc (Engine.IsSethomeInnkeeper), and the character is not bound at that innkeeper's inn (Nav.BoundInn)
-Polestar.QoL.Bind.BinderOption(options) -> option | nil  -- the gossip's bind option: icon or overrideIconID 132052 (BinderGossipIcon)
-Polestar.QoL.Bind.OnGossip() -> bool         -- GOSSIP_SHOW (Toggles.lua: after the flight helper, before skipGossip): picked the bind option
+PolestarPlus.QoL.Bind.Wanted(npc) -> bool        -- an open sethome goal of the current step binds at npc (Engine.IsSethomeInnkeeper), and the character is not bound at that innkeeper's inn (Nav.BoundInn)
+PolestarPlus.QoL.Bind.BinderOption(options) -> option | nil  -- the gossip's bind option: icon or overrideIconID 132052 (BinderGossipIcon)
+PolestarPlus.QoL.Bind.OnGossip() -> bool         -- GOSSIP_SHOW (Toggles.lua: after the flight helper, before skipGossip): picked the bind option
 ```
 
 - **Gossip.** At such an innkeeper, the bind option is picked by its icon,
@@ -8288,15 +8288,15 @@ Polestar.QoL.Bind.OnGossip() -> bool         -- GOSSIP_SHOW (Toggles.lua: after 
 ### The step key on the flight map — QoL/Flight, QoL/Buttons
 
 ```lua
-Polestar.QoL.Flight.TakeSlot() -> slot, cost | nil   -- the marked node the step key flies to: map open, the window on the live step, the node reachable (TaxiNodeGetType), cost from TaxiNodeCost
-Polestar.QoL.Flight.Take() -> bool                   -- the press: TakeTaxiNode(slot) when GetMoney covers the cost, else prints what it costs
-Polestar.QoL.Flight.AutoTake() -> bool               -- qol.flightAutoTake: Take() as the map opens, once per open
-Polestar.QoL.Flight.PauseHolds(option) -> bool       -- the taxi gossip option while the pause holds the automation (pause.automation): left to the player
+PolestarPlus.QoL.Flight.TakeSlot() -> slot, cost | nil   -- the marked node the step key flies to: map open, the window on the live step, the node reachable (TaxiNodeGetType), cost from TaxiNodeCost
+PolestarPlus.QoL.Flight.Take() -> bool                   -- the press: TakeTaxiNode(slot) when GetMoney covers the cost, else prints what it costs
+PolestarPlus.QoL.Flight.AutoTake() -> bool               -- qol.flightAutoTake: Take() as the map opens, once per open
+PolestarPlus.QoL.Flight.PauseHolds(option) -> bool       -- the taxi gossip option while the pause holds the automation (pause.automation): left to the player
 ```
 
 - By default the flight is only taken by a press of the player's: while the
   flight map is open and its node is marked (`qol.flightHighlight`), the
-  step key (`PolestarStepButton`) has no secure action and its PostClick
+  step key (`PolestarPlusStepButton`) has no secure action and its PostClick
   takes the marked flight. Looking at another step than the live one, an
   unreachable node or no mark leaves the key to the step's own action.
 - The one exception is `qol.flightAutoTake` (Travel → Flight masters, off
@@ -8314,7 +8314,7 @@ Polestar.QoL.Flight.PauseHolds(option) -> bool       -- the taxi gossip option w
 ### The step key's interact stage — QoL/Buttons
 
 ```lua
-Polestar.QoL.Buttons.InteractStage(view?, raw?) -> "interact" | "accept" | "continue" | "complete" | nil
+PolestarPlus.QoL.Buttons.InteractStage(view?, raw?) -> "interact" | "accept" | "continue" | "complete" | nil
 ```
 
 Behind `qol.stepInteract` (Questing → Buttons, off by default) and the
@@ -8328,7 +8328,7 @@ target is the live step's NPC (an open accept, turn-in, talk, train, vendor,
 buy, sethome, getfp or learn goal's, by NPC id or name, not attackable, not a
 player), "interact"; on the corpse of one of the step's mobs (a name the
 target button would use), "interact" too, which loots. The keys bound to the
-step key (`GetBindingKey("CLICK PolestarStepButton:LeftButton")`) are bound
+step key (`GetBindingKey("CLICK PolestarPlusStepButton:LeftButton")`) are bound
 over, owned by the step button: `SetOverrideBinding(..., "INTERACTTARGET")`
 or `SetOverrideBindingClick` on `QuestFrameAcceptButton`,
 `QuestFrameCompleteButton` or `QuestFrameCompleteQuestButton`; with no stage
@@ -8341,9 +8341,9 @@ changes and `LOOT_CLOSED`.
 ### Quick Keybind Mode — QoL/QuickBind, QoL/Buttons, Nav/Prompts
 
 ```lua
-Polestar.QoL.QuickBind.Add(button, { force?, enabled?, wanted?, icon?, command? })
-Polestar.QoL.QuickBind.Hover(button) -> true when the mode took the hover
-Polestar.QoL.QuickBind.Active() -> bool
+PolestarPlus.QoL.QuickBind.Add(button, { force?, enabled?, wanted?, icon?, command? })
+PolestarPlus.QoL.QuickBind.Hover(button) -> true when the mode took the hover
+PolestarPlus.QoL.QuickBind.Active() -> bool
 ```
 
 The game's Quick Keybind Mode (`QuickKeybindFrame`, Blizzard_QuickKeybind;
@@ -8351,7 +8351,7 @@ opened from Options > Keybindings or an action bar addon's `/kb`) binds a key
 to the button under the cursor. The game's own action buttons join it through
 `QuickKeybindButtonTemplateMixin`, called from secure code; addon code calling
 that mixin starts the window's `KeybindListener` tainted (its `ProcessInput`
-runs `RunBinding("SCREENSHOT")`, protected). So Polestar's buttons join the
+runs `RunBinding("SCREENSHOT")`, protected). So PolestarPlus's buttons join the
 mode with code of their own, on the same signals and the same binding rules:
 `EventRegistry` callbacks `QuickKeybindFrame.QuickKeybindModeEnabled` /
 `...Disabled` open and close it; each registered button wears the mode's
@@ -8377,8 +8377,8 @@ consumes what it reads and never runs in a fight: `PLAYER_REGEN_DISABLED`
 hides it.
 
 `force` buttons (the quest item, Hearthstone, Target, rare and bag buttons;
-each only while its option is on, `enabled`, and never while Polestar is
-hidden, see "Hiding Polestar") show while the window is open
+each only while its option is on, `enabled`, and never while PolestarPlus is
+hidden, see "Hiding PolestarPlus") show while the window is open
 even when the guide hides them (`wanted`: a secure `type` attribute, the bag
 button's `junk`), at 0.45 alpha, with `icon()` standing in for an item icon
 and the binding's name as the label. A 0.2 s check while the window is open
@@ -8418,9 +8418,9 @@ back to <dungeon>, your corpse is inside: …".
 ### Quest-starting loot on the item button — QoL/QuestLoot
 
 ```lua
-Polestar.QoL.QuestLoot.Current() -> itemID, questID | nil   -- the oldest starter waiting; nil with qol.questLoot off
-Polestar.QoL.QuestLoot.Used(itemID)                        -- clicked on the button: passed over while it stays in the bags
-Polestar.QoL.QuestLoot.Scan()                              -- read the bags now; fires QUEST_LOOT_CHANGED(itemID | nil) on a change
+PolestarPlus.QoL.QuestLoot.Current() -> itemID, questID | nil   -- the oldest starter waiting; nil with qol.questLoot off
+PolestarPlus.QoL.QuestLoot.Used(itemID)                        -- clicked on the button: passed over while it stays in the bags
+PolestarPlus.QoL.QuestLoot.Scan()                              -- read the bags now; fires QUEST_LOOT_CHANGED(itemID | nil) on a change
 ```
 
 Behind `qol.questLoot` (on by default; Questing → Buttons → Action buttons,
@@ -8487,10 +8487,10 @@ is worn at all.
 ### Dungeon quests only — QoL/InstanceTrack
 
 ```lua
-Polestar.QoL.InstanceTrack.Update()   -- read where the character is and apply (next frame after the events)
-Polestar.QoL.InstanceTrack.Saved()    -- { key, watched = { questID, ... } } kept from before the instance, or nil
-Polestar.Dungeons.ForMap(mapID) -> key | nil
-Polestar.QuestDB.SetTracked(set | nil) ; Polestar.QuestDB.Tracked()
+PolestarPlus.QoL.InstanceTrack.Update()   -- read where the character is and apply (next frame after the events)
+PolestarPlus.QoL.InstanceTrack.Saved()    -- { key, watched = { questID, ... } } kept from before the instance, or nil
+PolestarPlus.Dungeons.ForMap(mapID) -> key | nil
+PolestarPlus.QuestDB.SetTracked(set | nil) ; PolestarPlus.QuestDB.Tracked()
 ```
 
 Behind `qol.instanceTrack` (on by default; Questing → Quests → Tooltips and
@@ -8503,7 +8503,7 @@ the way in, the game's watch list (`C_QuestLog.GetNumQuestWatches`,
 (`QoL.State().instanceTrack`), every other quest's watch goes
 (`C_QuestLog.RemoveQuestWatch`) and the instance's quests in the log are
 watched (`C_QuestLog.AddQuestWatch`), once per instance and session: a
-quest watched by hand inside stays. Polestar's quest markers follow
+quest watched by hand inside stays. PolestarPlus's quest markers follow
 (`QuestDB.SetTracked(set)`: Quests/Tracker.lua builds objective and turn-in
 markers for those quests only; available-quest markers, tooltips and
 nameplates are untouched). Outside an instance, in a battleground, or with
@@ -8521,9 +8521,9 @@ login, and the `qol.instanceTrack` and `dungeons.enabled` settings.
 ### Guide level on the XP bar — QoL/XPMark
 
 ```lua
-Polestar.QoL.XPMark.Label(level, target, frac?) -> text | nil   -- pure: "Guide: 11" (the next level), "Guide: 14 (4 levels)", "Guide: 40% of this level", "Guide: 12 (40%)"; nil when target < level, or target = level without frac
-Polestar.QoL.XPMark.Refresh()                            -- show, move or hide the mark now
-Polestar.QoL.XPMark.frame                                -- the mark, once made
+PolestarPlus.QoL.XPMark.Label(level, target, frac?) -> text | nil   -- pure: "Guide: 11" (the next level), "Guide: 14 (4 levels)", "Guide: 40% of this level", "Guide: 12 (40%)"; nil when target < level, or target = level without frac
+PolestarPlus.QoL.XPMark.Refresh()                            -- show, move or hide the mark now
+PolestarPlus.QoL.XPMark.frame                                -- the mark, once made
 ```
 
 - **Target** (`qol.xpTargetMark`, on by default; Quality of Life >
@@ -8538,7 +8538,7 @@ Polestar.QoL.XPMark.frame                                -- the mark, once made
 - **The game's bar is only read.** The experience bar is the one of
   `StatusTrackingBarManager.barContainers` whose
   `bars[StatusTrackingBarInfo.BarsEnum.Experience]` is shown
-  (Blizzard_StatusTrackingBar). The mark is Polestar's own frame made under
+  (Blizzard_StatusTrackingBar). The mark is PolestarPlus's own frame made under
   that bar through `CreateFrameUnder`, spanning its `StatusBar` one level
   above its `OverlayFrame` (MEDIUM strata, like the bar's own text), so it
   fades, hides and resizes with the bar and its gamepad width. It takes no
@@ -8590,10 +8590,10 @@ Polestar.QoL.XPMark.frame                                -- the mark, once made
 ### Boosted Rest status — QoL/Rest
 
 ```lua
-Polestar.QoL.Rest.Left() -> seconds | true | nil      -- Boosted Rest left; true: on without an end given; nil: off
-Polestar.QoL.Rest.BagLeft() -> nil | 0 | seconds      -- Cozy Sleeping Bag: not carried, ready, cooldown left
-Polestar.QoL.Rest.Parts() -> { text, ... }            -- its line under the XP row; one reused table; empty with the option off or nothing to say
-Polestar.QoL.Rest.Refresh(force)                      -- read the aura and the bag again
+PolestarPlus.QoL.Rest.Left() -> seconds | true | nil      -- Boosted Rest left; true: on without an end given; nil: off
+PolestarPlus.QoL.Rest.BagLeft() -> nil | 0 | seconds      -- Cozy Sleeping Bag: not carried, ready, cooldown left
+PolestarPlus.QoL.Rest.Parts() -> { text, ... }            -- its line under the XP row; one reused table; empty with the option off or nothing to say
+PolestarPlus.QoL.Rest.Refresh(force)                      -- read the aura and the bag again
 -- message QOL_REST_UPDATED(changed): changed false for the minute redraws
 ```
 
@@ -8622,9 +8622,9 @@ Polestar.QoL.Rest.Refresh(force)                      -- read the aura and the b
 ### Disenchanting result on the tooltip — QoL/Disenchant
 
 ```lua
-Polestar.QoL.DisenchantLoot(classID, quality, itemLevel) -> { { item, chance, min, max }, ... } | nil   -- best first
-Polestar.QoL.DisenchantText(classID, quality, itemLevel) -> text | nil
-Polestar.QoL.DisenchantLine(itemID, link?) -> text | nil                                                 -- for this character
+PolestarPlus.QoL.DisenchantLoot(classID, quality, itemLevel) -> { { item, chance, min, max }, ... } | nil   -- best first
+PolestarPlus.QoL.DisenchantText(classID, quality, itemLevel) -> text | nil
+PolestarPlus.QoL.DisenchantLine(itemID, link?) -> text | nil                                                 -- for this character
 ```
 
 - **What** (Hooks.ItemLines owner "disenchant"): an uncommon or rare weapon
@@ -8642,10 +8642,10 @@ Polestar.QoL.DisenchantLine(itemID, link?) -> text | nil                        
 ### Items kept for later — QoL/Keep, asks the Engine
 
 ```lua
-Polestar.QoL.Kept(itemID) -> stepIndex | nil                 -- Engine.KeptItems()[itemID]
-Polestar.QoL.KeptLines(itemID) -> { header, lines } | nil     -- its tooltip block: the guides that use it
-Polestar.QoL.MaterialCounts(itemID) -> { { held, need, title }, ... } | nil  -- the running guide's ranges that need it
-Polestar.QoL.KeptToSell() -> { { item, link }, ... }          -- kept items in the bags a merchant buys, once each
+PolestarPlus.QoL.Kept(itemID) -> stepIndex | nil                 -- Engine.KeptItems()[itemID]
+PolestarPlus.QoL.KeptLines(itemID) -> { header, lines } | nil     -- its tooltip block: the guides that use it
+PolestarPlus.QoL.MaterialCounts(itemID) -> { { held, need, title }, ... } | nil  -- the running guide's ranges that need it
+PolestarPlus.QoL.KeptToSell() -> { { item, link }, ... }          -- kept items in the bags a merchant buys, once each
 ```
 
 - **What is kept** (`Engine.KeptItems`, rebuilt once per evaluation for the
@@ -8689,25 +8689,25 @@ Polestar.QoL.KeptToSell() -> { { item, link }, ... }          -- kept items in t
 ### Bag space, junk and keep marks — QoL/Space, QoL/Marks
 
 ```lua
-Polestar.QoL.Marks.Get(itemID) -> "junk" | "keep" | nil   -- the player's own mark (QoL.State().marks)
-Polestar.QoL.Marks.Set(itemID, mark)                      -- "junk", "keep" or nil; fires ITEM_MARKS(itemID, mark)
-Polestar.QoL.Marks.Protected(itemID) -> bool              -- marked keep, or QoL.Kept(itemID) (a later step needs it)
-Polestar.QoL.Marks.Junk(itemID) -> bool                   -- marked junk and not protected
-Polestar.QoL.Space.Count() -> free, total                 -- slots of bags whose family is 0 (no quivers, soul or profession bags)
-Polestar.QoL.Space.Cheapest() -> { bag, slot, id, count, value, link } | nil
-Polestar.QoL.Space.SpareBag() -> { bag, slot, id, link, into } | nil -- a bag that takes any item, with a bag slot empty
-Polestar.QoL.Space.Spare() -> SpareBag()'s answer while the bags are low and `qol.spareBag` is on | nil
-Polestar.QoL.Space.Low() -> bool                          -- qol.bagSpace on and free <= qol.bagsLow (2)
-Polestar.QoL.Space.Press() -> "equipped" | "armed" | "deleted" | "none" | "busy" | "off"
-Polestar.QoL.Space.Banner() -> { free, spare, junk, armed } | nil -- while low and the live step has an open collect goal
-Polestar.QoL.Space.Dismiss()                              -- the banner, until the bags have room again
+PolestarPlus.QoL.Marks.Get(itemID) -> "junk" | "keep" | nil   -- the player's own mark (QoL.State().marks)
+PolestarPlus.QoL.Marks.Set(itemID, mark)                      -- "junk", "keep" or nil; fires ITEM_MARKS(itemID, mark)
+PolestarPlus.QoL.Marks.Protected(itemID) -> bool              -- marked keep, or QoL.Kept(itemID) (a later step needs it)
+PolestarPlus.QoL.Marks.Junk(itemID) -> bool                   -- marked junk and not protected
+PolestarPlus.QoL.Space.Count() -> free, total                 -- slots of bags whose family is 0 (no quivers, soul or profession bags)
+PolestarPlus.QoL.Space.Cheapest() -> { bag, slot, id, count, value, link } | nil
+PolestarPlus.QoL.Space.SpareBag() -> { bag, slot, id, link, into } | nil -- a bag that takes any item, with a bag slot empty
+PolestarPlus.QoL.Space.Spare() -> SpareBag()'s answer while the bags are low and `qol.spareBag` is on | nil
+PolestarPlus.QoL.Space.Low() -> bool                          -- qol.bagSpace on and free <= qol.bagsLow (2)
+PolestarPlus.QoL.Space.Press() -> "equipped" | "armed" | "deleted" | "none" | "busy" | "off"
+PolestarPlus.QoL.Space.Banner() -> { free, spare, junk, armed } | nil -- while low and the live step has an open collect goal
+PolestarPlus.QoL.Space.Dismiss()                              -- the banner, until the bags have room again
 ```
 
 - **Marks** (`qol.itemMarks`, on): Ctrl+Alt (no Shift) on a modified item
   click (`Hooks.ItemClick`: bag slots, loot slots, chat links) cycles none →
   junk → keep → none and says it in chat, while `qol.itemMarksClick` (on,
   "Ctrl+Alt-click cycles") is on. Two key bindings, Mark as junk and
-  Mark to keep (`POLESTAR_MARK_JUNK`/`_KEEP`, unbound by default), act on the
+  Mark to keep (`POLESTARPLUS_MARK_JUNK`/`_KEEP`, unbound by default), act on the
   item under the cursor (`Hooks.HoveredItem`: the item GameTooltip shows,
   only from an Item tooltip where tooltips carry their type): that mark, or
   none when the item has it already (`Marks.Press`); pressed over no item
@@ -8740,8 +8740,8 @@ Polestar.QoL.Space.Dismiss()                              -- the banner, until t
   and calls `DeleteCursorItem` (restricted: only from a press, as the
   client's own delete dialog does). Nothing on the cursor beforehand, or the
   pickup would swap it in. A changed slot or a late second press arms again.
-  The bag button (`PolestarBagButton`, bindable as
-  `CLICK PolestarBagButton:LeftButton`) and the banner's "Delete it" link
+  The bag button (`PolestarPlusBagButton`, bindable as
+  `CLICK PolestarPlusBagButton:LeftButton`) and the banner's "Delete it" link
   both call it; the button's action runs in its `PostClick`, with no secure
   attribute.
 - **Bag button position.** Apart from the quest item, Hearthstone, target
@@ -8762,11 +8762,11 @@ Polestar.QoL.Space.Dismiss()                              -- the banner, until t
 ### Gear from loot and merchants — QoL/Wear
 
 ```lua
-Polestar.QoL.Wear.Offer() -> { id, link, slot, pct } | nil   -- the oldest standing offer
-Polestar.QoL.Wear.Take()                                     -- EquipItemByName(link, slot), through QoL.Secure
-Polestar.QoL.Wear.Decline()                                  -- QoL.State().wearDeclined[id] = true
-Polestar.QoL.Wear.Dismiss()                                  -- drop this copy only
-Polestar.QoL.Equip.Placement(Gear, link) -> slot, pct | nil  -- shared with the quest rewards (QoL/Equip.lua)
+PolestarPlus.QoL.Wear.Offer() -> { id, link, slot, pct } | nil   -- the oldest standing offer
+PolestarPlus.QoL.Wear.Take()                                     -- EquipItemByName(link, slot), through QoL.Secure
+PolestarPlus.QoL.Wear.Decline()                                  -- QoL.State().wearDeclined[id] = true
+PolestarPlus.QoL.Wear.Dismiss()                                  -- drop this copy only
+PolestarPlus.QoL.Equip.Placement(Gear, link) -> slot, pct | nil  -- shared with the quest rewards (QoL/Equip.lua)
 ```
 
 - **What counts** (`qol.wearOffer`, on; nothing with Gear advice off): a
@@ -8786,11 +8786,11 @@ Polestar.QoL.Equip.Placement(Gear, link) -> slot, pct | nil  -- shared with the 
 ### Restock — QoL/Restock
 
 ```lua
-Polestar.QoL.Restock.Get(kind) / Set(kind, n)        -- "drink", "food", "ammo"; QoL.State().restock
-Polestar.QoL.Restock.GetItem(id) / SetItem(id, n)    -- any item (reagents): restock.items[id]
-Polestar.QoL.Restock.KindOf(itemID, shoots) -> "drink" | "food" | "ammo" | nil
-Polestar.QoL.Restock.Plan() -> buy, left             -- { i, id, name, need, items, cost, price, perStack }, { name, need, cost, why }
-Polestar.QoL.Restock.Run()                           -- the button's press: Buy.Purchase each, print what is left
+PolestarPlus.QoL.Restock.Get(kind) / Set(kind, n)        -- "drink", "food", "ammo"; QoL.State().restock
+PolestarPlus.QoL.Restock.GetItem(id) / SetItem(id, n)    -- any item (reagents): restock.items[id]
+PolestarPlus.QoL.Restock.KindOf(itemID, shoots) -> "drink" | "food" | "ammo" | nil
+PolestarPlus.QoL.Restock.Plan() -> buy, left             -- { i, id, name, need, items, cost, price, perStack }, { name, need, cost, why }
+PolestarPlus.QoL.Restock.Run()                           -- the button's press: Buy.Purchase each, print what is left
 ```
 
 - **Kinds.** A consumable is a drink or food when its use spell's name
@@ -8812,41 +8812,41 @@ Polestar.QoL.Restock.Run()                           -- the button's press: Buy.
   `RESTOCK_CHANGED` while the merchant is open. The options page's sliders
   hold per-character state through `get`/`set` (no settings key), which
   `W.Slider` and the options registry accept as they do for toggles;
-  `/polestar restock [drink|food|ammo|<item>] <amount>` sets any of them.
-- **Another addon's merchant window** (Polestar: UI's) shows `Plan()`'s
+  `/polestarplus restock [drink|food|ammo|<item>] <amount>` sets any of them.
+- **Another addon's merchant window** (PolestarPlus: UI's) shows `Plan()`'s
   total on a button of its own and calls `Run()` on its press: both work
   between `MERCHANT_SHOW` and `MERCHANT_CLOSED` whichever window is shown,
   and `Plan()` is empty while `qol.restock` is off. `Plan()` and `Run()`
-  don't check `Polestar.Hidden()`; only Polestar's button
+  don't check `PolestarPlus.Hidden()`; only PolestarPlus's button
   (`Restock.Update`) does, so that window checks it itself and redraws on
-  `POLESTAR_HIDDEN`.
+  `POLESTARPLUS_HIDDEN`.
 
 ## Lookup — Codex, sources, generated guides, mount spotting
 
-`addon/Polestar/Lookup/` (`Lookup.xml`: Codex, Sources, Guide, Spotter,
+`addon/PolestarPlus/Lookup/` (`Lookup.xml`: Codex, Sources, Guide, Spotter,
 Options). Everything is off with `lookup.enabled`; `lookup.tooltip`,
 `lookup.altClick` and `lookup.mounts` switch the parts (Discovery → Lookup).
 
 ```lua
-Polestar.Codex.Load() / IsLoaded() / Meta()       -- the local Polestar_Codex pack through Data.Pack; CODEX_LOADED(meta)
-Polestar.Codex.Item(id) / Npc(id) / Object(id) / Quest(id) / Instance(key) / Zone(id) / Faction(id) / Spell(spellId) / Profession(skillLine)
-Polestar.Codex.Name(kind, id) ; Codex.WithRole(role) ; Codex.Loot(kind, id) ; Codex.Each(kind, fn(id, name, quality, status))
+PolestarPlus.Codex.Load() / IsLoaded() / Meta()       -- the local PolestarPlus_Codex pack through Data.Pack; CODEX_LOADED(meta)
+PolestarPlus.Codex.Item(id) / Npc(id) / Object(id) / Quest(id) / Instance(key) / Zone(id) / Faction(id) / Spell(spellId) / Profession(skillLine)
+PolestarPlus.Codex.Name(kind, id) ; Codex.WithRole(role) ; Codex.Loot(kind, id) ; Codex.Each(kind, fn(id, name, quality, status))
 
-Polestar.Lookup.Sources(kind, id, direct) -> rows, entity  -- ranked for this character; direct: straight-line travel, no route plan (tooltips)
+PolestarPlus.Lookup.Sources(kind, id, direct) -> rows, entity  -- ranked for this character; direct: straight-line travel, no route plan (tooltips)
    -- row = { type, src, label, detail, zone, map, x, y, f, travel, effort, cost, available, why, whyText,
    --         chance, price, standing, guideable }
-Polestar.Lookup.CuratedGuide(kind, id) -> guideId | nil
-Polestar.Lookup.BuildGuide(kind, id, ranked) -> def | nil, reason
-Polestar.Lookup.Guide(kind, id, index) -> guideId | nil, reason   -- reason "mount": a mount without a curated guide
-Polestar.Lookup.IsMount(record) -> bool              -- a Codex item or spell record of the Codex's "mount" kind
-Polestar.Lookup.UnitMount(unit) -> { spell, item, name, icon, class } | nil
-Polestar.Lookup.Show(query, kind, id)                 -- SHOW_LOOKUP(query, kind, id) for UI/Lookup.lua
-Polestar.Lookup.RegisterPlanner(kind, build)          -- build(id) -> { title, steps, ... } | nil, reason: another module's guide kind
-Polestar.Lookup.QuestChain(questId, player) -> { quest, ... }  -- every open prerequisite first, the quest last
-Polestar.Lookup.ChainProgress(questId, player) -> { quests, step, total, done, skippedCount, branches } | nil  -- the quest's chain with each quest's state (#2554)
-Polestar.Lookup.ChainTooltipText(questId) -> "Chain: 6 of 11" | nil  -- only with Lookup on and the Codex loaded; the guide window's quest tooltip
-Polestar.Lookup.QuestStep(quest, from) -> step         -- accept, objectives, turn-in
-Polestar.Lookup.AcceptPre(goal, quest) -> goal         -- the accept with the quest's pre (preAll), preAny (pre, the character's own) and preTitles
+PolestarPlus.Lookup.CuratedGuide(kind, id) -> guideId | nil
+PolestarPlus.Lookup.BuildGuide(kind, id, ranked) -> def | nil, reason
+PolestarPlus.Lookup.Guide(kind, id, index) -> guideId | nil, reason   -- reason "mount": a mount without a curated guide
+PolestarPlus.Lookup.IsMount(record) -> bool              -- a Codex item or spell record of the Codex's "mount" kind
+PolestarPlus.Lookup.UnitMount(unit) -> { spell, item, name, icon, class } | nil
+PolestarPlus.Lookup.Show(query, kind, id)                 -- SHOW_LOOKUP(query, kind, id) for UI/Lookup.lua
+PolestarPlus.Lookup.RegisterPlanner(kind, build)          -- build(id) -> { title, steps, ... } | nil, reason: another module's guide kind
+PolestarPlus.Lookup.QuestChain(questId, player) -> { quest, ... }  -- every open prerequisite first, the quest last
+PolestarPlus.Lookup.ChainProgress(questId, player) -> { quests, step, total, done, skippedCount, branches } | nil  -- the quest's chain with each quest's state (#2554)
+PolestarPlus.Lookup.ChainTooltipText(questId) -> "Chain: 6 of 11" | nil  -- only with Lookup on and the Codex loaded; the guide window's quest tooltip
+PolestarPlus.Lookup.QuestStep(quest, from) -> step         -- accept, objectives, turn-in
+PolestarPlus.Lookup.AcceptPre(goal, quest) -> goal         -- the accept with the quest's pre (preAll), preAny (pre, the character's own) and preTitles
 ```
 
 - **Chain progress** (`Lookup.ChainProgress`, #2554): the main line through
@@ -8943,18 +8943,18 @@ Polestar.Lookup.AcceptPre(goal, quest) -> goal         -- the accept with the qu
   Codex's mount spells (the client's `ItemEffect`: aura spell → item, class
   mounts with their class), else `C_MountJournal.GetMountFromSpell`. The unit
   tooltip gets "Mount: <name>" and its best source; `MOUNT_SPOTTED(unit, info)`
-  fires on target change and mouseover; `/polestar mount` opens Lookup at the
-  target's (else the mouseover's) mount, `/polestar lookup [text]` searches.
+  fires on target change and mouseover; `/polestarplus mount` opens Lookup at the
+  target's (else the mouseover's) mount, `/polestarplus lookup [text]` searches.
 
 ### Completed quests across the quest log
 
-`addon/Polestar/Lookup/Handins.lua` registers the existing `carried` planner.
+`addon/PolestarPlus/Lookup/Handins.lua` registers the existing `carried` planner.
 The guide window's **Hand in finished quests (N)** menu entry and the quest
 room's **Guide me** both call `UI.GuideCarried()`, which opens the guide through
-`Polestar.Handins.Start()`. Building or restoring the guide loads
-`Polestar_FreeMode` (the quest-log modes' folder), which holds its route planner and quest-log listeners.
+`PolestarPlus.Handins.Start()`. Building or restoring the guide loads
+`PolestarPlus_FreeMode` (the quest-log modes' folder), which holds its route planner and quest-log listeners.
 The menu counts ready quests even without a selected guide or cleanup
-candidates. At zero it shows a disabled **None to hand in**. `/polestar questlog` opens
+candidates. At zero it shows a disabled **None to hand in**. `/polestarplus questlog` opens
 the quest room even when its cleanup list is empty; its finished-quest
 button reaches this guide. It considers the
 whole quest log, including quests outside the current zone and leveling
@@ -8975,7 +8975,7 @@ used by prerequisites and `turnedin` predicates is unchanged; Core does
 not recognize a particular generated guide's ID.
 
 The generated guide keeps its existing ID, `lookup/carried/log`, and groups
-quests at a shared ender from `RoutePlan.Ender`. `Polestar_FreeMode/Route.lua`
+quests at a shared ender from `RoutePlan.Ender`. `PolestarPlus_FreeMode/Route.lua`
 supplies a quick provisional order using
 direct-distance estimates from the player's position. It refines a sparse
 set of travel costs: the player to each stop, and each stop to its two
@@ -9015,44 +9015,47 @@ controls and does not enable automatic quest actions.
 
 ### Free mode (`Lookup/Free.lua`, #3701)
 
-Polestar without a guide: the character's own quest log as a guide, in a tab
+PolestarPlus without a guide: the character's own quest log as a guide, in a tab
 of its own (planner kind `free`, guide id `lookup/free/log`), so the Engine
 runs it as any guide and everything that works off a guide in a tab works on
 it unchanged (the arrow, the target button, While you're here, auto accept
 and hand-in, party, Make room). Built from ideas and tests of AreChen's
 prototype (#4104).
 
-Its code is the load-on-demand folder `Polestar_FreeMode` (`Order.lua`, the
+Its code is the load-on-demand folder `PolestarPlus_FreeMode` (`Order.lua`, the
 pick rule; `Free.lua`), the quest-log modes' one folder, beside the
 finished-quest guide's planner (`Route.lua`, `Handins.lua`, #2486); `Lookup/Free.lua` in the core is its
-door (settings, `/polestar free`, the planner kind, the window's rows before
+door (settings, `/polestarplus free`, the planner kind, the window's rows before
 it loads), `Lookup/Handins.lua` the hand-in guide's. Either guide opening (or
 its saved tab coming back) loads the folder. It ships in every release and the
 install check wants it (`Data.CheckInstall`'s required folders), since the
 hand-in guide behind the guide menu's "Hand in finished quests" is in it.
 
 ```lua
-Polestar.Free.GUIDE                            -- "lookup/free/log"
-Polestar.Free.Start() -> true | nil, reason     -- the Codex loads, the tab opens active; reason "combat" | "missing" | "login"
-Polestar.Free.Stop()                            -- the tab closes; the way back (below) is active
-Polestar.Free.Toggle() ; Polestar.Free.IsOn() -> bool ; Polestar.Free.IsGuide(id) -> bool
-Polestar.Free.ReturnTitle() -> title | nil      -- the guide Stop hands back to
-Polestar.Free.State() -> CharState().free ; Polestar.Free.IsBackTarget(guideId) -> bool
-Polestar.Free.Pin(questID, on) ; Polestar.Free.Pinned() -> questID | nil
-Polestar.Free.LeaveOut(questID, on) ; Polestar.Free.LeftOut() -> { questID, ... }
-Polestar.Free.SetPick("balanced" | "near" | "xp") -- setting free.pick
-Polestar.Free.Pick() -> rule ; Polestar.Free.NextPick(rule?) -> rule ; Polestar.Free.PickLabel(rule) -> text ; Polestar.Free.PickRule(rule) -> text
-Polestar.Free.Why() -> text | nil              -- "Why <quest> first: <reasons>", the last plan's
-Polestar.Free.Reasons(rows, i) -> text | nil   -- why rows[i] comes where it does ("ready to hand in · most XP for the trip")
-Polestar.Free.Route() -> rows, info            -- the quests in Free mode's order: the last plan's while on, else the plan Start would make
-Polestar.Free.HandinTrip() -> seconds, stops | nil  -- the finished quests' trip, the page's hand-in card
-Polestar.Free.Quests() -> rows ; Polestar.Free.Zones()      -- the quests page's rows (quest, title, level, zone, zoneName, ready, group, out, pinned); the zones of those in the loop
-Polestar.Free.LeaveOutZone(map) ; Polestar.Free.LeaveOutGroup() ; Polestar.Free.BringBack()  -- the quick actions
-Polestar.Free.Steps(from?) -> steps, info       -- a plan as it stands (info.rows in order, info.hint, info.first, info.why)
-Polestar.Free.Plan(force?)                      -- plan again when what it reads moved
-Polestar.Free.MenuItems() ; Polestar.Free.RowItems(questID) -- the guide window's menu rows; a quest line's right-click rows
-Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .Effort(lines, ready, level) -- Order.lua, pure
-/polestar free [on | off | back | balanced | nearest | xp]
+PolestarPlus.Free.GUIDE                            -- "lookup/free/log"
+PolestarPlus.Free.Start() -> true | nil, reason     -- the Codex loads, the tab opens active; reason "combat" | "missing" | "login"
+PolestarPlus.Free.Stop()                            -- the tab closes; the way back (below) is active
+PolestarPlus.Free.Toggle() ; PolestarPlus.Free.IsOn() -> bool ; PolestarPlus.Free.IsGuide(id) -> bool
+PolestarPlus.Free.ReturnTitle() -> title | nil      -- the guide Stop hands back to
+PolestarPlus.Free.State() -> CharState().free ; PolestarPlus.Free.IsBackTarget(guideId) -> bool
+PolestarPlus.Free.Pin(questID, on) ; PolestarPlus.Free.Pinned() -> questID | nil
+PolestarPlus.Free.LeaveOut(questID, on) ; PolestarPlus.Free.LeftOut() -> { questID, ... }
+PolestarPlus.Free.SetPick("balanced" | "near" | "xp") -- setting free.pick
+PolestarPlus.Free.Pick() -> rule ; PolestarPlus.Free.NextPick(rule?) -> rule ; PolestarPlus.Free.PickLabel(rule) -> text ; PolestarPlus.Free.PickRule(rule) -> text
+PolestarPlus.Free.Why() -> text | nil              -- "Why <quest> first: <reasons>", the last plan's
+PolestarPlus.Free.Reasons(rows, i) -> text | nil   -- why rows[i] comes where it does ("ready to hand in · most XP for the trip")
+PolestarPlus.Free.Route() -> rows, info            -- the quests in Free mode's order: the last plan's while on, else the plan Start would make
+PolestarPlus.Free.HandinTrip() -> seconds, stops | nil  -- the finished quests' trip, the page's hand-in card
+PolestarPlus.Free.Quests() -> rows ; PolestarPlus.Free.Zones()      -- the quests page's rows (quest, title, level, zone, zoneName, ready, group, out, pinned); the zones of those in the loop
+PolestarPlus.Free.LeaveOutZone(map) ; PolestarPlus.Free.LeaveOutGroup() ; PolestarPlus.Free.BringBack()  -- the quick actions
+PolestarPlus.Free.Steps(from?) -> steps, info       -- a plan as it stands (info.rows in order, info.hint, info.first, info.why)
+PolestarPlus.Free.Plan(force?)                      -- plan again when what it reads moved
+PolestarPlus.Free.MenuItems() ; PolestarPlus.Free.RowItems(questID) -- the guide window's menu rows; a quest line's right-click rows
+PolestarPlus.Free.WowheadURL(questID) -> url | nil -- https://www.wowhead.com/forever/quest=<id>
+PolestarPlus.Free.OpenWowhead(questID) -- the copy window with that link (the client cannot open a browser)
+PolestarPlus.Free.GuideLookup.Search(text) -> rows -- the Quest guides page's Codex search (name or id)
+PolestarPlus.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .Effort(lines, ready, level) -- Order.lua, pure
+/polestarplus free [on | off | back | balanced | nearest | xp]
 ```
 
 - **Steps.** One per held quest (the log as listed, plus quests under a folded
@@ -9105,13 +9108,20 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   line under the step's header (in `person.Why`, after the Engine's own `why`).
 - **The way back** (`CharState().free.from`, the door's `TABS_CHANGED`): the
   last guide of a pack the player had in front, whatever tab Free mode starts
-  from; a tab Polestar builds (`lookup/<kind>/<id>`: the hand-in route, a
+  from; a tab PolestarPlus builds (`lookup/<kind>/<id>`: the hand-in route, a
   dungeon's pick-up run, a Lookup "Guide me") is never one. Stop selects it if
   its tab is open, else the first open tab of a pack; with none, Stop just
   closes Free mode's tab. Every way to stop it reads "Turn off Free mode" and
   names the guide it goes back to beside it ("Takes you back to <guide>", or
   "Leaves you with no guide open: pick one under Guides."), never on the
   button.
+- **Quest guides and Wowhead.** Free mode's third page searches the Codex by
+  quest name or id (`Guides.lua`, `Free.GuideLookup.Search`). Each result opens
+  PolestarPlus's own guide (`Lookup.Guide("quest", id)`) or copies its Wowhead
+  Forever page (`Free.WowheadURL`, `https://www.wowhead.com/forever/quest=<id>`)
+  through `UI.ShowCopy`, because the client cannot open a browser. Every quest
+  row on Your quests also has a Wowhead button, and the guide window's
+  right-click menu carries the same link (`Free.RowItems`).
 - **Zone hints** (`free.hints`). With no quest placed, or the first more than
   300 s away, the first step is "Quests for your level": a `goto` to the hub of
   the zone with the most quests for the trip (its count over 1 + the straight
@@ -9147,8 +9157,8 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   / Unpin and Leave out of Free mode in place of Skip this quest. Settings:
   Questing > Quests > Free mode (Open, which shows the section's Main page;
   `free.pick`, `free.hints`, `free.details`). Free mode is turned on and off on
-  the Main page, from the guide window's menu and with `/polestar free`.
-- **The section** (`Polestar_FreeMode/Page.lua`, door `UI/FreeMode.lua`, a hub
+  the Main page, from the guide window's menu and with `/polestarplus free`.
+- **The section** (`PolestarPlus_FreeMode/Page.lua`, door `UI/FreeMode.lua`, a hub
   section under Guides with the glyph `icon-freemode`; `Free.Page.Build(parent,
   hub)`, `Render()`, `Shown()`, `Nav()`, `Open(page)`, `SetPage(page)`,
   `Current()`; `UI.ShowFreeMode(page?)`). Loads with the folder, the first time
@@ -9158,16 +9168,16 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   its top (the hub's section `nav`/`onNav` as Talents' and Rares' tabs): Main
   page (`main`), Your quests (`quests`, its count the route's), About Free mode
   (`about`). The page shown is kept while the hub is open elsewhere.
-  **Main page** (`Polestar_FreeMode/Hero.lua`): "Quest your own way" over the
+  **Main page** (`PolestarPlus_FreeMode/Hero.lua`): "Quest your own way" over the
   lead, the sky (the first three quests in Free mode's order, `Free.Route()`,
-  as stars on a dotted path the Polestar emblem leads, each named with why it
+  as stars on a dotted path the PolestarPlus emblem leads, each named with why it
   comes there, "and N more"), one big button under it and a plain line under
   the button; how Free mode works is the About page's. Off, every time
   (whether or not Free mode was used before): "Activate Free mode" and "Turn
   it off any time, here or from the
   guide window's menu." On: "Free mode is on · following N quests" over "Turn
   off Free mode" (`Free.Stop`) and "Takes you back to <guide>"
-  (`Free.ReturnTitle`). The dev switch `PolestarDB.devFreeHero` ("sky" by
+  (`Free.ReturnTitle`). The dev switch `PolestarPlusDB.devFreeHero` ("sky" by
   default, "polaris", "seal") picks the hero's composition. The hero's drawing
   kit (`Free.Hero.Kit(frame)`: a texture pool, stars, dotted and smoothed
   paths, hairlines, the emblem in its glow) is the About page's too.
@@ -9197,11 +9207,11 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   quests (`Free.LeaveOutGroup`: a quest still to do with an elite, a boss or an
   instance objective), Bring back left-out quests (N). Hovering a row, or a
   gamepad's focus on it (`psOnPadFocus`), shows the game's quest tooltip
-  (`W.QuestTip`: the quest's link) with Polestar's lines: its zone and walk,
+  (`W.QuestTip`: the quest's link) with PolestarPlus's lines: its zone and walk,
   its reasons, its objectives with their counts.
-  **About Free mode** (`Polestar_FreeMode/About.lua`, `Free.About.Lay(c)`,
+  **About Free mode** (`PolestarPlus_FreeMode/About.lua`, `Free.About.Lay(c)`,
   `Hide()`): "How Free mode works" and the lead, four beats drawn with the
-  hero's kit along a dotted trail (pick up anything; Polestar orders it; the
+  hero's kit along a dotted trail (pick up anything; PolestarPlus orders it; the
   arrow leads; hand in on the way), each numbered with its title and line;
   When to use it (three cases); Back to your guide (how turning it off
   works), and off Activate Free mode under it.
@@ -9212,7 +9222,7 @@ Polestar.FreeOrder.Sort(rows, rule, pin, last, dist) ; .Why(rows, rule, pin) ; .
   guide menu's X); a row is one frame per quest, so the focus stays on its
   quest as the route reorders.
 - **The world map.** While Free mode is on, a left click on a held quest's pin
-  or objective area on Polestar's own map pins (the objective and hand-in
+  or objective area on PolestarPlus's own map pins (the objective and hand-in
   layers of `Quests/Tracker.lua`; areas and hulls take it through
   `Nav/Pins.lua`'s release test, `world.areaAt`; not with Shift, Alt or Ctrl,
   not on the minimap) is Pin to the top for its first quest (or the one pinned
@@ -9266,7 +9276,7 @@ facts (`objectives`: kind, NPC, item or object id, count and the English
 name; the escorts' and events' text), composed at run time into our own
 objective line in the client's language (`Dungeons.ObjectiveText`:
 `L["Kill %d %s"]`, `L["Collect %d %s"]`, `L["Use %s"]` with the names from
-`Polestar.Names`; an event's line is the quest's own objective summary from
+`PolestarPlus.Names`; an event's line is the quest's own objective summary from
 the names pack, kind `objective`), chain (every prerequisite and breadcrumb of the quest's side,
 all of `pre` and `preAny`, oldest first, at most 20), rewards (items with
 quality, count and choice from recordings, else
@@ -9292,12 +9302,12 @@ read through `L[note]` (`forge i18n keys` lists them from
 `data/codex/attunements.json`). `codex attune` writes the local comparison with
 the Attune addon (`tools/lib/codex/questaudit.js`,
 `tools/lib/consume/attune.js`; `data/local/dungeon-quests-audit.md` and
-`.json`, then the attunements report). Runtime: `addon/Polestar/Dungeons/Dungeons.lua`
-(`Polestar.Dungeons`: List, Get, Entrance, Quests, Quest, ObjectiveText, Bosses, Open,
+`.json`, then the attunements report). Runtime: `addon/PolestarPlus/Dungeons/Dungeons.lua`
+(`PolestarPlus.Dungeons`: List, Get, Entrance, Quests, Quest, ObjectiveText, Bosses, Open,
 GuideTo, GuideToPoint, ShowOnMap; `SHOW_DUNGEON`). `dungeons build` writes no
 guides.
 
-The pick-up guide is built in game (`addon/Polestar/Dungeons/Pickup.lua`):
+The pick-up guide is built in game (`addon/PolestarPlus/Dungeons/Pickup.lua`):
 `Dungeons.PickupPlan(key, offer)` takes the page's quests that apply to the character
 (faction, race and class masks and a profession the character has not learned, through `Lookup.QuestBlock`, the page's class
 list), not done, not in the log (those are `carried`), not handed in at one
@@ -9377,7 +9387,7 @@ or to givers within 60 yards of one another (the leveling stop's reach,
 `SAME_STOP`), in a row are one step). The last step names the carried quests in one line,
 its note (#1591: not a row each above the way in), goes to the entrance and
 says where the hand-in guide is (a note naming
-`/polestar dungeons <name>`). Nothing to take: nil, "nothing". The route is
+`/polestarplus dungeons <name>`). Nothing to take: nil, "nothing". The route is
 kept per character (`CharState().dungeonPickup[key]`, the stop keys in
 order) and used when the guide is rebuilt without a position
 (`Dungeons.OrderStops(stops, from, finish, field, key)`, shared with the
@@ -9388,7 +9398,7 @@ hand-in guide). It is a Lookup planner kind
 ADDON_LOADED like Lookup's own; it is gated by `dungeons.enabled`, not
 `lookup.enabled`.
 
-The hand-in guide is the run's other half (`addon/Polestar/Dungeons/Handin.lua`,
+The hand-in guide is the run's other half (`addon/PolestarPlus/Dungeons/Handin.lua`,
 planner kind `handin`, `lookup/handin/<key>`, `Dungeons.HandIn(key)`).
 `Dungeons.HandinPlan(key)` sorts the page's quests in the log: `hand`
 (objectives done, by `Compat.IsQuestReadyForTurnIn`, or a delivery with no
@@ -9488,7 +9498,7 @@ is closed first to make room), else in a new tab. A
 finished pick-up guide's "Guide complete" panel (UI/GuideFrame.lua) offers
 "Hand in the quests" while the dungeon has quests in the log.
 
-Attunements and keys (`addon/Polestar/Dungeons/Attune.lua`, planner kind
+Attunements and keys (`addon/PolestarPlus/Dungeons/Attune.lua`, planner kind
 `attune`, `lookup/attune/<key>:<id>`). A page's `attunement` list (Codex,
 "Dungeons and raids": `tools/lib/codex/attunements.js`) is read by
 `Dungeons.Attunements(key, faction)` (faction "A" | "H" | nil: the entries
@@ -9537,7 +9547,7 @@ the entrance. Nothing left: nil, "done"; the other side's attunement: nil,
 
 Any module adds settings to the settings window without touching UI files.
 The rows are the settings window's alone, so none is built at login: every
-page lives in the window's addon (`Polestar_Options`, load on demand) and
+page lives in the window's addon (`PolestarPlus_Options`, load on demand) and
 registers as it loads, a core module's rows included (`<Module>/Options.lua`
 there, guarded on the module: `Nav`, `Maps`, `Quests` with the Group rows,
 `Gear`, `QoL`, `Lookup`, `Dungeons`, `Rares`, `Talents`, `Alts`, and
@@ -9547,14 +9557,14 @@ in core's order, before the window and its pages). Reading
 row.
 
 ```lua
-Polestar.RegisterOptions({
+PolestarPlus.RegisterOptions({
   page = "Quests", icon = "icon-accept", order = 30,      -- sidebar page (created on first use), its title as shown
   key = "quests",                                           -- optional: the page's stable key (default: made from page)
   group = "guiding",                                        -- optional: guiding | look | setup | about (default: by order)
-  general = true,                                           -- optional: a page for all of Polestar (Theme): its rows come before a module's of the same label in a search
+  general = true,                                           -- optional: a page for all of PolestarPlus (Theme): its rows come before a module's of the same label in a search
   tab = "Map", section = "Markers",                         -- tab row entry and section (a card)
   toggle = { kind = "toggle", key = "qol.markers", label = "Markers", help = "One line." }, -- optional: the section's on/off, in its header
-  shown = function() return Polestar.Get("nav.lineStyle") == "sparkle" end, -- optional: hide the section's card (a mode's settings)
+  shown = function() return PolestarPlus.Get("nav.lineStyle") == "sparkle" end, -- optional: hide the section's card (a mode's settings)
   preview = function(host) return frame end,               -- optional: the tab's live preview, pinned over its rows (below)
   lead = true,                                              -- optional: this tab is the page's lead tab (Essentials, below)
   jump = { tab = "Markers", section = "Quest markers" },   -- optional: a More link in the section's header, to that tab and section
@@ -9585,16 +9595,16 @@ Polestar.RegisterOptions({
       shown = function() return r, g, b end, source = function() return "Scheme" end, linked = { "other.key" } }, -- example key
       -- shown: the colour in effect while the key holds none; source: where it comes from (in the tooltip);
       -- linked: paths a cancelled pick restores too; alpha: with an opacity, stored { r, g, b, a }.
-      -- The row takes a typed hex and opacity, and offers the colours picked last (PolestarDB.recentColors);
+      -- The row takes a typed hex and opacity, and offers the colours picked last (PolestarPlusDB.recentColors);
       -- a right-click on one keeps it as a favourite, shown first in an accent edge and out of the recents'
-      -- turnover (PolestarDB.pinnedColors, W.PinColor), and after a change the colour the row held before
+      -- turnover (PolestarPlusDB.pinnedColors, W.PinColor), and after a change the colour the row held before
       -- stands nearest the chip, a click going back to it.
       -- Right-click resets (sliders too; a slider's value takes a typed number).
       -- A dragged slider lands on its default, zero inside its range and the value it shows as 100% when the
       -- thumb passes within 6 px of one (`W.SliderSnap`; no magnet where the steps are farther apart, never
       -- for the wheel, the gamepad or a typed value).
     { kind = "button",   label = "Reset lockouts", help = "One line.", onClick = function() end, wide = true },
-    { kind = "binding",  action = "POLESTAR_NEXT", label = "Next step", help = "One line." }, -- a key binding row (UI/GamepadGuide.lua)
+    { kind = "binding",  action = "POLESTARPLUS_NEXT", label = "Next step", help = "One line." }, -- a key binding row (UI/GamepadGuide.lua)
   },
 })
 ```
@@ -9627,7 +9637,7 @@ own setting with its own tooltip and right-click; `more` sits behind a cog
 dot while one of them is off its default. The first change ever of a
 setting whose row has a cog pulses that cog's dot and says in a callout by it
 (`W.Callout`) that more of its settings are behind it, once on the account
-(`PolestarDB.optionsCogHint`, also set by the first cog opened). While a section's toggle is off
+(`PolestarPlusDB.optionsCogHint`, also set by the first cog opened). While a section's toggle is off
 every setting in it is stopped (its marks at 40%, its label and value in
 textMuted, legible) and its tooltip says so; a section's `shown()` hides
 its card, worked out again on every setting change; a `child`
@@ -9639,7 +9649,7 @@ widgets, extras and header switches included; `O.MoreControls()` those of the
 open popup. A custom page builds the same parts with `W.SectionCard`,
 `W.CompactRow`, `W.HeaderSwitch`, `W.InlineSwatch`, `W.InlineToggle` and
 `W.Cog` (all but `W.CompactRow`, which Quick settings shares, are the
-settings' addon's own: `Polestar_Options/UI/Controls.lua`, with `W.Swatch`,
+settings' addon's own: `PolestarPlus_Options/UI/Controls.lua`, with `W.Swatch`,
 `W.Cards`, `W.ActionRow` and `W.ActionTile`). Search results stand in a card per page, tab and
 section, the best first, the chevron to the row in a gutter inside the card;
 a result its section's toggle stops comes after an equally good one that
@@ -9653,8 +9663,8 @@ line, the spec's `via`), and when the session ends brings the window back on
 its page, search and scroll with the row or section lit. Move is off while the
 frame has no box (`Movers.Movable(key)`) or its setting is.
 
-The window's header carries a "New settings page" switch (`Polestar_Options/UI/Grouped.lua`,
-`UI.Options.Grouped`; `PolestarDB.optionsLayout` = "grouped", account-wide, off by default): after Menu
+The window's header carries a "New settings page" switch (`PolestarPlus_Options/UI/Grouped.lua`,
+`UI.Options.Grouped`; `PolestarPlusDB.optionsLayout` = "grouped", account-wide, off by default): after Menu
 scale on the current page, first of the icon buttons beside the search once on, narrower than 1000 px
 the switch alone. A tool of the header with `psHeadAfterScale` stands between the scale and the close
 button (`W.HeaderScale`). The switch only keeps the choice; `UI.Options.Kit` hands another layout the
@@ -9662,7 +9672,7 @@ window and the page it shows.
 
 Switched on, the new page (`UI/Grouped.lua`, the same rows from the same registry) lays the window out in
 fewer doors: a sidebar tree of groups (`G.TREE`: Guiding, Look, Quality of Life, Setup) with each page's
-changed count, Expand all (`PolestarDB.optionsNavAll`), an icon rail with fly-outs (`optionsRail`), live pinned
+changed count, Expand all (`PolestarPlusDB.optionsNavAll`), an icon rail with fly-outs (`optionsRail`), live pinned
 settings, About and Guiding Stars, and the profile card at its foot; each page's own tabs as folder tabs; a search-first header (a "Group > Page"
 crumb, the wide search, the switch, Peek, Fold, Reload UI and the ··· menu for Settings scale, Move frames and the
 resets, Undo beside the crumb) with no footer; an All / Changed filter (Changed: one card per page with
@@ -9687,7 +9697,7 @@ tab, Essentials: a spec with `lead = true` puts its tab first, whatever
 registered before it, with a star before the label and a short upright
 hairline after it. Essentials holds the page's presets or style cards, then
 at most ten controls, each a **reference** to its home row on a deeper tab:
-`Polestar.UI.Options.Ref(kind, key, fields)` makes one (`ref = true`, with the
+`PolestarPlus.UI.Options.Ref(kind, key, fields)` makes one (`ref = true`, with the
 kind and key the registry checks). A reference takes every other field from
 the home control with that key (label, help, range, choices, extras,
 disabled, needs), found on first use (`O.HomeOf`; on its own page first),
@@ -9702,7 +9712,7 @@ section scrolled under the top and lit (`O.ShowSection`). `columns =
 { left, right }` lays a 24px caption row over a section's two halves, for
 two places that take the same settings (world map | minimap).
 
-**Presets** (`Polestar_Options/UI/Presets.lua`) are a picture-cards control
+**Presets** (`PolestarPlus_Options/UI/Presets.lua`) are a picture-cards control
 with no key of its own: `O.PresetCards{ label?, help?, presets = { { value,
 label, set = { [key] = value }, draw = fn(art, preset, values), help }, ... } }`.
 Picking a card puts every key any of the row's presets names back to its
@@ -9712,23 +9722,23 @@ while the settings are exactly its values, none while the look is the
 player's own; the first preset is the defaults (`set = {}`), so it also
 undoes the others. Its tooltip lists what it sets (`O.PresetSummary`: "Pin
 size 150%, Numbers 120%"). Its picture is drawn by the element's own look
-code with the preset's values (`O.WithSettings(values, fn)`: `Polestar.Get`
+code with the preset's values (`O.WithSettings(values, fn)`: `PolestarPlus.Get`
 answers them while fn runs; `O.PresetValues` gives a card's values over the
 row's defaults) and drawn again after every setting or theme change while
 it shows. A control's `watch = { [key] = true }` refreshes its widget when
 one of those settings changes. The tab last opened on each page is kept in
-`PolestarDB.optionsTab[<page key>]` (account-wide, not a setting: profiles
+`PolestarPlusDB.optionsTab[<page key>]` (account-wide, not a setting: profiles
 and resets leave it) and the page opens there again; a first visit lands on
 the lead tab.
 
 **Preview hotspots and lights.** A preview may make its parts lead to their
 settings: `f:Hot(region, key)` on its band (or `host:Hotspot(region, key)`,
-`Polestar.UI.Options.PreviewHotspot(frame, region, key)`) lays a button over
+`PolestarPlus.UI.Options.PreviewHotspot(frame, region, key)`) lays a button over
 `region`; under the cursor a 1px accent outline goes round it and the tooltip
 names the setting; a click opens its row (`O.Jump`, the tab on screen first)
 and lights it. The first preview with hotspots says "Click a part of the
 preview to find its settings" in its hint line until the first click
-(`PolestarDB.optionsPreviewHint`). The other way round, the pointer on a row
+(`PolestarPlusDB.optionsPreviewHint`). The other way round, the pointer on a row
 (or its extras or cog) lights every hotspot of that setting and every part a
 page lights for it, `f:Light(key, region, ...)`, an accent outline and a soft
 wash, until it leaves (`O.PreviewFocus` -> `P.Focus` -> `P.LightUp`); a light's
@@ -9753,7 +9763,7 @@ one exemption). The pointer on a row also calls the preview frame's optional
 `f:Focus(key)`, so a preview can show the part that setting draws (the Guide
 window page scrolls its cropped window there).
 
-Controls read and write `Polestar.Get/Set`; `disabled = function() return bool end` is optional;
+Controls read and write `PolestarPlus.Get/Set`; `disabled = function() return bool end` is optional;
 registered labels and help are searchable (below, "Settings search"). A `label` may be a function, asked
 when the control is drawn or searched (a name in the client's language that
 is not loaded at registration, `Names.Instance`). A toggle with `get()` and
@@ -9790,7 +9800,7 @@ gutter while the row is at its default (off it, the reset stands there), and
 its page's sidebar row carries one ring, no count, until the page is opened (a
 page with nothing new carries the changed dot instead, while one of its
 settings is off its default; never both):
-`PolestarDB.optionsSeen[page key]` keeps the newest `new` release seen there
+`PolestarPlusDB.optionsSeen[page key]` keeps the newest `new` release seen there
 (account-wide, not a setting, so profiles and resets leave it). A fresh install
 sees nothing new: core's `UI/OptionsLoader.lua` starts its record as
 `{ ["*"] = true }`, and the window's first opening takes that as the newest
@@ -9798,7 +9808,7 @@ sees nothing new: core's `UI/OptionsLoader.lua` starts its record as
 through the session the page is first opened in (they read the seen state as
 it was when the window first opened), and go the next.
 
-**The pinned preview** (`Polestar_Options/UI/Preview.lua`, `UI.Preview`). A
+**The pinned preview** (`PolestarPlus_Options/UI/Preview.lua`, `UI.Preview`). A
 tab's `preview(host)` is called the first time the tab shows, with a host
 frame in the shell's preview slot (`W.ShellPreview`, between the tab band and
 the scrolling rows); it returns a frame `f`, laid out across the whole main
@@ -9830,7 +9840,7 @@ parts), is placed at the k that fits, every part alike, never over 1, and
 the hint line says so ("Shown at 86% to fit"); else the hint line is the
 hotspots' one-time hint until the first click on a part; else there is
 none. No chrome: no "Preview" label, no Live mark, no backdrop to pick (the
-old pick, `PolestarDB.optionsBackdrop`, is cleared the first time the window
+old pick, `PolestarPlusDB.optionsBackdrop`, is cleared the first time the window
 opens); the slot's own hairline under it. `P.Snap(f, v)` puts a point on a
 whole physical pixel.
 
@@ -9949,7 +9959,7 @@ comma's part of its text) add up to 40. A filler word's match, and a pair
 with one in it, count a tenth: they tell settings apart, never outrank the
 words asked about ("the" in "Hide the arrow with the guide"), so results
 are ordered by the score less that tenth first. A setting on a page for
-all of Polestar (`general` in its spec: the Theme page) comes before a
+all of PolestarPlus (`general` in its spec: the Theme page) comes before a
 module's setting of the same label that the words asked about match alike
 (half a point), then the filler decides: "text size", or a German "Wo ist
 die Textgröße?", finds Theme's Text size before a toast's or a tracker's. A control
@@ -10059,7 +10069,7 @@ window's layout rules: a section has two rows or more, two halves of a row pair 
 on/off stands in its section's header, and a tab nearly empty folds into a neighbour (checked at defaults by
 `every_page_keeps_the_layout_rules_at_defaults`).
 
-A page is opened by its key (`/polestar options <key>`, `UI.ShowOptions(key)`,
+A page is opened by its key (`/polestarplus options <key>`, `UI.ShowOptions(key)`,
 `Options.Select`), not its title: the built-in pages give English keys
 (`guide`, `map`, `questing`, `discovery`, `qualityoflife`,
 `guidepacks`, `recorder`, `about`) so a translated title does not move them;
@@ -10092,7 +10102,7 @@ Questing, Discovery, Quality of Life), **Look**, **Setup** (Profiles,
 Integrations, Community guides, Gamepad) and **About** (Guiding Stars,
 Recorder, About); a page's `group` places it, else its order (20-29 Look,
 63-79 Setup, 80 on About, the rest Guiding). A folded group
-(`PolestarDB.optionsNav.folded`, per account) still shows the page on screen.
+(`PolestarPlusDB.optionsNav.folded`, per account) still shows the page on screen.
 A page row carries the count of its settings new to the player and a dot
 while one of its settings is off its default; the dots move as settings
 change, the sidebar redrawn only when one did.
@@ -10139,9 +10149,9 @@ opens beside the hub, which stays (`UI.ShowOptions` never hides it, and
 kept on the screen, so the guide window, arrow and minimap behind it stay in
 reach, and Move frames unlocks the frames with it open (the boxes on the
 DIALOG strata over it). Ways in: the hub rail's Options, a right-click on the
-game menu's Polestar button (a left click opens the hub), the minimap
-button's right-click menu (Settings), `/polestar options` or `/ps options`,
-the key binding, and the Blizzard Settings category. `/polestar ask
+game menu's PolestarPlus button (a left click opens the hub), the minimap
+button's right-click menu (Settings), `/polestarplus options` or `/ps options`,
+the key binding, and the Blizzard Settings category. `/polestarplus ask
 <question>` (`/ps ask` too; no slash commands with the gamepad interface)
 opens it with the question in the header's box (`UI.ShowOptions(section,
 ask)`, `O.Ask`): the box takes the keyboard and the dropdown opens on what
@@ -10332,10 +10342,10 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   nor held), gone at the item's count, after `Run.LOOT_SECONDS` (180) or at the next
   ENCOUNTER_START; `Run.Model()` is the `tracker` model (nil while no quest here is
   held and no loot reminder waits: no boss list, no tracker without quest information). The tracker floats
-  (`PolestarDungeonTracker`, `Maps.CompactFrame`, `UI.Trackers` kind `dungeon`) unless
+  (`PolestarPlusDungeonTracker`, `Maps.CompactFrame`, `UI.Trackers` kind `dungeon`) unless
   the guide window is shown, which takes it as the region `tracker` through
   `GF.RegionOverride` for every guide kind. Its parts `loot` and `quests`
-  are offered to `trackerPlace` (Atlas's cards: Polestar_Skins/Layouts/Atlas/AtlasDungeon.lua,
+  are offered to `trackerPlace` (Atlas's cards: PolestarPlus_Skins/Layouts/Atlas/AtlasDungeon.lua,
   handed Atlas's registry through `S.atlasParts`). A height change in a fight waits for
   its end. `UI.DungeonTracker.UseItem()` hands the run's quest item (a held quest's
   Codex `useItem` in the bags) to the quest item button (QoL/Buttons.lua), which then
@@ -10577,7 +10587,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   never stands for the quest; "This <quest> isn't in your quest log yet:
   the one you have is another quest of that name" while another quest of
   the guide by that name is in the log).
-- **Class quest heads-up** (`UI/ClassToast.lua`, `PolestarClassToast`): a
+- **Class quest heads-up** (`UI/ClassToast.lua`, `PolestarPlusClassToast`): a
   card that lives on the guide window: as wide as it, in its panel, border,
   fonts and buttons, the class colour only on the stripe, the icon ring and
   the small header. It slides up from behind the window's top edge (a fade
@@ -10602,7 +10612,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   it came from is kept in `classReturn`, and the finished guide offers
   "Close and return"), else "Show me" (Nav.SetTarget on the giver). "Later"
   and the close button dismiss. Chime with `ui.classCardSound`.
-  `/polestar classtoast [quest]` shows it again. `classrewards build` writes
+  `/polestarplus classtoast [quest]` shows it again. `classrewards build` writes
   `starts`: each rewarded chain's first quest with its givers, and for each
   race and side the start and giver it takes for the reward: a giver in the
   race's home (its starting zone or capital), else one in no race's home,
@@ -10657,7 +10667,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   have to load) or while another card is shown it waits for
   `PLAYER_REGEN_ENABLED` or `HEADS_UP_HIDDEN` (fired by `UI.ClassToast.Hide`);
   the waiting checks run in order until one shows a card.
-  `/polestar dungeontoast [dungeon]` shows it again ("Nothing to pick up" for
+  `/polestarplus dungeontoast [dungeon]` shows it again ("Nothing to pick up" for
   a dungeon with no quest to take now).
 - **Class spells** (`QoL/Spells.lua`, the cards in `UI/SpellCards.lua` on
   `UI.ClassToast.ShowCard`; Options > Quality of Life > Leveling > Trainers,
@@ -10708,8 +10718,8 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   and counted. "Forget kept ranks" lists the kept ones again. Both cards wait
   for another heads-up on the card (`HEADS_UP_HIDDEN`).
 - **Update notices** (`Core/Update.lua`, `UI/UpdateCard.lua`). What is known
-  of a newer release, most trusted first: Polestar Client's
-  `PolestarClientInfo` (the Polestar folder's `ClientInfo.lua`, shipped as
+  of a newer release, most trusted first: PolestarPlus Client's
+  `PolestarPlusClientInfo` (the PolestarPlus folder's `ClientInfo.lua`, shipped as
   `nil`; docs/RECORDING.md "Client info": `latest`, `released`, `checked`,
   `releases`); a party member's version (Party.lua's hello, `1P|` and `2U|`), a
   guild member's (the guild hello below) or a stranger's (the version probe
@@ -10723,11 +10733,11 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   Client check of the last 7 days vouching for this build, one first run 21
   days ago or more (`update.since`) is "old".
   The card is the class quest heads-up's (`UI.ClassToast.ShowCard`, the
-  model's `later = { label, run }` renaming Later): "POLESTAR UPDATE",
-  "Polestar 0.3.7 is out", "You're on 0.3.6." (two or more behind: "You're
+  model's `later = { label, run }` renaming Later): "POLESTARPLUS UPDATE",
+  "PolestarPlus 0.3.7 is out", "You're on 0.3.6." (two or more behind: "You're
   on 0.3.5, 2 updates behind: fixes for the quests and arrow issues players
   report are in the newer versions."), how to update (with `ClientInfo.lua`
-  present: Polestar Client can do it), **What's new** (the release's GitHub
+  present: PolestarPlus Client can do it), **What's new** (the release's GitHub
   page in the copy window; the game's own notes are this build's) and **Got
   it** (`update.snooze`, 24 h). It shows at every login, 10 s in, while a
   newer release is known, or once one becomes known later in the session
@@ -10738,22 +10748,22 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   `update.card` (Options > About, under Install; on by default) turns it off,
   except two or more behind: then it shows at most once a day
   (`update.shownAt`). The guide window's last banner (`update`, shown with
-  no guide open too): "Polestar 0.3.7 is out: you're on 0.3.6." with
+  no guide open too): "PolestarPlus 0.3.7 is out: you're on 0.3.6." with
   **Update** (the card, at any time), closable for the session one behind,
   never two or more behind, when `update.card` is off hidden only one
-  behind; the old build's "This Polestar is 3 weeks old: updates come often,
+  behind; the old build's "This PolestarPlus is 3 weeks old: updates come often,
   check for a newer one." with **How to update** (the card's how-to),
   closable, off with `update.card`. The report window (UI/Report.lua) opens
-  with "You're on an old Polestar (0.3.6): please update first, your problem
+  with "You're on an old PolestarPlus (0.3.6): please update first, your problem
   may already be fixed." and its version line reads "0.3.6 Beta (outdated:
-  latest 0.3.7)" while a newer release is known. `/polestar update` shows
+  latest 0.3.7)" while a newer release is known. `/polestarplus update` shows
   the card. The guild hello: in a guild, with `party.share` on, a release
   build sends `1H|<version>` on the GUILD addon channel (Party's prefix;
   Party.lua reads only PARTY) 20 s after login, at most every 30 min
   (`update.helloAt`); a member on a newer release answers `1Y|<version>`
   after 2-12 s unless an answer with that version or newer came first, at
   most every 5 min (`update.replyAt`). Only the version goes out.
-  The version probe (no addon can tell another runs Polestar without
+  The version probe (no addon can tell another runs PolestarPlus without
   asking): on `PLAYER_TARGET_CHANGED` and `UPDATE_MOUSEOVER_UNIT` (never
   nameplates, which flood in crowds), a player (`UnitIsPlayer`, not you) of
   your faction, not in your party, raid or guild, whose name and GUID are not
@@ -10763,7 +10773,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   `C_ChatInfo.RequestCanLocalWhisperTarget(guid)` first where the client has
   it, and only on `CAN_LOCAL_WHISPER_TARGET_RESPONSE` status 0 (CanWhisper,
   so no "not found" line shows) the addon whisper `PSV1?<version>` on the
-  `Polestar` prefix (unique among Forever's addons), to the unit's own name
+  `PolestarPlus` prefix (unique among Forever's addons), to the unit's own name
   as the game's Whisper builds it (`Compat.UnitFullName`: "Ana Smith" with
   the client's `CHARACTERNAME_SURNAME_SEPARATOR`; `RegionalUniqueNamesEnabled()`
   is not read, as other addons found it off on Forever). Its own handler
@@ -10777,7 +10787,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   the last 60 s, once (the entry goes with the answer). A newer release
   heard this way is kept per player (`update.heard`) and told as a peer's
   version (`NotePeer`) only once two different players answered with newer
-  releases: the lower of the two highest. Older Polestars don't answer
+  releases: the lower of the two highest. Older PolestarPlus don't answer
   whispers, so silence means nothing. Limits: one probe per player per 7 days
   (`update.probed`, 300 players, the oldest dropped), one per 30 s, 10 a
   session. Once those are spent or a newer release is known, the target and
@@ -10787,9 +10797,9 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   lockdown, an offline target, a trial account) is skipped quietly and not
   retried. Off, no probes and no answers: `party.share` off, `update.probe`
   off (on by default; Options > Questing > Quests > Group, under sharing), a
-  build that isn't a release, or Polestar Client's kill switch
-  (`PolestarClientInfo.probe = false`, written when the newest release's
-  notes carry `<!-- polestar: probe off -->`). No SAY, YELL or CHANNEL addon
+  build that isn't a release, or PolestarPlus Client's kill switch
+  (`PolestarPlusClientInfo.probe = false`, written when the newest release's
+  notes carry `<!-- polestarplus: probe off -->`). No SAY, YELL or CHANNEL addon
   messages: Forever's Mainline client refuses the first two and a custom
   channel shows in the channel list.
   `CHAT_MSG_ADDON` is registered for the guild in a guild and for whispers
@@ -10822,14 +10832,14 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   A section registered with `foot = true` sits at the rail's foot, above
   Options, instead of among the sections (`P.FootItems(onOptions)`: Options,
   then each foot section, from the bottom up).
-- **Free mode** (`UI/FreeMode.lua` the door, `Polestar_FreeMode/Page.lua` the
+- **Free mode** (`UI/FreeMode.lua` the door, `PolestarPlus_FreeMode/Page.lua` the
   page; order 15, right under Guides). See "Free mode".
 - **Import** is no section of the hub (it was a foot section until 0.4.4). Its
   code (`UI/Import.lua`, `UI.Import`) is built into Settings > Community guides
   (`UI/Packs.lua`: `UI.Import.Build(view)` once, `UI.Import.Layout(x, y,
   width)` with each layout of the page, `UI.Import.onChange` for the page to lay
   out again), as the section "Import a guide" between the installed community
-  addons and the suggestions. `/polestar import`, `SHOW_IMPORT`, `UI.Import.Show()`,
+  addons and the suggestions. `/polestarplus import`, `SHOW_IMPORT`, `UI.Import.Show()`,
   Home's "Import a guide" button and the guide list's last row, "+ Import a
   guide" (under the Community guides heading, which now always shows; not a
   category: `P.categories` leaves it out), open that page scrolled to it. The
@@ -10886,9 +10896,9 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   Its search also lists Codex matches under the guides (`UI.LookupRows`,
   `UI.LookupCount`, `UI.LookupTotal` from `UI/Lookup.lua`): an "In the
   Codex" folder with up to three per kind and a "Look up everything" line;
-  picking one opens the Lookup section at it. The round Polestar button
+  picking one opens the Lookup section at it. The round PolestarPlus button
   in the quest details header opens the shared quest menu and follows
-  Polestar's visibility setting.
+  PolestarPlus's visibility setting.
 - **Lookup** (`UI/Lookup.lua`, the hub section "Lookup", order 20;
   `UI.ShowLookup({ query, kind, id })` and `SHOW_LOOKUP(query, kind, id)` open
   the hub at it). Search only, never browsing: the hub's search box drives it
@@ -10919,7 +10929,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   (`Search.Status`) it says what is missing and still searches guides.
   Up/Down walk the results, Enter acts, Escape closes the hub.
 - **Dungeons** (`UI/Dungeons.lua`, the hub section "Dungeons", order 30;
-  `SHOW_DUNGEON(key)` from `Polestar.Dungeons.Open(key)` opens the hub at a
+  `SHOW_DUNGEON(key)` from `PolestarPlus.Dungeons.Open(key)` opens the hub at a
   page, nil at Home). A dungeon quest journal: dungeons grouped by level, a
   page per dungeon (`docs/DESIGN.md`, "Intent"). Sidebar (`nav`): For your
   level, All dungeons, 10–20 … 50–60, Raids, with counts; the faction filter
@@ -11036,15 +11046,15 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   pack (`pack:<id>`, "<title> · <author>"), its guides grouped as ours are.
   Pack guides carry their pack's title in rows and results; the details pane
   has a credits line for every guide ("By <author> · <pack title> <version> ·
-  <licence>", plus the pack's `source`; ours "By Polestar"). The empty states
-  name both Polestar Guides and community addons.
-- **Community guides page** (`UI/Packs.lua`, Options order 70, `/polestar
+  <licence>", plus the pack's `source`; ours "By PolestarPlus"). The empty states
+  name both PolestarPlus Guides and community addons.
+- **Community guides page** (`UI/Packs.lua`, Options order 70, `/polestarplus
   packs`): one row per `Guides.Packs()` record: title, credits, guide count,
   website as a `W.Link` (the address without its scheme; the click opens
   `UI.ShowCopy("<title> website", <address>)`), source, and a `W.Switch` (`Guides.SetPackShown`) or
   the status text ("turned off in the AddOns list" with **Enable and reload**,
-  "not loaded[: <reason>]", "needs Polestar <v> or newer" (or "needs a newer
-  Polestar"), "broken: registered
+  "not loaded[: <reason>]", "needs PolestarPlus <v> or newer" (or "needs a newer
+  PolestarPlus"), "broken: registered
   no guides", "refused: <reason>"); with problems a warning chip, **Show**
   (the list) and **Copy report** (`P.Report`: pack, versions, client build,
   every problem). Then **Suggest guides from** (`behavior.suggestFrom`,
@@ -11052,9 +11062,9 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   `W.Link` to docs/GUIDE_PACKS.md opening `UI.ShowCopy("Community guides,
   explained", <address>)` (`ns.DocsURL()` with `GUIDE_PACKS.md` for
   `PACKS.md`: the TOC's `X-Website` + `/blob/HEAD/docs/GUIDE_PACKS.md`, else
-  "docs/GUIDE_PACKS.md in Polestar's source"). While `Guides.ProblemCount() > 0` the page's sidebar row carries
+  "docs/GUIDE_PACKS.md in PolestarPlus's source"). While `Guides.ProblemCount() > 0` the page's sidebar row carries
   the warning dot (a page spec's `dot`). Nothing goes to chat.
-- **Install** (`UI/Welcome.lua`, frame `PolestarWelcome`, `SHOW_WELCOME`; the
+- **Install** (`UI/Welcome.lua`, frame `PolestarPlusWelcome`, `SHOW_WELCOME`; the
   welcome it grew out of keeps its names in code and saved flags): centred,
   600 wide, up to six pages each under its own night hero, the gold rim
   (`W.Rim`) on top, with Skip install (Back on the last page), "Install ·
@@ -11065,7 +11075,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   on "Skip install keeps these as they are", and Skip install (the ✕,
   Escape) leaves every setting as it is. The pages: Hello, <name> (the
   suggested guide's zone painting engraved faintly into the night; what
-  Polestar does, then three cards with miniatures built from frames: a goal
+  PolestarPlus does, then three cards with miniatures built from frames: a goal
   row of the suggested guide, the gold dart going to its first walk's place,
   the library's Leveling, Professions and Reputation counts; a line on what
   the next pages do); Questing (quest automation as one switch for
@@ -11103,7 +11113,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   the last page (the guide `Guides.Suggest()` picks on its zone painting,
   with its level range and pitch; You're all set, with no reload, and what
   Start guide does or that the guide is open; Change it later, Settings and
-  its search, `/polestar install`, with a Settings link; the beta note while
+  its search, `/polestarplus install`, with a Settings link; the beta note while
   `ns.routesBeta`; the Recorder pointed to with a link to its settings page,
   never switched on; the Discord invite as a link to the copy window;
   community guides with a Browse guides link to the guide menu; then Finish,
@@ -11113,12 +11123,12 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   right-click or the gamepad's Y puts the default back. The window takes its
   tallest page's height; a shorter page's body is centred in the room under
   its hero; taller than the screen less 24px all round, it scales itself
-  down to fit. In the game's looks the title bar reads "Polestar Install"
+  down to fit. In the game's looks the title bar reads "PolestarPlus Install"
   and the frame's own close button stands in for the ✕. Enter takes Next (Finish on the last page), Backspace goes
   back, every other key goes on to the game (Escape closes it through the
   game's close of special windows); LB / RB turn the pages. Once per new
-  character (`PolestarCharDB.welcomeSeen`: 0 for a character with no saved
-  `PolestarCharDB` as Polestar loaded, `ns.IsNewCharacter()`; set seen
+  character (`PolestarPlusCharDB.welcomeSeen`: 0 for a character with no saved
+  `PolestarPlusCharDB` as PolestarPlus loaded, `ns.IsNewCharacter()`; set seen
   silently for one with saved data and no flag), 2 s after login, never in
   combat (a fight that starts with it up sends it aside, unmarked, until the
   fight is over), during a cinematic or over the route choice; a due
@@ -11126,21 +11136,21 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   opened is marked on the character as it opens (a /reload or logout with
   it up does not repeat it); one the intro cinematic closes comes back on
   its page when the cinematic ends. Every page is in it only while the
-  account has not had its Install (`PolestarDB.welcomeSeen`); a later
+  account has not had its Install (`PolestarPlusDB.welcomeSeen`); a later
   character gets the welcome, the choices that are its own (the stat
   weights, kept per class) and the last page. The page set is fixed when a
   showing starts. Any close marks the account (and the character). About's
   Install tile, the settings search's Install result (About, "install", "setup", "wizard", "first
-  run") and `/polestar install` (`/polestar welcome` too) open it with every
+  run") and `/polestarplus install` (`/polestarplus welcome` too) open it with every
   page.
-- **What's new** (`UI/WhatsNew.lua`, frame `PolestarWhatsNew`, `SHOW_WHATSNEW`):
+- **What's new** (`UI/WhatsNew.lua`, frame `PolestarPlusWhatsNew`, `SHOW_WHATSNEW`):
   the welcome's look from its building blocks (`UI.Welcome.Kit`): 600 wide,
-  centred, a compact night hero with "What's new in Polestar <version>", the
+  centred, a compact night hero with "What's new in PolestarPlus <version>", the
   newest entry of `NOTES` as note rows (glyph, heading, line under a
   hairline), and a footer with "Full notes: polestar.guide" (text), "Open the
   guide list" (the guide list's home view, with Suggested for you) and "Got
   it". Once per account on the first login after an update
-  (`PolestarDB.whatsNewSeen` differs from the newest notes' version; missing
+  (`PolestarPlusDB.whatsNewSeen` differs from the newest notes' version; missing
   on an account from before the window), 3 s after login, marked as it
   opens; never on a fresh install, in combat, during a cinematic, in an
   instance or battleground, over the route choice, or while the welcome is
@@ -11151,15 +11161,15 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   settings on that row, scrolled to and lit (`UI.ShowSetting(key)`, core's
   door in `UI/OptionsLoader.lua`: `O.JumpTo`, after the fight when asked in
   one before the settings have loaded). A note with no setting stays text.
-  About's "What's new" and `/polestar whatsnew` open it again.
-- **Copy window** (`UI/Copy.lua`, frame `PolestarCopy`, `UI.ShowCopy(title,
+  About's "What's new" and `/polestarplus whatsnew` open it again.
+- **Copy window** (`UI/Copy.lua`, frame `PolestarPlusCopy`, `UI.ShowCopy(title,
   text)` or `SHOW_COPY`): a small window with the band, a title, a read-only
   `W.CopyBox` holding the text, selected and focused, and how to copy it; ✕
-  and Escape close it. `/polestar where` uses it. `opts` (`UI.ShowCopy(title,
+  and Escape close it. `/polestarplus where` uses it. `opts` (`UI.ShowCopy(title,
   text, opts)`): `icon` and `iconColor` put a mark before the title, `hint`
-  replaces the line above the box; the Polestar Discord's invite
+  replaces the line above the box; the PolestarPlus Discord's invite
   (`UI.ShowDiscord`) comes with Discord's mark.
-- **Command box** (`UI/CommandBox.lua`, frame `PolestarCommandBox`,
+- **Command box** (`UI/CommandBox.lua`, frame `PolestarPlusCommandBox`,
   `UI.ShowCommandBox(text)` or `SHOW_COMMAND_BOX`): the window of the
   gamepad interface's "Run a command" (see [Gamepad interface](#gamepad-interface)): a
   small window on the copy window's look with a hint, an edit box in the
@@ -11167,11 +11177,11 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   begins, from `ns.CommandNames`, or an unknown command in the danger
   colour) and a Run button; ✕, Escape and B close it. `CommandBox.Parse`,
   `.Known` and `.Run` take a typed line (`next`, `/ps options`, `/way 52 40`,
-  `/psrec on`) to `Polestar.RunCommand` or `PolestarRecorder_Command`.
-- **Reporting a problem** (`UI/Report.lua`, frame `PolestarReport`,
+  `/psrec on`) to `PolestarPlus.RunCommand` or `PolestarPlusRecorder_Command`.
+- **Reporting a problem** (`UI/Report.lua`, frame `PolestarPlusReport`,
   `UI.ShowReport()` or `SHOW_REPORT`): the guide window's bug (in the
   navigator while a guide is open), its menu's "Report a problem" and
-  `/polestar report` open it on the step on screen. The player types what
+  `/polestarplus report` open it on the step on screen. The player types what
   went wrong (`UI.Report.DESC_MAX`, 1000 letters, in a box that grows from
   three lines to seven, then scrolls); the report is `UI.Report.Text(description,
   details, spot)`: their words after "**What went wrong:**", then as bold
@@ -11179,7 +11189,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   the other addons that are loaded, names only, quest, map and guide addons
   first, then A to Z ("**Addons:**", left out when there are none), then
   `UI.Report.Details()` in a code block, one fact a line, taken when the
-  window opens: Polestar's version and stage, the client build and locale;
+  window opens: PolestarPlus's version and stage, the client build and locale;
   race, class, level (XP %) and faction (never the name or realm); the guide
   (title, id, pack and version); "Step n of N: title", with "the guide is at
   step m" while another step is looked at, or "skipped"; each goal (the first
@@ -11206,13 +11216,13 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   detour too) and why it does not show (out of radius, out of the way,
   turned away by the walk, quiet, in combat, an instance, a flight, an
   escort, no candidates, off); other packs that are on; the errors
-  (`Polestar.Errors()`, plus with !BugGrabber its errors this session in
-  Polestar's files, `BugGrabber:GetDB()`) by their path from the AddOns
-  folder, and the calls the game blocked (`Polestar.Blocked()`) as "blocked
+  (`PolestarPlus.Errors()`, plus with !BugGrabber its errors this session in
+  PolestarPlus's files, `BugGrabber:GetDB()`) by their path from the AddOns
+  folder, and the calls the game blocked (`PolestarPlus.Blocked()`) as "blocked
   in <addon>: <function> (<time>)": the newest three of both together, by
   `seq` (!BugGrabber's count as the newest), each counted; the quest log;
   and the Settings section, the settings changed from their defaults ("Caught
-  errors and the Polestar Discord" above). Above the code
+  errors and the PolestarPlus Discord" above). Above the code
   block, under the player's words, bold lines for the right spot when one
   is marked and the other addons that are loaded (quest, map and guide
   addons first, then A to Z). Every line is cut at 100 bytes, and when the
@@ -11228,7 +11238,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   Discord bot (`tools/discord-bot`) takes the code block for the details
   and everything above it, the bold lines included, as the description it
   quotes in the issue.
-  "Mark the right spot" hides the window behind a bar (`PolestarMark`) while
+  "Mark the right spot" hides the window behind a bar (`PolestarPlusMark`) while
   the player walks to where the step should have sent them; "Mark here"
   keeps `ns.WhereLines()` as the right spot, and "Clear mark" takes it out.
   Under it, the way to send the report: Discord's mark, "Report it on
@@ -11238,9 +11248,9 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   saying the report's settings are settings alone (a view of the report that
   scrolls, as tall as the window has room for inside a 720-unit screen,
   #1753), and "Get the invite", which
-  opens the invite (`Polestar.DiscordURL`) in the copy window. Last, for a
+  opens the invite (`PolestarPlus.DiscordURL`) in the copy window. Last, for a
   player with a GitHub account, "Open on GitHub" opens in the copy window a
-  link to a new issue on Polestar's GitHub,
+  link to a new issue on PolestarPlus's GitHub,
   `UI.Report.IssueURL(description, details, spot)`, whose query fills the
   issue form's fields by their ids: a "Wrong step" issue (`wrong-step.yml`:
   title, guide, step, character, the right spot, the report) when the
@@ -11266,7 +11276,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
   is reopened on the same step. The hub's and the settings' sidebars carry
   the Discord's mark at the end of the version line
   (`UI.Report.SidebarLink(shell)`), which opens the invite like
-  `/polestar discord` (`UI.ShowDiscord`, `SHOW_DISCORD`).
+  `/polestarplus discord` (`UI.ShowDiscord`, `SHOW_DISCORD`).
 - **Per-character UI state** in `CharState().ui`: `recentGuides` (ids, newest
   first, at most 10), `favoriteGuides` (id -> true), `pickerSelected` (id).
 
@@ -11276,7 +11286,7 @@ Reading flow: `docs/DESIGN.md` ("Intent" and "The Guide Window").
 guide window, in place of the step card, the "Then:" lines and the journey,
 in every look and in compact mode. A click on the step number opens it
 (`StepList.Toggle`); a second click, a click on a card or Escape
-(`PolestarStepList` in `UISpecialFrames`) closes it. A hide the layout did
+(`PolestarPlusStepList` in `UISpecialFrames`) closes it. A hide the layout did
 not ask for (Escape) closes it; a hide of the whole window (Alt-Z, combat)
 does not: the list hides its own frame too, so the next Escape is not spent
 on it, and comes back with the window. Under the gamepad UI Escape does not
@@ -11421,15 +11431,15 @@ own rules don't hide it now (`GuideFrame.RulesHide`): a fight with
 `ui.combat` "hide", or a dungeon, raid, battleground or arena with
 `ui.instance` "hide" (the default) until the player opens the window there
 (`GuideFrame.ToggleInside`: Guide window in the minimap button's menu, the
-key binding, `/polestar`).
+key binding, `/polestarplus`).
 Each call fires `GUIDE_VISIBILITY`.
 
 - The floating button (`UI/Launcher.lua`, `ui.launcher`, off by default;
   Options, Guide, Window, Show and hide, beside the minimap button's own
-  toggle; its look on Settings > Buttons): a `PolestarLauncher` on `UIParent` in the minimap button's
-  look, and works as it does: click hides or shows all of Polestar
-  (`Polestar.ToggleHidden`, dimmed while hidden), right-click opens `Maps.ShowMenu`, a drag
-  (`ns.DragWindow`, Core/Init.lua, as every Polestar window and the HUD's
+  toggle; its look on Settings > Buttons): a `PolestarPlusLauncher` on `UIParent` in the minimap button's
+  look, and works as it does: click hides or shows all of PolestarPlus
+  (`PolestarPlus.ToggleHidden`, dimmed while hidden), right-click opens `Maps.ShowMenu`, a drag
+  (`ns.DragWindow`, Core/Init.lua, as every PolestarPlus window and the HUD's
   frames: it follows the pointer from the first pixel, and the release's
   click after a move does nothing; with `ui.lockHud` only a Shift-drag,
   `ns.DragLocked`) saves
@@ -11442,8 +11452,8 @@ Each call fires `GUIDE_VISIBILITY`.
   (`logo`, or the `emblem` glyph in the accent or white) and `ui.launcherBack`
   (the disc), painted by `Launcher.Paint` on the face `Launcher.Face` builds,
   which the Buttons page's preview draws on a plain button of its own.
-- Unlock mode (`Polestar_Options/UI/Movers.lua`, `ns.Movers`; `/polestar
-  unlock`, again or `/polestar lock` to lock, Options, Guide, Window,
+- Unlock mode (`PolestarPlus_Options/UI/Movers.lua`, `ns.Movers`; `/polestarplus
+  unlock`, again or `/polestarplus lock` to lock, Options, Guide, Window,
   Position, Move frames): a dim box with an accent hairline, the frame's name
   and its size over every registered frame whose feature is on, hidden ones
   at their default size. The mode is the settings' addon's: core keeps its
@@ -11479,7 +11489,7 @@ Each call fires `GUIDE_VISIBILITY`.
   Exit and Save and exit; holding Shift fades it (and the panel under it)
   away so a frame under it can be grabbed (`MODIFIER_STATE_CHANGED`, not
   while a field is typed in), and the first unlock on the account explains
-  the mode in a callout under it (`W.Callout`, `PolestarDB.moversHint`). An unlock is a session: where each frame stood as
+  the mode in a callout under it (`W.Callout`, `PolestarPlusDB.moversHint`). An unlock is a session: where each frame stood as
   it began is kept (`keys`: the settings `set` writes, as stored, nil at the
   default; else `save`/`restore`, the quest buttons' character spot; else
   `get`'s point). `Movers.Revert()` puts back what moved without leaving,
@@ -11490,18 +11500,18 @@ Each call fires `GUIDE_VISIBILITY`.
   (`PLAYER_REGEN_DISABLED`: the boxes go, `Movers.IsSuspended()`) and the
   fight's end brings it back as it was; it will not open in one. Nothing
   exists before the first unlock, and only a drag runs `OnUpdate`.
-- The instance hint: the first time on the account (`PolestarDB.instanceHint`)
-  the window hides itself on the way into an instance (not while Polestar is
-  hidden, see "Hiding Polestar": the hint waits), `Nav.alerts.ShowNotice`
-  puts "Polestar is hidden here" at the top of the screen for 12 s with
-  `GuideFrame.HowToShow()`: the toggle's key (`GetBindingKey("POLESTAR_TOGGLE")`,
+- The instance hint: the first time on the account (`PolestarPlusDB.instanceHint`)
+  the window hides itself on the way into an instance (not while PolestarPlus is
+  hidden, see "Hiding PolestarPlus": the hint waits), `Nav.alerts.ShowNotice`
+  puts "PolestarPlus is hidden here" at the top of the screen for 12 s with
+  `GuideFrame.HowToShow()`: the toggle's key (`GetBindingKey("POLESTARPLUS_TOGGLE")`,
   named by `GetBindingText`) when bound, and Guide window in the minimap
-  button's menu when the button is on, else `/polestar` (never with the
+  button's menu when the button is on, else `/polestarplus` (never with the
   gamepad interface). One chat line repeats
   it with where the setting is. `GUIDE_SHOWN` true takes the notice down.
   Accounts told by the older chat-only line (`instanceHideTold`, cleared now)
   see the notice once.
-- `Nav/Alerts.lua`'s banner (`PolestarAlert`) carries both the transport
+- `Nav/Alerts.lua`'s banner (`PolestarPlusAlert`) carries both the transport
   countdown (`ShowBanner`) and these notices (`ShowNotice`, `HideNotice`): a
   notice wears the emblem in an accent ring, its line wraps to three lines
   and the banner grows by the extra lines; no linger after its time.
@@ -11528,7 +11538,7 @@ none) and `speed` (`UI.Toasts.Enter`/`Leave`), plus each one's time on
 screen (`rares.toastSeconds`, `toasts.transport.linger`,
 `toasts.headsup.seconds` 0 = until answered).
 `toasts.stack` lines the three top-of-screen alerts up from the
-`PolestarToastLine` anchor (`toasts.stackPoint`, a mover), `growth` down or
+`PolestarPlusToastLine` anchor (`toasts.stackPoint`, a mover), `growth` down or
 up, `spacing` apart, at most `max` (the oldest goes through its own hide).
 The trackers do the same through `UI.Trackers.Attach` (`trackers.<kind>.*`:
 `flight`, `instances`, `party` with `scale`, `width`, `alpha`, type sizes,
@@ -11547,19 +11557,19 @@ Tests: `ui-look-toasts.rs`.
 ### Gamepad (`UI/Gamepad.lua`, `UI/GamepadGuide.lua`)
 
 Ported from Ding! by Yendi (@moust4ki), GPL-3.0, and rebuilt on the Theme.
-No Polestar window takes a button from the game while it is merely shown:
+No PolestarPlus window takes a button from the game while it is merely shown:
 a window holds the gamepad only while it is the newest one open on screen
-(a window shown under a hidden Polestar takes nothing until Polestar shows), out of
+(a window shown under a hidden PolestarPlus takes nothing until PolestarPlus shows), out of
 combat, with a gamepad active (the game's gamepad interface, or
 `gamepad.withMouse` on with the keyboard and mouse) and `gamepad.navigate` on (focus mode needs
 only a gamepad), through a frame that reads the buttons first
-(`PolestarPadInput`, `OnGamePadButtonDown`), so neither the game's gamepad
+(`PolestarPlusPadInput`, `OnGamePadButtonDown`), so neither the game's gamepad
 interface nor another addon's overrides (Easy Controller, ConsolePort) go
 before it; any other button goes on to the game. With the keyboard and
 mouse interface, temporary override bindings (`SetOverrideBindingClick` on
-the hidden buttons `PolestarPad<KEY>`) sit under the frame for a client where
+the hidden buttons `PolestarPlusPad<KEY>`) sit under the frame for a client where
 the frame gets nothing. With Forever's gamepad interface on
-(`Polestar.GamepadUI()`, see [Gamepad interface](#gamepad-interface)) none
+(`PolestarPlus.GamepadUI()`, see [Gamepad interface](#gamepad-interface)) none
 is set: the game's own bindings on those buttons stay as its binding stack
 left them, and the frame alone reads the window's buttons. Both are cleared
 when the window closes. At `PLAYER_REGEN_DISABLED` (before the lockdown:
@@ -11569,19 +11579,19 @@ cannot leave the frame shown or a binding set for the fight; until
 `PLAYER_REGEN_ENABLED` no window takes the gamepad, then the newest open one
 takes it again. A button already down when a window takes the gamepad stays
 the game's until released (`G.heldKeys`); a press that opened the window
-stays Polestar's.
+stays PolestarPlus's.
 
 A window that shows by itself waits to be asked: the welcome at login (or
 back after a fight or the route choice) and the route choice the engine
-offers (`spec.unasked()`) take no button, unless a Polestar window held the
-gamepad as they came. The focus binding (`POLESTAR_FOCUS`) gives the newest
+offers (`spec.unasked()`) take no button, unless a PolestarPlus window held the
+gamepad as they came. The focus binding (`POLESTARPLUS_FOCUS`) gives the newest
 waiting window the gamepad (`G.TakeWaiting`) before it starts focus mode,
 and the waiting window's hint bar shows that binding's button when it has
 one. Opened by the player (a binding, a chord, a click, A in another
 window), every window takes the gamepad at once.
 
 ```lua
-Polestar.Gamepad.Register(frame, spec)  -- navigation while `frame` is shown (the contract every window uses)
+PolestarPlus.Gamepad.Register(frame, spec)  -- navigation while `frame` is shown (the contract every window uses)
 -- spec = { unasked = fn -> bool (this showing came by itself: wait for the focus binding),
 --          rows = fn -> { widget, ... } (default G.Collect(frame): every shown, enabled, clickable
 --          widget, the outermost one), initial = fn(rows) -> index, back = fn (B, Start; default Hide),
@@ -11590,16 +11600,16 @@ Polestar.Gamepad.Register(frame, spec)  -- navigation while `frame` is shown (th
 --          key = fn(key, w, isRepeat) -> handled, onFocus = fn(w),
 --          close = button | false (where B's chip sits; default frame.Close),
 --          actionLabel / xLabel / resetLabel = fn(w) -> text, backLabel, tabsLabel = text }
-Polestar.Gamepad.IsActive() -> bool        -- Polestar.GamepadUI(); with the keyboard and mouse only with gamepad.withMouse on (off by default) and C_GamePad / GamePadEnable with a device plugged in
-Polestar.Gamepad.Style() -> "xbox" | "playstation"  -- gamepad.glyphs, "auto" reads C_GamePad's labelStyle ("Shapes")
-Polestar.Gamepad.ButtonName(button), KeyName(key) -> text   -- "A" / "Cross", "LT + A", "LB + D-pad up", "Ctrl + N"
-Polestar.Gamepad.Glyph(parent[, name]) -> frame             -- frame:SetKeys(key or { button, ... }) -> width
-Polestar.Gamepad.BindingKeys(action), ShownKeys(action[, pad]), KeyText(action), Bind(action, key), Unbind(action[, pad])
-Polestar.Gamepad.WhoUses(action, key) -> { kind = "binding"|"addon"|"gamepad", name, action } | nil
-Polestar.Gamepad.Capture(opts)                              -- a key, a button or a chord for a binding row
-Polestar.Gamepad.StartFocus(), StopFocus(), ToggleFocus(), IsFocusing()   -- the guide window's focus mode
-Polestar.Gamepad.TakeWaiting() -> bool                      -- the newest window waiting to be asked takes the gamepad
-Polestar.Gamepad.HasWindow() -> bool                        -- a Polestar window holds the gamepad (for other gamepad addons)
+PolestarPlus.Gamepad.IsActive() -> bool        -- PolestarPlus.GamepadUI(); with the keyboard and mouse only with gamepad.withMouse on (off by default) and C_GamePad / GamePadEnable with a device plugged in
+PolestarPlus.Gamepad.Style() -> "xbox" | "playstation"  -- gamepad.glyphs, "auto" reads C_GamePad's labelStyle ("Shapes")
+PolestarPlus.Gamepad.ButtonName(button), KeyName(key) -> text   -- "A" / "Cross", "LT + A", "LB + D-pad up", "Ctrl + N"
+PolestarPlus.Gamepad.Glyph(parent[, name]) -> frame             -- frame:SetKeys(key or { button, ... }) -> width
+PolestarPlus.Gamepad.BindingKeys(action), ShownKeys(action[, pad]), KeyText(action), Bind(action, key), Unbind(action[, pad])
+PolestarPlus.Gamepad.WhoUses(action, key) -> { kind = "binding"|"addon"|"gamepad", name, action } | nil
+PolestarPlus.Gamepad.Capture(opts)                              -- a key, a button or a chord for a binding row
+PolestarPlus.Gamepad.StartFocus(), StopFocus(), ToggleFocus(), IsFocusing()   -- the guide window's focus mode
+PolestarPlus.Gamepad.TakeWaiting() -> bool                      -- the newest window waiting to be asked takes the gamepad
+PolestarPlus.Gamepad.HasWindow() -> bool                        -- a PolestarPlus window holds the gamepad (for other gamepad addons)
 ```
 
 - **Navigation.** Where widgets have places (a client; the test and preview
@@ -11612,14 +11622,14 @@ Polestar.Gamepad.HasWindow() -> bool                        -- a Polestar window
   shows); LB / RB start the new page on it again. Registered: the options
   (LB / RB: `Options.StepTab`, every page's tabs in order), the hub (LB / RB:
   `Picker.StepSection`, the rail's sections; X loads the focused guide), the
-  shared menu (`PolestarMenu`, B closes it and the window under it has the
+  shared menu (`PolestarPlusMenu`, B closes it and the window under it has the
   gamepad back where it was), the welcome (LB / RB its pages), the route
   choice, the report and copy windows.
-- **The look** (docs/DESIGN.md, "Gamepad"): one focus ring (`PolestarPadRing`,
+- **The look** (docs/DESIGN.md, "Gamepad"): one focus ring (`PolestarPlusPadRing`,
   the focused widget's child: the hover wash under a 2px accent ring at 90%),
-  one hint bar under the window holding the gamepad (`PolestarPadHints`, the
+  one hint bar under the window holding the gamepad (`PolestarPlusPadHints`, the
   panel skin, clamped to the screen, wrapping to the window's width, 300 at
-  least) and one B chip left of its close button (`PolestarPadBadge`; the
+  least) and one B chip left of its close button (`PolestarPlusPadBadge`; the
   bar then leaves B out: each action shown once). The bar lists the D-pad,
   what A, X and Y do on the focused widget, LB / RB and B. `gamepad.hints`
   turns the bar and the chip off. Without a gamepad none of it exists.
@@ -11628,38 +11638,38 @@ Polestar.Gamepad.HasWindow() -> bool                        -- a Polestar window
   `pad-triangle` in `Media/UI`) and D-pad direction (the chevrons), a capsule
   for the rest ("LB", "Ctrl"), "+" between the buttons of a combination; the
   chip wash, the name in text.
-- **Focus mode** (`POLESTAR_FOCUS`, `TOGGLE_FOCUS`; a window waiting to be
+- **Focus mode** (`POLESTARPLUS_FOCUS`, `TOGGLE_FOCUS`; a window waiting to be
   asked takes the gamepad first): `G.Open` of the guide
   window with its own spec: rows are its widgets (tabs, navigator, banner,
   person, goal lines, tip, up next), the first open goal first; A on a goal
   line aims the arrow (`rowClick`), or on the quest item's line (the item
   button `QoL.Buttons.item` shows the goal's `item`, or a `use` goal) is
-  redirected to the secure binding `CLICK PolestarQuestItemButton`
+  redirected to the secure binding `CLICK PolestarPlusQuestItemButton`
   (`G.Redirect`, an override binding: not with the gamepad interface, where
   A clicks that line like any other); X runs the line's `OnEnter` (its
   tooltip) and again its `OnLeave`; LB / RB `Engine.Prev/Next`; Y sets
   `ui.compact` and ends the mode; B ends it; hiding the window or
   `GAMEPAD_COMBAT` ends it.
-- **Bindings and chords.** Bindings.xml: `POLESTAR_TOGGLE`, `_NEXT`,
+- **Bindings and chords.** Bindings.xml: `POLESTARPLUS_TOGGLE`, `_NEXT`,
   `_PREV`, `_NEXT_WAYPOINT` and `_PREV_WAYPOINT` (`Engine.CycleWaypoint(1 |
   -1)`: a goal with spawn spots moves to its next or previous spot through
   `CycleSpot`, else the arrow moves to the step's next or previous open
   goal that has a place, round the step), `_FOCUS`, `_MENU`
   (`TOGGLE_PICKER`), `_OPTIONS` (`TOGGLE_OPTIONS`), `_REPORT`, and the quest
-  buttons' `CLICK` bindings; `Polestar.Bindings` runs them, and every one but
+  buttons' `CLICK` bindings; `PolestarPlus.Bindings` runs them, and every one but
   the `CLICK` bindings takes a chord. Every binding (the Recorder's too) has
-  `category="Polestar"`: Options > Keybindings lists them in a section of
+  `category="PolestarPlus"`: Options > Keybindings lists them in a section of
   their own after AddOns (the game shows a category that is no global string
-  as itself; `_G.Polestar` is the addon's table), so their names are short
-  (the column fits ~22 characters) and say no "Polestar". No binding has
+  as itself; `_G.PolestarPlus` is the addon's table), so their names are short
+  (the column fits ~22 characters) and say no "PolestarPlus". No binding has
   `searchTags`: after login the game builds the Options search's list of
   bindings and asks `C_KeyBindings.GetSearchTagsForAction` for each one's
   tags (each tag is a global's value) outside `securecallfunction`
   (Blizzard_SettingsDefinitions_Frame/Keybindings.lua,
   `CreateSearchableSettings`), so a global of ours there (0.3.7's
-  `BINDING_TAG_POLESTAR`) tainted that list and every search after it, and
+  `BINDING_TAG_POLESTARPLUS`) tainted that list and every search after it, and
   the game blocked the Discord sign-in row's `C_Discord.IsUserOAuthed()` in
-  the results, blaming Polestar or the Recorder (#1996, #2207;
+  the results, blaming PolestarPlus or the Recorder (#1996, #2207;
   `tests/lua/stub_options_search.lua`). The search finds a binding by its
   name. Bindings are saved by name, so moving the
   section keeps every key. Nothing is bound unasked. A binding goes into the
@@ -11673,16 +11683,16 @@ Polestar.Gamepad.HasWindow() -> bool                        -- a Polestar window
   context's buttons (the keyboard and mouse interface's) stay as they are
   (#688). The quest buttons' key labels and the rare card read the same
   list (`Buttons.BindingKey`). A chord
-  (`"PADLSHOULDER+PADDUP"`) is Polestar's own, in
-  `PolestarDB.gamepad.chords[action]` (account-wide, outside the settings,
+  (`"PADLSHOULDER+PADDUP"`) is PolestarPlus's own, in
+  `PolestarPlusDB.gamepad.chords[action]` (account-wide, outside the settings,
   so "Reset all settings" keeps it), never bound: while chords exist and a
   gamepad is active, the driver reads their first buttons (`IsKeyDown`,
   the chords parsed once per `GAMEPAD_BINDINGS_CHANGED`) every 0.05 s, and
-  every frame while one is held; then, out of combat, `PolestarPadChords`
+  every frame while one is held; then, out of combat, `PolestarPlusPadChords`
   reads the gamepad first and keeps the second button from the game; any
   other button goes on. A chord does nothing in a fight (`chordsFree`, and
   `runChord` itself: its window could not take the gamepad, and the button
-  reached the game as well), while a Polestar window holds the gamepad, a
+  reached the game as well), while a PolestarPlus window holds the gamepad, a
   binding row waits, the chat has the keyboard or a game window the
   gamepad's focus (`GamepadMode.FrameControlsManager.focusedFrame`, the
   field read, never a call), nor with another shoulder or trigger held
@@ -11692,7 +11702,7 @@ Polestar.Gamepad.HasWindow() -> bool                        -- a Polestar window
   or the chat): `G.WhoUses` names any chord on them as the game's. The
   quest buttons' secure clicks take no chord: a combination is the game's,
   with a button it makes a modifier (`GamePadEmulateShift` / `Ctrl` /
-  `Alt`). Polestar never changes the game's gamepad settings.
+  `Alt`). PolestarPlus never changes the game's gamepad settings.
 - **Binding rows**: the registry's `binding` control (`G.BindingRow`). A (a
   click) captures (`G.Capture`): a gamepad button on its release, two
   buttons as a chord, a keyboard key with its modifiers; B tapped cancels, B
@@ -11708,7 +11718,7 @@ Polestar.Gamepad.HasWindow() -> bool                        -- a Polestar window
 
 ## Rares — rare NPCs and treasures
 
-`addon/Polestar/Rares/` (`Rares\Rares.xml`, loaded after `UI\UI.xml`):
+`addon/PolestarPlus/Rares/` (`Rares\Rares.xml`, loaded after `UI\UI.xml`):
 `Rares.lua` (settings `rares.*`, history, the decision), `Detect.lua` (client
 events), `Pins.lua` (map layers), `Toast.lua` (the alert), `Options.lua`
 (Discovery → Rares: When a rare shows up, How rares are noticed; Map
@@ -11717,16 +11727,16 @@ Everything is off with `rares.enabled`; a detection path that is off has no
 event registered.
 
 ```lua
-Polestar.Rares.Decide(s, ctx) -> action, reason   -- pure; "alert" | "hold" | "record" | "skip"
-Polestar.Rares.Sighting(s, where) -> action, reason -- decide, record, alert (RARE_SPOTTED)
-Polestar.Rares.History() -> { [key] = { kind, id, name, level, t, first, n, map, x, y, src, alerted, dead } }
-Polestar.Rares.Info(kind, id) -> { kind, id, name, level, levelMax, elite, instance, spawns, loot } | nil
-Polestar.Rares.BuildPins(o) -> pins                 -- pure pin selection
-Polestar.Rares.Show(kind, id)                       -- SHOW_RARES: the hub section at it
-Polestar.Rares.FOUNDER                              -- "Fitz Polestar", the founder's character
-Polestar.Rares.IsFounder(name) -> bool              -- that full name exactly ("-Realm" allowed)
-Polestar.Rares.DecideFounder(ctx) -> action, reason -- pure; "alert" | "skip"
-Polestar.Rares.FounderSighting(unit, source, guid)  -- a player unit from Detect
+PolestarPlus.Rares.Decide(s, ctx) -> action, reason   -- pure; "alert" | "hold" | "record" | "skip"
+PolestarPlus.Rares.Sighting(s, where) -> action, reason -- decide, record, alert (RARE_SPOTTED)
+PolestarPlus.Rares.History() -> { [key] = { kind, id, name, level, t, first, n, map, x, y, src, alerted, dead } }
+PolestarPlus.Rares.Info(kind, id) -> { kind, id, name, level, levelMax, elite, instance, spawns, loot } | nil
+PolestarPlus.Rares.BuildPins(o) -> pins                 -- pure pin selection
+PolestarPlus.Rares.Show(kind, id)                       -- SHOW_RARES: the hub section at it
+PolestarPlus.Rares.FOUNDER                              -- "Fitz PolestarPlus", the founder's character
+PolestarPlus.Rares.IsFounder(name) -> bool              -- that full name exactly ("-Realm" allowed)
+PolestarPlus.Rares.DecideFounder(ctx) -> action, reason -- pure; "alert" | "skip"
+PolestarPlus.Rares.FounderSighting(unit, source, guid)  -- a player unit from Detect
 ```
 
 - **Detection** (APIs verified against `.ref/wow-ui-source-forever`, 1.60.1):
@@ -11760,17 +11770,17 @@ Polestar.Rares.FounderSighting(unit, source, guid)  -- a player unit from Detect
   sighting that alerts nothing (cooldown, combat hold) and carries the name
   sends `RARE_NAMED(key, name)`, and the card showing that rare unnamed takes it.
 - **History**: account-wide per realm (`"?"` while the client does not give
-  it, "Unknown realm"), `PolestarDB.rares.history[realm][key]`
+  it, "Unknown realm"), `PolestarPlusDB.rares.history[realm][key]`
   (`"rare:<npc>"`, `"treasure:<object>"`, `"name:<name>"` without an id), at
   most 400 entries; the cooldown reads `alerted` (epoch seconds), so it
   survives a reload. Losing it only resets cooldowns and the Seen list.
-- **Toast** (`PolestarRareToast`): name, "Level n Rare · 85 yd · Zone"
+- **Toast** (`PolestarPlusRareToast`): name, "Level n Rare · 85 yd · Zone"
   (vignettes: the distance; units: "in sight"; a vignette without a position:
   "known spawn 120 yd"), "Set waypoint" (the vignette's position, asked again
   on the click and on parent maps when the player's map lacks it; a unit:
   where it was seen; else the nearest known spawn on the player's continent,
   or no waypoint), "Show rare" (the section) and, for a rare, "Target": a
-  secure button (`PolestarRareCardTarget`, on UIParent, registered for press
+  secure button (`PolestarPlusRareCardTarget`, on UIParent, registered for press
   and release with `useOnKeyDown` false so it acts once, on the release,
   whatever `ActionButtonUseKeyDown` says) over the card's own
   runs `QoL.Buttons.RareCardMacro` (`/targetexact` the name, `/ping
@@ -11796,20 +11806,20 @@ Polestar.Rares.FounderSighting(unit, source, guid)  -- a player unit from Detect
   player is the founder (his own client), an instance (battlegrounds and
   arenas too) or combat → skip; after an alert, skip while he is still
   listed (`stillHere`) or within 24 hours (`cooldown`; account-wide,
-  `PolestarDB.rares.founderAt` in `time()` seconds, so /reload and relog
+  `PolestarPlusDB.rares.founderAt` in `time()` seconds, so /reload and relog
   keep it; a saved time in the future is ignored; this session's `GetTime`
   alert counts too). The alert is `RARE_SPOTTED` with `kind = "founder"`
   (`enemy` when his faction differs; both factions get it): the toast shows
-  his crest alone (`founder-emblem`, 40 px, untinted, no ring; the others keep their tinted glyph in the ring), "The Polestar founder is nearby!", his name and zone, a
+  his crest alone (`founder-emblem`, 40 px, untinted, no ring; the others keep their tinted glyph in the ring), "The PolestarPlus founder is nearby!", his name and zone, a
   nudge to wave (another line for the other faction), the card's Target
   button (it waves) and no waypoint or section button. Nothing enters the
   history. He is listed in `Nearby()`
   for the rare button while shown (looked at every 45 s), and the button's
   macro for him is `Buttons.FounderMacro`: `/cleartarget [nocombat]`,
-  `/targetexact Fitz Polestar`, `/targetexact [noexists] Fitz` (Forever's
+  `/targetexact Fitz PolestarPlus`, `/targetexact [noexists] Fitz` (Forever's
   own unit menu targets a surnamed player by first name when regional
   unique names are off), `/wave`. Only the player's click runs it.
-- **Pins**: layers `rares.rare` and `rares.treasure` through `Polestar.Pins`,
+- **Pins**: layers `rares.rare` and `rares.treasure` through `PolestarPlus.Pins`,
   zone views of the world map and the minimap per kind (`rares.worldRares`, `worldTreasures`,
   `minimapRares`, `minimapTreasures`; all off by default, Map → Rares, travel & zones →
   Rares and treasures); one pin per distinct spawn (spawns of
@@ -11831,20 +11841,20 @@ Polestar.Rares.FounderSighting(unit, source, guid)  -- a player unit from Detect
 
 ## Talents — talent plans
 
-`addon/Polestar/Talents/` (`Talents\Talents.xml`, loaded after `Rares\Rares.xml`):
+`addon/PolestarPlus/Talents/` (`Talents\Talents.xml`, loaded after `Rares\Rares.xml`):
 `Talents.lua` (settings `talents.*`, the plan per character in
-`PolestarCharDB.talents.build`, progress, validation, the unspent-point reminder),
+`PolestarPlusCharDB.talents.build`, progress, validation, the unspent-point reminder),
 `Builds.lua` (generated by `forge data talents build`), `Overlay.lua` (the talent frame),
 `Options.lua` (Questing → Talents → Talent plan), `View.lua` (the hub section,
 order 40).
 
 ```
-Polestar.Talents.Current() -> { data, build, live, valid, level, granted, state, staged } | nil, reason
-Polestar.Talents.State(build, ranks, level, granted) -> { status, done, total, next, nodeNext, offPlan, spent, points, unspent, source }  -- pure
-Polestar.Talents.Replay(data, build) -> errors              -- pure; the snapshot's rules
-Polestar.Talents.Validate(data, live) -> { map, back, moved, missing, ok }
-Polestar.Talents.Choose(key | "auto")                       -- per character; "auto" follows Gear's spec, else the column with most points
-Polestar.Talents.Show()                                     -- SHOW_TALENTS; /pole talents
+PolestarPlus.Talents.Current() -> { data, build, live, valid, level, granted, state, staged } | nil, reason
+PolestarPlus.Talents.State(build, ranks, level, granted) -> { status, done, total, next, nodeNext, offPlan, spent, points, unspent, source }  -- pure
+PolestarPlus.Talents.Replay(data, build) -> errors              -- pure; the snapshot's rules
+PolestarPlus.Talents.Validate(data, live) -> { map, back, moved, missing, ok }
+PolestarPlus.Talents.Choose(key | "auto")                       -- per character; "auto" follows Gear's spec, else the column with most points
+PolestarPlus.Talents.Show()                                     -- SHOW_TALENTS; /pole talents
 ```
 
 - **Client.** Forever's talents are one C_Traits tree per class (Paladin:
@@ -11895,23 +11905,23 @@ Polestar.Talents.Show()                                     -- SHOW_TALENTS; /po
 
 ## Alts — the Characters page
 
-`addon/Polestar/Alts/` (`Alts\Alts.xml`, loaded after `Talents\Talents.xml`):
-`Snapshot.lua` (`Polestar.Alts`: the saved snapshots, the events that write
+`addon/PolestarPlus/Alts/` (`Alts\Alts.xml`, loaded after `Talents\Talents.xml`):
+`Snapshot.lua` (`PolestarPlus.Alts`: the saved snapshots, the events that write
 them, the `alts` command), `Options.lua` (Discovery → Lookup),
 `View.lua` (the hub section, order 60).
 
 ```
-Polestar.Alts.Key() -> "Name-Realm" | "Name"                -- as Maps/Instances.lua files its entries; "Name" with the realm unknown
-Polestar.Alts.Unclaimed() -> entries                        -- this name's "Name-<realm>" entries left apart with the realm unknown
-Polestar.Alts.List(sortBy) -> entries                       -- the playing character first, then "seen" (default) | "rested" | "level"
-Polestar.Alts.Forget(key) -> boolean                        -- never the playing character
-Polestar.Alts.Write(silent, touch) -> boolean               -- the playing character's entry (touch: only `seen`); false with alts.enabled off
-Polestar.Alts.ProjectRested(entry, now) -> xp | nil         -- no saved state; nil at the level cap (now defaults to the server time)
-Polestar.Alts.Rested(entry, now) -> xp | nil                -- live for the playing character, else projected
-Polestar.Alts.IsCurrent(entry), Polestar.Alts.MaxLevel(), Polestar.Alts.Enabled()
+PolestarPlus.Alts.Key() -> "Name-Realm" | "Name"                -- as Maps/Instances.lua files its entries; "Name" with the realm unknown
+PolestarPlus.Alts.Unclaimed() -> entries                        -- this name's "Name-<realm>" entries left apart with the realm unknown
+PolestarPlus.Alts.List(sortBy) -> entries                       -- the playing character first, then "seen" (default) | "rested" | "level"
+PolestarPlus.Alts.Forget(key) -> boolean                        -- never the playing character
+PolestarPlus.Alts.Write(silent, touch) -> boolean               -- the playing character's entry (touch: only `seen`); false with alts.enabled off
+PolestarPlus.Alts.ProjectRested(entry, now) -> xp | nil         -- no saved state; nil at the level cap (now defaults to the server time)
+PolestarPlus.Alts.Rested(entry, now) -> xp | nil                -- live for the playing character, else projected
+PolestarPlus.Alts.IsCurrent(entry), PolestarPlus.Alts.MaxLevel(), PolestarPlus.Alts.Enabled()
 ```
 
-- **Store.** `PolestarDB.alts.chars["Name-Realm"]`, one small entry per
+- **Store.** `PolestarPlusDB.alts.chars["Name-Realm"]`, one small entry per
   character: name, realm, class, race, faction, level, xp, xpMax, rested,
   resting, zone, bind, money, profs (skill line to rank), tabs (up to six
   `{ id, title, step, count, complete }` from `Engine.GetTabs`) with `active`,
@@ -11951,7 +11961,7 @@ Polestar.Alts.IsCurrent(entry), Polestar.Alts.MaxLevel(), Polestar.Alts.Enabled(
 
 ## Toolchain (Node ≥ 24, zero npm dependencies)
 
-`node tools/polestar.js <command> [args]`. Each command is a module
+`node tools/polestarplus.js <command> [args]`. Each command is a module
 `tools/commands/<name>.js` exporting:
 
 ```js
@@ -11984,10 +11994,10 @@ What `compile` writes into a pack's folder: Core, "Guide data (compiled Lua)".
 |---|---|
 | `new [dir]` | writes a pack from `tools/templates/pack/` (the CI workflow and devcontainer only when the clone has an `origin`) |
 | `lint`, `compile` | checks with our guides as context; writes `<pack>/dist/<folder>/`; `--format text\|json\|github` |
-| `export <file.guide>` | lints the file's pack (the nearest `pack.json` above it) and prints its one guide as an import string (`tools/lib/pack/importstring.js`; PACK_FORMAT.md, "Import strings"); refuses a file with errors, of several guides, of Polestar's own, over 60 steps or 50,000 characters. `play` and `dev --play` give the same string (`POST /api/import`, the page's Copy import string) |
+| `export <file.guide>` | lints the file's pack (the nearest `pack.json` above it) and prints its one guide as an import string (`tools/lib/pack/importstring.js`; PACK_FORMAT.md, "Import strings"); refuses a file with errors, of several guides, of PolestarPlus's own, over 60 steps or 50,000 characters. `play` and `dev --play` give the same string (`POST /api/import`, the page's Copy import string) |
 | `doctor` | Node, Lua, reference data, AddOns folder, `pack.json` |
 | `find` | quests, NPCs, objects, items, inns, flight points and our guides as guide lines (`--json`); `--kind inn\|flight` without a text lists every inn or flight point (from `travel.json`) |
-| `playtest` | every guide to the end per class (`tools/lib/playtest.js`, also behind `tests/guides.test.js`); a guide starts with the prerequisites of its accepts that the guides chaining into it turn in already done, and those they leave for it only to hand in in the log, as for a player arriving on the route. Plays run with the arrow's journey off (`nav.travel`): the simulated player is set down at each goal, never riding the journey's boats or portals, in a world without walking maps or floors, so a live route would still be on its first leg at a goto with a height (`Nav.AllowGuideArrival`); journey prices (`Nav.EstimateTravel`, which route choices weigh) still work. Plays run on a pool of long-lived lua5.1 processes (`tools/lib/luapool.js`, `tests/lua/pool.lua`; `POLESTAR_PLAY_WORKERS`, default 8): each play in a fresh environment, the addon's and the pack's files parsed once per process. `--honest` (`tools/lib/playtest-honest.js`, no Lua) plays each `next` chain (the main route; a catch-up alone; each side's own option out of a guide both sides play) from the compiled lines and the data only, carrying the log, bags, flight paths and hearth, with nothing free: R1 travel (continent and zone changes, flight paths, hearth), R2 accept (giver at the place, item starts), R3 items (a source near the goal, quest-only drops), R4 NPCs (giver or ender, step titles, several givers), R5 turn-in (objectives credited, the required steps of `data/local/kb/forever-kb.sqlite` when present); `--format json` for agents; exit 1 on any fail |
+| `playtest` | every guide to the end per class (`tools/lib/playtest.js`, also behind `tests/guides.test.js`); a guide starts with the prerequisites of its accepts that the guides chaining into it turn in already done, and those they leave for it only to hand in in the log, as for a player arriving on the route. Plays run with the arrow's journey off (`nav.travel`): the simulated player is set down at each goal, never riding the journey's boats or portals, in a world without walking maps or floors, so a live route would still be on its first leg at a goto with a height (`Nav.AllowGuideArrival`); journey prices (`Nav.EstimateTravel`, which route choices weigh) still work. Plays run on a pool of long-lived lua5.1 processes (`tools/lib/luapool.js`, `tests/lua/pool.lua`; `POLESTARPLUS_PLAY_WORKERS`, default 8): each play in a fresh environment, the addon's and the pack's files parsed once per process. `--honest` (`tools/lib/playtest-honest.js`, no Lua) plays each `next` chain (the main route; a catch-up alone; each side's own option out of a guide both sides play) from the compiled lines and the data only, carrying the log, bags, flight paths and hearth, with nothing free: R1 travel (continent and zone changes, flight paths, hearth), R2 accept (giver at the place, item starts), R3 items (a source near the goal, quest-only drops), R4 NPCs (giver or ender, step titles, several givers), R5 turn-in (objectives credited, the required steps of `data/local/kb/forever-kb.sqlite` when present); `--format json` for agents; exit 1 on any fail |
 | `forge guide check <dir>` (was `guidecheck`) | every chain of `.guide` files under `<dir>` (one folder, in file-name order; catch-ups left out) read as the player does, line by line, against the reference data (`rust/crates/forge-guide/src/guidecheck.rs`). It reads the parsed and resolved lines and the data they touch into facts, derives the failures from them by the rules once written as answer set programming (they are stratified, so plain Rust), and gives each failure the cheapest of the repairs it may take (equally cheap ones: a fixed choice). Rules: `itemStart` (an item-started accept before anything gives its item), `useBefore`, `unsourced` (no source in the data or the guide), `bagBefore` (a quest-only drop bagged before its quest is held), `giver`/`ender` (an NPC who does not give or take the quest, or none named when several do), `objective` (a turn-in with a part never worked since the accept), `noAccept`, `travel` (a new zone with no line that moves the player; a capital and its zone are one place), `continent` (no boat, zeppelin, portal or hearth). `--fix` runs the repairs (`guidecheck_repair.rs`; `travel` and `continent` are left to the writer's travel pass in `forge build`): names the NPC, adds the item's source (its best dropper's or object's spawn nearest the route's point, or a vendor), gates a rare start on `when has`, adds a missing goal or accept, copies a later collect before a use, and an order pass (a stable topological sort: every line after the nearest line that gives what it needs, moving no more than 150 lines; a step caught in a cycle is split per goal; a step whose sticky `zone` changed says it again). `--json` |
 | `play`, `dev` | the playground with the pack built into a temp folder; `dev` watches and builds into AddOns |
 | `install`, `pack` | builds and installs the pack; writes `<pack>/dist/<folder>-<version>.zip` |
@@ -12009,7 +12019,7 @@ are warnings in other packs.
 ### Zone art overlays (`maps overlays`)
 
 `forge data maps overlays [--build <ver>] [--offline]` writes
-`addon/Polestar/UI/ZoneArtOverlays.lua` (`tools/lib/maps/overlays.js`) from
+`addon/PolestarPlus/UI/ZoneArtOverlays.lua` (`tools/lib/maps/overlays.js`) from
 the client's DB2 tables, as wago.tools CSV cached under
 `data/sources/wago/<build>/`: `UiMapXMapArt` (every art a map shows, any
 phase), `UiMapArt` → `UiMapArtStyleLayer` (layer 0's tile size), then each
@@ -12027,7 +12037,7 @@ registers through `ZoneArt.RegisterOverlays` the way `MapFrames.lua` and
 ### Dungeon loading screens (`maps art`)
 
 `forge data maps art [--build <ver>] [--offline]` writes
-`addon/Polestar/Dungeons/ArtFiles.lua` (`rust/crates/forge-data/src/dungeon_art.rs`) from the
+`addon/PolestarPlus/Dungeons/ArtFiles.lua` (`rust/crates/forge-data/src/dungeon_art.rs`) from the
 client's `Map` and `LoadingScreens` tables (wago.tools CSV cached under
 `data/sources/wago/<build>/`; `LoadingScreens` is also saved with the client tables in
 `data/sources/client-tables/<build>/`). A map of `InstanceType` 1 (dungeon) or 2 (raid)
@@ -12057,10 +12067,10 @@ corrections, web quest list and web XP facts), the Forever client's tables
 `--forever-build` (`pickBuild` in `tools/lib/data/wago.js`); `--build`
 names one; offline or with wago.tools unreachable, the newest cached build
 holding every table the Codex reads; `meta.json` records it), the item
-sources players' recordings show (`data/codex/recorded.json`) and Polestar's
+sources players' recordings show (`data/codex/recorded.json`) and PolestarPlus's
 own guides into
 `data/forever/codex/*.json`, then emits the load-on-demand pack
-`addon/Polestar_Codex/` (`tools/lib/codex/pack.js`) with its
+`addon/PolestarPlus_Codex/` (`tools/lib/codex/pack.js`) with its
 `LICENSE-DATA.txt`, which lists every source with its version and licence.
 Both are build products (gitignored); the pack is part of the release:
 `pack` puts it in the zip and fails without it, `install` copies it when
@@ -12106,7 +12116,7 @@ was already built without it.
   Horse) have no vendor in the quest data.
 - Release-safe by default. `--local-extras` also merges three inputs that
   may not be redistributed: AtlasLoot (GPL-2.0, incompatible with
-  Polestar's GPL-3.0-only), RareScanner (All Rights Reserved) and
+  PolestarPlus's GPL-3.0-only), RareScanner (All Rights Reserved) and
   `data/forever/dungeons.json` (DungeonJournal, no licence). That build's
   `meta.json` and `Meta.lua` carry `localExtras = true`, its
   `LICENSE-DATA.txt` says not to share it, and `pack` refuses it, as it
@@ -12559,7 +12569,7 @@ means unrestricted. pfQuest masks are **Era** masks: Skyborne has no bit there,
 so never read an Era-only mask as excluding Skyborne. QuestieDB masks add
 Forever's Skyborne bits 2^32 (High Order, Alliance) and 2^33 (Windshapers,
 Horde), past 32-bit `bit.band`: split them arithmetically (`races % 2^32`,
-`floor(races / 2^32)`). `Polestar_QuestDB` keeps the low 32 bits. Spawn `f` is the frame of
+`floor(races / 2^32)`). `PolestarPlus_QuestDB` keeps the low 32 bits. Spawn `f` is the frame of
 those points (`"e"` Era, `"l"` live Forever). A frame's `c` is the instance map id (0 Eastern
 instances.json { "<instance map id>": { id, name, type: "party"|"raid", entrances: [ { map, x, y, n } ],
                  encounters: { "<DungeonEncounter id>": { name, npcs: [ids], kills } }, source: ["recorder"] } }   (recorded only; {} without)
@@ -12687,7 +12697,7 @@ above.
    Its Forever database also lists datamined quests that are not live (`<NYI>`
    placeholders, Season of Discovery leftovers), so presence there is not
    evidence that a quest is in the game.
-4. **Polestar corrections** (`forever-db/corrections/<section>.json`, committed):
+4. **PolestarPlus corrections** (`forever-db/corrections/<section>.json`, committed):
    facts QuestieDB or pfQuest get wrong or lack, each with the independent
    evidence for it in `source` (`{ kind, ref }` or a list; kind `recording`,
    `in-game-check`, `client`, `eg`, `cmangos`, `tdb`, `questie`, `pfquest` or
@@ -12709,7 +12719,7 @@ above.
    `data/local/factcheck` is present, and records N in `meta.json` counts
    `correctionsPrivate`. They are
    applied after the merge, only in a build that reads QuestieDB, and the
-   record's `source` gains `polestar-correction`. One
+   record's `source` gains `polestarplus-correction`. One
    cleanup is general rather than per quest: `pre`, `preAll` and `preAny`
    never contain the quest itself or an id from its `excl`. QuestieDB
    preQuestSingle sometimes lists the whole exclusive group.
@@ -12718,7 +12728,7 @@ above.
    the rules of their own paragraph there.
 
 `source` on every quest, npc, object and item lists its contributors in
-that order: `pfquest`, `questie-forever`, `web:*` (change notes), `polestar-correction`, the web XP tag, `recorder` (a record only recordings have), then the recordings' per-field tags: `recorder:<field>` (a field trusted recorded evidence set or confirmed; `recorder:xp-*` for XP) or `recorder-gap:<field>` (a gap one counted player filled). The knowledge base labels a field `recorder` (tier 0) only by its own `recorder:<field>` tag or the whole-record `recorder`; `recorder-gap:<field>` is `recorder.gap`, which backs nothing in the public tier.
+that order: `pfquest`, `questie-forever`, `web:*` (change notes), `polestarplus-correction`, the web XP tag, `recorder` (a record only recordings have), then the recordings' per-field tags: `recorder:<field>` (a field trusted recorded evidence set or confirmed; `recorder:xp-*` for XP) or `recorder-gap:<field>` (a gap one counted player filled). The knowledge base labels a field `recorder` (tier 0) only by its own `recorder:<field>` tag or the whole-record `recorder`; `recorder-gap:<field>` is `recorder.gap`, which backs nothing in the public tier.
 
 #### Knowledge base (`rust/crates/forge-data/src/kb.rs`, `data/local/kb/forever-kb.sqlite`)
 
@@ -12738,7 +12748,7 @@ Precedence, lowest tier wins, one order for every fact kind:
 
 | Tier | Source |
 |---|---|
-| 0 | Polestar recordings and corrections (`corrections.json`, hand-verified) |
+| 0 | PolestarPlus recordings and corrections (`corrections.json`, hand-verified) |
 | 1 | Forever TrinityCore world DB, sniffed rows (VerifiedBuild >= 70000: advocaite/TrinityCore `forever` plus the Sakhwoow/WoWForever 2026-10-20 sniffs; `rust/crates/forge-data/src/tdb.rs` reads `data/local/forever-tdb/world.sqlite`) |
 | 1 | `client`: the installed Forever client's tables with the server's hotfix rows (DBCache.bin) applied, for what the game draws from them only: quest map areas (`start_place`, `end_place`, `objective_place:<n>`), area triggers of event objectives (`objective_trigger:<i>`), QuestV2 (`in_client`: the quest exists; never a removal), item names, durations, start quests and the quest-item class, placed game objects (`placement`) |
 | 1.4 | EG Link output: observed turn-in XP |
@@ -12864,7 +12874,7 @@ the XP on Forever's zone quest list
 What the Recorder collects, its SavedVariables, chunk and record format, the
 upload API and the trust rules are the contract in
 [docs/RECORDING.md](RECORDING.md) (schema 2). The library that reads it is
-`rust/crates/polestar-recording` (shared by the Polestar Client, the ingest server and
+`rust/crates/polestarplus-recording` (shared by the PolestarPlus Client, the ingest server and
 forge; `forge record import` (this PC's game: every account of every Forever
 install, or `--wtf <path>`) and `forge record pull` (the server's
 `GET /v1/export`, after the last line in `data/recordings/.pull-state.json`)
@@ -12880,7 +12890,7 @@ its own folder and its own sessions. A session is the consecutive chunks of one
 (contributor, install, character id) with gaps under 30 minutes; a session file
 the new normalisation no longer has (a late chunk joined two sessions) is
 removed. Imported text has the account's character names replaced with `$N`.
-A `Polestar_Recorder.lua` outside this PC's own game folders (a file a player
+A `PolestarPlus_Recorder.lua` outside this PC's own game folders (a file a player
 sent in) needs `--vouch <name>` (contributor `sent-<name>`, the name the
 maintainer's choice) or `--anonymize` (contributor `anon-<16 hex digits of the
 install id's SHA-256>`). Pull reads export pages until one comes back empty
@@ -12907,7 +12917,7 @@ folder of the older layout (`raw/<install>/`) is moved under its contributor
 ```
 { schema: 2, session: "<YYYYMMDDTHHMMSSZ>-[<contributor>-]<install>-<charId>",
   contributor, install, charId, [cohort, received, contributorSince, contributorChunks, uploadDays,]
-  build, interface, locale, region, ruleset, versions: { recorder, polestar },
+  build, interface, locale, region, ruleset, versions: { recorder, polestarplus },
   packs: [ { id, version } ], guide, char: { id, race, class, faction, sex, level },
   started, ended, chunks: [seq], events: [ { t, e, ...fields } ],
   maps: { "<uiMapID>": { type, parent, c, left, right, top, bottom } } }
@@ -13001,7 +13011,7 @@ disagreed with; the knowledge base ranks `correction` (0) above `recorder`
 (0.5). `forge record resession` normalises the archives in `raw/` again, for
 record kinds an older forge skipped. Each archive's `install.json` carries a
 stamp of what its sessions were made from (`sessioned`: a hash of
-polestar-recording and `record.rs` built into forge, the chunk count, a digest
+polestarplus-recording and `record.rs` built into forge, the chunk count, a digest
 of the chunks, the map table, the receive times and the contributor's figures,
 and the session files written); resession leaves an archive whose stamp
 matches and whose session files are all there as it is, so a rerun with the
@@ -13028,8 +13038,8 @@ the character's name and realm; its JSON (`{ schema: 1, build, session, char:
 { name, realm, race, class, faction }, started, ended, events, maps }`) is still
 read by the data build and `record report|draft`; nothing writes it any more.
 
-The Recorder window (`Panel.lua`; `/psrec ui`, Polestar's Options > Recorder
-and its guide menu; drawn with Polestar's Theme and Widgets when Polestar is
+The Recorder window (`Panel.lua`; `/psrec ui`, PolestarPlus's Options > Recorder
+and its guide menu; drawn with PolestarPlus's Theme and Widgets when PolestarPlus is
 loaded, else the game's templates) turns recording on and off, starts and
 stops a trail (also the key binding "Recorder: trail on/off", `/psrec trail
 toggle`), marks a point, lists this session's trails
@@ -13037,16 +13047,16 @@ and has Save now (a /reload). Its spot list is `Spots.lua`, generated once
 from the maintainers' trail list (spots up to level 30, in each faction's tour
 order); the label box offers the first spot not done that the player's level
 allows, and a trail whose label is a spot's label, or starts with `#<id>`,
-ticks it in `PolestarRecorderDB.spots` (`{ [id] = epochSeconds }`) when it
-stops with at least one point. The window's place is `PolestarRecorderDB.panel`.
+ticks it in `PolestarPlusRecorderDB.spots` (`{ [id] = epochSeconds }`) when it
+stops with at least one point. The window's place is `PolestarPlusRecorderDB.panel`.
 
 #### Measuring routes
 
-Recording is off until turned on (`PolestarRecorderDB.enabled == true`, set
-by `/psrec on`, Options > Recorder, or Polestar Client's share flag, which is
+Recording is off until turned on (`PolestarPlusRecorderDB.enabled == true`, set
+by `/psrec on`, Options > Recorder, or PolestarPlus Client's share flag, which is
 on by default in the client unless the player stops sharing or typed
 `/psrec off`, docs/RECORDING.md "Ack file"); while it is off the Recorder writes nothing, not even a
-session. Testers turn it on, play with Polestar, run `forge record import`
+session. Testers turn it on, play with PolestarPlus, run `forge record import`
 (or `forge record pull` for the server's), then `record report [--guide <text>]
 [--json] [--top n]`. The report rebuilds step passes from every session and
 character:
@@ -13130,7 +13140,7 @@ counts normally.
 
 ### Route planner (`planner`)
 
-`node tools/polestar.js planner [<pack dir>...] [--port 8078] [--nav <dir>] [--guides <dir>]` serves a local
+`node tools/polestarplus.js planner [<pack dir>...] [--port 8078] [--nav <dir>] [--guides <dir>]` serves a local
 page (127.0.0.1 only) that plays a guide route on the game's map and edits its
 `.guide` sources. Inspired by Nivek_Gaming (@Nivek_Gaming on X), whose idea
 the planner and the navigation grid both come from. `--guides` plays and
@@ -13263,7 +13273,7 @@ as the steps list numbers it, `marks=1` turns the Quest marks layer on).
 
 ### Navigation grid (`nav build`)
 
-`node tools/polestar.js nav build [--continents 0,1] [--force] [--offline]`
+`node tools/polestarplus.js nav build [--continents 0,1] [--force] [--offline]`
 builds `data/local/nav` from the Forever client's own files, fetched by
 fileDataID from wago.tools into `data/sources/casc` (local, never shipped):
 
@@ -13313,9 +13323,9 @@ fileDataID from wago.tools into `data/sources/casc` (local, never shipped):
   the per-tile graph otherwise, then smooths the path; `los` tests a
   straight walkable line. `nav path` prints one route.
 - **Packing for the in-game engine** (`forge nav pack`, `rust/crates/forge-nav/src/pack` (first `tools/lib/nav/pack.js`),
-  rules in its header): the grid as Polestar's walking maps (format 2,
+  rules in its header): the grid as PolestarPlus's walking maps (format 2,
   grown from Shortest Path Forever's walking-map format: his baker's HPA*
-  and encodings, ported), which the router in `Polestar_Nav` (started from
+  and encodings, ported), which the router in `PolestarPlus_Nav` (started from
   his engine) routes on. Each SPF cell (128 per tile by default, 4.17
   yd) holds the connected pieces of our surfaces in its columns (base plus
   floors; a wall inside a cell keeps its sides apart); a step between cells
@@ -13359,7 +13369,7 @@ fileDataID from wago.tools into `data/sources/casc` (local, never shipped):
   touches); `Routing/Costs.lua` (mirrored in `tools/lib/nav/costs.js`)
   prices a step by it, per faction, and every graph edge carries its cost
   for Alliance, Horde and no profile and its yards. `chokepoints.js` adds `Chokepoints.lua`
-  (`PolestarNavChokepoints[map]`: lift landings, bridges, gates at passages,
+  (`PolestarPlusNavChokepoints[map]`: lift landings, bridges, gates at passages,
   tunnels, cave and building mouths, passes, each named by its AreaTable
   area) for the journey's named walk steps; a passage whose gate is the ground
   under a bridge's deck over water is named a bridge (`pack/chokepoints.rs`
@@ -13385,26 +13395,26 @@ fileDataID from wago.tools into `data/sources/casc` (local, never shipped):
   decodeArcs). `--leffe-maps` picks the maps taken from his; the rest stay the grid's, byte for byte.
   About a fifth of his floors no walk can use (no step or link out, none in, no jump or entrance at them, not on a
   cluster border): they are dropped and the nodes after them renumbered (floor, class, area, arc and graph
-  fields alike). Each continent of his ships its map parts in a load-on-demand addon beside Polestar_Nav
-  (`Polestar_Nav_EK`, `Polestar_Nav_Kalimdor`; its metadata, with `part = "<addon>"`, stays in Polestar_Nav), which
+  fields alike). Each continent of his ships its map parts in a load-on-demand addon beside PolestarPlus_Nav
+  (`PolestarPlus_Nav_EK`, `PolestarPlus_Nav_Kalimdor`; its metadata, with `part = "<addon>"`, stays in PolestarPlus_Nav), which
   `PathGrid.lua` loads the first time a search needs that map, never in combat (`EnsurePart`; a part that fails
   to load drops its map: the straight arrow there). Its blocks are the zlib bytes themselves in the string
   literals (`blocks = "zlib"`; only `\0 \n \r ^Z " \` escaped), a quarter less than base64 on disk and in memory;
-  `--literals base64` keeps base64. A session on one continent holds Polestar_Nav and that continent's part:
-  Polestar searches and measures walks only on the player's continent and on continents already in memory
+  `--literals base64` keeps base64. A session on one continent holds PolestarPlus_Nav and that continent's part:
+  PolestarPlus searches and measures walks only on the player's continent and on continents already in memory
   (`Nav/Walk.lua` canSearch, `Path.Resident`), so a journey to the other continent keeps the planner's straight
   estimate for the walks there (their danger unweighed, `Nav/Danger.lua`) until the player arrives and that part loads
   with the first search there.
-  The 70532 maps are imported in regions (`tools/lib/nav/import-regions.js`; `addon/Polestar_Nav/CREDITS.md`,
+  The 70532 maps are imported in regions (`tools/lib/nav/import-regions.js`; `addon/PolestarPlus_Nav/CREDITS.md`,
   "Reproducing the regional 70532 import"): the continent keeps its routing graph and a directory of pages, and
   each eight-by-four-tile sector's coarse floors and fine local geometry are regions of their own. A region is one
-  string in its continent's part (`Region<map>_<row>_<col>.lua` in `Polestar_Nav_EK`/`_Kalimdor`, Zephras Isle's
-  in `Polestar_Nav/Nav`), loaded with the part and not decoded: `d.regions[id] = "<fields>:<pages>"`. The first
+  string in its continent's part (`Region<map>_<row>_<col>.lua` in `PolestarPlus_Nav_EK`/`_Kalimdor`, Zephras Isle's
+  in `PolestarPlus_Nav/Nav`), loaded with the part and not decoded: `d.regions[id] = "<fields>:<pages>"`. The first
   page a walk needs from a region unpacks all of it into the map's page tables and drops the string (`PathGrid.lua`
   loadRegion/unpackRegion: the same page strings and block lists, byte for byte; never in combat; 0.2 ms a region
   at the median, 3 ms the largest, in Lua 5.1). 0.4.2 shipped each region as an addon of its own (127
-  `Polestar_Nav_R*` folders, loaded on demand one by one); 0.4.2.1 put them back in the three folders (#3396). The
-  cost is every region's compressed string held from the part's load: Polestar_Nav and the part read 29,583 KiB
+  `PolestarPlus_Nav_R*` folders, loaded on demand one by one); 0.4.2.1 put them back in the three folders (#3396). The
+  cost is every region's compressed string held from the part's load: PolestarPlus_Nav and the part read 29,583 KiB
   (Eastern Kingdoms) and 38,285 KiB (Kalimdor) in Lua 5.1 after loading, against 10,983 and 13,078 with the regions
   in their own addons, and the part's one load takes about 0.1 s more. A walk over the whole continent holds what
   0.4.2 held (about 30 and 39 MB): each region's string goes once its pages are out.

@@ -1,4 +1,4 @@
-//! Reset guide progress (Engine.ResetProgress, addon/Polestar/Core/Engine.lua) mid-guide (#1764): the reset
+//! Reset guide progress (Engine.ResetProgress, addon/PolestarPlus/Core/Engine.lua) mid-guide (#1764): the reset
 //! clears the player's check-offs and skips from where the game shows them to be (the last step with quest
 //! progress, anchorStep) on, and keeps the ones behind it. Before, it cleared them all and placed the guide
 //! again: a step skipped long ago, its quest never taken and still open to take, became the guide's start and
@@ -17,7 +17,7 @@ w.level = 19
 // 1 accept 7 · 2 accept 33 (skipped, never taken) · 3 walk (ticked) · 4 kill 10 vermin for 7 · 5 hand in 7 ·
 // 6 accept 15 (skipped, never taken) · 7 walk (ticked) · 8 accept 783
 const GUIDE: &str = r#"
-Polestar.RegisterGuide({
+PolestarPlus.RegisterGuide({
 	id = "test/reset", pack = "test", title = "Reset", minLevel = 1, maxLevel = 30,
 	steps = {
 		{ title = "McBride", goals = { { t = "accept", quest = 7, title = "Kobold Camp Cleanup", npc = 197, map = 1429, x = 48.9, y = 41.6 } } },
@@ -33,11 +33,11 @@ Polestar.RegisterGuide({
 "#;
 
 const HELPERS: &str = r#"
-E = Polestar.Engine
+E = PolestarPlus.Engine
 function flush() stub.advance(0.25) end
 -- The live step, the saved step skips and check-offs.
 function state()
-	local st = Polestar.CharState()
+	local st = PolestarPlus.CharState()
 	local sk, m = {}, {}
 	for k in pairs(st.skipped["test/reset"] or {}) do sk[#sk + 1] = tostring(k) end
 	for k in pairs(st.manual["test/reset"] or {}) do m[#m + 1] = tostring(k) end
@@ -50,8 +50,8 @@ fn run(script: &str) -> Value {
 	json!(emitted(&RunAddon {
 		stubs: vec!["stub_world.lua"],
 		before: WORLD.into(),
-		addons: vec![Addon::files("Polestar", &["Core/Core.xml"])],
-		saved: vec![("Polestar".into(), r#"PolestarCharDB = { schema = 1, guide = "test/reset" }"#.into())],
+		addons: vec![Addon::files("PolestarPlus", &["Core/Core.xml"])],
+		saved: vec![("PolestarPlus".into(), r#"PolestarPlusCharDB = { schema = 1, guide = "test/reset" }"#.into())],
 		script: [TEST_PACK, TEST_SOURCE, GUIDE, HELPERS, "stub.login()", r#"stub.fire("QUEST_LOG_UPDATE"); stub.advance(0.6)"#, script].join("\n"),
 		..Default::default()
 	}))

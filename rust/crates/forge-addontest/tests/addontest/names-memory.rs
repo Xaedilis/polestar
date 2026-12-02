@@ -1,6 +1,6 @@
-//! The names packs' memory budget (issue #693): what the committed Names.lua of a language folder Polestar_<locale> costs once loaded,
+//! The names packs' memory budget (issue #693): what the committed Names.lua of a language folder PolestarPlus_<locale> costs once loaded,
 //! under Lua 5.1 as the client counts it (collectgarbage("count")), on a client of that language with
-//! Polestar.Names reading it (addon/Polestar/Core/Names.lua: the names stay LuaChunks text, cut out when
+//! PolestarPlus.Names reading it (addon/PolestarPlus/Core/Names.lua: the names stay LuaChunks text, cut out when
 //! asked). deDE and ruRU (the largest pack); the folder's Subzones.lua (the walking maps' subzone names,
 //! #2244) alike. Each figure fails the test when it grows past its budget: the figure measured at the
 //! release's code freeze plus 3 %, moved only then (docs/CI.md, "Memory budgets").
@@ -32,14 +32,14 @@ const SUBZONE_LOGIN: f64 = 70.0;
 /// Loads the committed `file` of locale's language folder on a client of that language, as its TOC does, and
 /// emits { resident, peak, probe } (`probe`: a Lua expression read after the load).
 fn cost(locale: &str, file: &str, probe: &str) -> serde_json::Value {
-	let path = root().join(format!("addon/Polestar_{locale}/{file}"));
+	let path = root().join(format!("addon/PolestarPlus_{locale}/{file}"));
 	let script = format!(
 		r#"
-local N = Polestar.Names
+local N = PolestarPlus.Names
 local function full() collectgarbage("collect"); collectgarbage("collect"); return collectgarbage("count") end
 local base = full()
 collectgarbage("stop")
-assert(loadfile({path}))("Polestar_{locale}", {{}})
+assert(loadfile({path}))("PolestarPlus_{locale}", {{}})
 local peak = collectgarbage("count") - base
 collectgarbage("restart")
 local resident = full() - base
@@ -50,7 +50,7 @@ emit({{ resident = resident, peak = peak, probe = {probe} or false }})"#,
 		// The client's language without its interface file: the pack is what is measured.
 		before: format!("function GetLocale() return {} end", lua_string(locale)),
 		stubs: vec!["stub_world.lua"],
-		addons: vec![Addon::name("Polestar")],
+		addons: vec![Addon::name("PolestarPlus")],
 		script,
 		..Default::default()
 	})
@@ -95,13 +95,13 @@ fn german_login(files: &[std::path::PathBuf]) -> serde_json::Value {
 	let list = files.iter().map(|f| lua_string(&f.to_string_lossy())).collect::<Vec<_>>().join(", ");
 	emitted(&RunAddon {
 		stubs: vec!["stub_world.lua", "stub_packs.lua"],
-		before: format!("function GetLocale() return \"deDE\" end\nstub.packs.Polestar_deDE = {{ {list} }}"),
-		addons: vec![Addon::name("Polestar")],
+		before: format!("function GetLocale() return \"deDE\" end\nstub.packs.PolestarPlus_deDE = {{ {list} }}"),
+		addons: vec![Addon::name("PolestarPlus")],
 		login: true,
 		script: r#"
 stub.advance(1)
 local function full() collectgarbage("collect"); collectgarbage("collect"); return collectgarbage("count") end
-emit({ kib = full(), loads = stub.packLoads.Polestar_deDE or 0, apothecarium = Polestar.Names.Get("subzone", 141154) or false })"#
+emit({ kib = full(), loads = stub.packLoads.PolestarPlus_deDE or 0, apothecarium = PolestarPlus.Names.Get("subzone", 141154) or false })"#
 			.into(),
 		..Default::default()
 	})
@@ -113,7 +113,7 @@ emit({ kib = full(), loads = stub.packLoads.Polestar_deDE or 0, apothecarium = P
 // language. Their cost at login on a German client, held to SUBZONE_LOGIN.
 #[test]
 fn a_german_client_s_subzone_names_cost_at_most_their_budget_at_login_2244() {
-	let all = toc_files("Polestar_deDE").unwrap();
+	let all = toc_files("PolestarPlus_deDE").unwrap();
 	assert!(all.iter().any(|f| f.ends_with("Subzones.lua")), "the folder's TOC lists Subzones.lua");
 	let without: Vec<std::path::PathBuf> = all.iter().filter(|f| !f.ends_with("Subzones.lua")).cloned().collect();
 	let (with, none) = (german_login(&all), german_login(&without));
